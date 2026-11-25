@@ -46,6 +46,7 @@ import subprocess
 import sys
 import threading
 import time
+import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from types import SimpleNamespace
 from urllib.parse import parse_qs, urlparse
@@ -67,6 +68,18 @@ _PORT_TRIES = 20
 DEFAULT_PORT = 8766
 
 
+def _label_better(name: str, spec: dict) -> tuple:
+    """``label`` as {'es', 'en'} and a checked ``better`` of a field."""
+    label = spec.get('label', name)
+    if isinstance(label, str):
+        label = {'es': label, 'en': label}
+    better = spec.get('better')
+    if better not in ('high', 'low', None):
+        raise ValueError(f"field {name!r}: better must be 'high', 'low' "
+                         "or None")
+    return label, better
+
+
 def _normalise_fields(fields, n_cells: int) -> dict:
     """Check extra fields and give every one ``values``, ``label``,
     ``better``."""
@@ -78,13 +91,7 @@ def _normalise_fields(fields, n_cells: int) -> dict:
         if len(values) != n_cells:
             raise ValueError(f"field {name!r} has {len(values)} values, the "
                              f"mesh {n_cells} cells")
-        label = spec.get('label', name)
-        if isinstance(label, str):
-            label = {'es': label, 'en': label}
-        better = spec.get('better')
-        if better not in ('high', 'low', None):
-            raise ValueError(f"field {name!r}: better must be 'high', 'low' "
-                             "or None")
+        label, better = _label_better(name, spec)
         if name in METRICS:
             raise ValueError(f"field {name!r} would hide a quality metric")
         out[name] = {'values': values, 'label': label, 'better': better}
@@ -102,11 +109,8 @@ def _normalise_node_fields(fields, mesh) -> dict:
         if len(values) != total:
             raise ValueError(f"node field {name!r} has {len(values)} values, "
                              f"the mesh {total} (cell, node) pairs")
-        label = spec.get('label', name)
-        if isinstance(label, str):
-            label = {'es': label, 'en': label}
-        out[name] = {'values': values, 'label': label,
-                     'better': spec.get('better')}
+        label, better = _label_better(name, spec)
+        out[name] = {'values': values, 'label': label, 'better': better}
     return out
 
 
@@ -366,14 +370,14 @@ class ViewerServer:
         from .solution import Solution
         if not 0 <= frame < len(self.series):
             raise ValueError(f'no frame {frame}')
-        sol = self._frames.get(frame)
+        sol = self._frames.pop(frame, None)
         if sol is None:
             physical = bool((self.solution_info or {}).get('physical'))
             sol = Solution(SimpleNamespace(mesh=self.mesh)).load(
                 self.series[frame]['path'], physical=physical)
             if len(self._frames) >= 3:
                 self._frames.pop(next(iter(self._frames)))
-            self._frames[frame] = sol
+        self._frames[frame] = sol          # last used goes last
         return sol.node_field(name)
 
     def node_field(self, name: str, frame: int | None = None) -> bytes:
@@ -381,7 +385,9 @@ class ViewerServer:
         with self._lock:
             if frame is not None and frame != self.base_frame:
                 key = f'node:{name}:{frame}'
-                if key not in self._cache:
+                if key in self._cache:     # last used goes last
+                    self._cache[key] = self._cache.pop(key)
+                else:
                     if name not in self.node_extra:
                         raise KeyError(f'no node field {name!r}')
                     values = self._frame_values(name, frame).astype(np.float32)
@@ -417,7 +423,7 @@ class ViewerServer:
                           {'values': values})
 
     def _trim(self, keep: int = 24) -> None:
-        """Forget the oldest frame payloads beyond *keep*."""
+        """Forget the least recently used frame payloads beyond *keep*."""
         framed = [k for k in self._cache if k.startswith('node:')
                   and k.count(':') == 2]
         for k in framed[:-keep]:
@@ -526,6 +532,9 @@ class _Handler(BaseHTTPRequestHandler):
             self._json({'error': str(exc.args[0] if exc.args else exc)}, 404)
         except ValueError as exc:
             self._json({'error': str(exc)}, 400)
+        except Exception as exc:        # noqa: BLE001 - keep serving
+            traceback.print_exc()
+            self._json({'error': f'{type(exc).__name__}: {exc}'}, 500)
 
     def _json(self, payload, code: int = 200) -> None:
         body = json.dumps(payload, allow_nan=False).encode('utf-8')

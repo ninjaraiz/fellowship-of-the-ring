@@ -950,7 +950,7 @@
           "kind": "method",
           "is_private": true,
           "doc": {
-            "summary": "Forget the oldest frame payloads beyond *keep*.",
+            "summary": "Forget the least recently used frame payloads beyond *keep*.",
             "description": "",
             "params": [],
             "returns": [],

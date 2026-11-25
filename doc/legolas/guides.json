@@ -65,7 +65,7 @@
           [
             "L7",
             "`LEGOLAS(db, case)` desde FRODO y README",
-            "pendiente"
+            "**cerrado sin puente** (25/11/2026): lo sustituye `LEGOLAS.from_control`; README al día"
           ],
           [
             "L8",
@@ -82,7 +82,7 @@
       },
       {
         "t": "p",
-        "x": "Todavía no hay puente con FRODO: `LEGOLAS(db, case=…)` llega en L7. Mientras, basta pasarle la ruta: `LEGOLAS(os.path.join(caso, 'MESH', malla))`."
+        "x": "No hay puente con FRODO, y no hace falta: `LEGOLAS.from_control(caso/control)` toma la malla (y, si se pide, la solución) del propio `.control`, igual que HORSES3D. Para una malla suelta basta la ruta: `LEGOLAS(os.path.join(caso, 'MESH', malla))`."
       }
     ],
     "facade": [
@@ -569,11 +569,6 @@
             "`lg.locate.horses3d_ad(dat, nranks)` dice cuáles se perderían antes de lanzar; mueve las estaciones o el plano"
           ],
           [
-            "`load` de un `.stats.hsol`: «file type 4 (STATS) is not supported yet»",
-            "el núcleo de lectura aún no descifra los registros de estadísticas",
-            "de momento, soluciones finales y autoguardados; las estadísticas irán con el deslizador"
-          ],
-          [
             "«not a solution of this mesh»",
             "el `.hsol` tiene otro nº de elementos: es de otra malla (el `MESH/` de un caso puede tener varias)",
             "abre el caso con `LEGOLAS.from_control`, que toma la malla del propio control"
@@ -1050,7 +1045,7 @@
           [
             "L7",
             "`LEGOLAS(db, case)` from FRODO, and README",
-            "pending"
+            "**closed without a bridge** (25/11/2026): `LEGOLAS.from_control` replaces it; README up to date"
           ],
           [
             "L8",
@@ -1067,7 +1062,7 @@
       },
       {
         "t": "p",
-        "x": "There is no bridge with FRODO yet: `LEGOLAS(db, case=…)` arrives in L7. Meanwhile, pass the path: `LEGOLAS(os.path.join(case, 'MESH', mesh))`."
+        "x": "There is no bridge with FRODO, and none is needed: `LEGOLAS.from_control(case/control)` takes the mesh (and, if asked, the solution) from the `.control` itself, as HORSES3D does. For a bare mesh, the path is enough: `LEGOLAS(os.path.join(case, 'MESH', mesh))`."
       }
     ],
     "facade": [
@@ -1552,11 +1547,6 @@
             "HORSES3D: \"Actuator disk point not found in mesh\"",
             "a station falls between the chord and the arc of a curved face, and the solver only tries the curved shape in the first trilinear element that holds it",
             "`lg.locate.horses3d_ad(dat, nranks)` tells which would be lost before the run; move the stations or the plane"
-          ],
-          [
-            "`load` of a `.stats.hsol`: \"file type 4 (STATS) is not supported yet\"",
-            "the reader core does not decode statistics records yet",
-            "for now, final solutions and autosaves; statistics will come with the slider"
           ],
           [
             "\"not a solution of this mesh\"",

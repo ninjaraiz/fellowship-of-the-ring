@@ -206,6 +206,27 @@ def test_server_rejects(server, path, code):
     assert exc.value.code == code
 
 
+def test_an_internal_error_is_a_500_and_the_server_goes_on(server, capsys):
+    def broken(cell):
+        raise OSError('disk gone')
+    server.cell = broken
+    with pytest.raises(urllib.error.HTTPError) as exc:
+        _get(server, '/api/cell?id=0')
+    assert exc.value.code == 500
+    assert 'OSError: disk gone' in json.loads(exc.value.read())['error']
+    assert 'OSError' in capsys.readouterr().err          # traceback in the log
+    assert json.loads(_get(server, '/api/ping')[2]) == {'ok': True}
+
+
+@pytest.mark.parametrize('kind', ['fields', 'node_fields'])
+def test_better_is_checked_in_both_kinds_of_field(kind):
+    mesh = box_mesh()
+    n = mesh.n_cells if kind == 'fields' else int(mesh.cell_node_offsets()[-1])
+    bad = {kind: {'f': {'values': np.zeros(n), 'better': 'bogus'}}}
+    with pytest.raises(ValueError, match='better'):
+        LEGOLAS(mesh).viewer.server(port=0, **bad)
+
+
 def test_big_zones_start_hidden():
     srv = LEGOLAS(box_mesh()).viewer.server(port=0, max_triangles=100)
     try:

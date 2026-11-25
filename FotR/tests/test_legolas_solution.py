@@ -250,6 +250,20 @@ def test_viewer_serves_every_frame(tmp_path):
         with pytest.raises(urllib.error.HTTPError) as exc:
             get('/api/nodefield?name=q0&frame=9')
         assert exc.value.code == 400
+        # least recently used goes first, in both caches
+        get('/api/nodefield?name=q0&frame=0')        # payload reused
+        assert [k for k in srv._cache if k.count(':') == 2] == \
+            ['node:q0:1', 'node:q0:0']
+        assert list(srv._frames) == [0, 1]
+        get('/api/nodefield?name=q1&frame=0')        # file reused
+        assert list(srv._frames) == [1, 0]
+    finally:
+        srv.stop()
+    # the loaded file is always a frame of its own series, autosave or final
+    lg.solution.load(paths[1])
+    srv = lg.viewer.server(port=0)
+    try:
+        assert srv.info['frame'] == 1
     finally:
         srv.stop()
     srv = lg.viewer.server(port=0, series=False)

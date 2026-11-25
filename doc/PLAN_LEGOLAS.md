@@ -186,14 +186,14 @@ tocar código, `graphify update .`.
 | hito | estado |
 |---|---|
 | L0 | **hecho** (20/11/2026): este documento y HANDOFF |
-| — | commits en la rama `legolas` (salida de `develop`): L0–L2 `2208226`, L3 `0fe65c6`, L4 `dd9e591`, L5 `d9e61c4`, L6 `ceaeaa4`, L8 el siguiente; aparte, el lector HORSES3D y `Horses3DSets` en `07f1760` |
+| — | commits en la rama `legolas` (salida de `develop`, ya fusionada en `develop @ 81da02a`): L0–L2 `2208226`, L3 `0fe65c6`, L4 `dd9e591`, L5 `d9e61c4`, L6 `ceaeaa4`, L8 `3df459d`, deslizador `00a1748`, estadísticas `df663d9`; aparte, el lector HORSES3D y `Horses3DSets` en `07f1760`. Correcciones de la auditoría del 25/11 en la rama `fix/legolas_horses` |
 | L1 | **hecho** (20/11/2026): ver abajo |
 | L2 | **hecho** (20/11/2026): ver abajo |
 | L3 | **hecho** (20/11/2026): ver abajo |
 | L4 | **hecho** (20/11/2026): ver abajo |
 | L5 | **hecho** (24/11/2026): ver abajo |
 | L6 | **hecho** (24/11/2026): ver abajo |
-| L7 | pendiente |
+| L7 | **cerrado sin puente** (25/11/2026): `LEGOLAS(db, case)` no se hace; lo sustituye `LEGOLAS.from_control()` (L8), que toma malla y solución del `.control` del caso. La parte de documentación (visor propio, README) está hecha |
 | L8 | **hecho** (24/11/2026): soluciones de HORSES3D en el visor, ver abajo |
 
 ### L1 (20/11/2026)
@@ -356,10 +356,10 @@ tocar código, `graphify update .`.
 
 ### Pendiente
 
-* L7: `LEGOLAS(db, case)` desde FRODO y README.
-* L8, siguientes pasos: estadísticas (`.stats.hsol`, que el núcleo aún no descifra), caras
-  dibujadas al orden de la solución cuando p > Ngeo, gradientes (vorticidad, criterio Q),
-  superficies.
+* ~~L7~~: cerrado el 25/11/2026 (ver Estado).
+* L8, siguientes pasos: caras dibujadas al orden de la solución cuando p > Ngeo, gradientes
+  (vorticidad, criterio Q), superficies (`.surf.hsol`), p-adaptación. Las estadísticas ya
+  están (más abajo).
 
 ## L8 (24/11/2026): soluciones de HORSES3D en el visor
 
@@ -410,7 +410,14 @@ elemento), **entrada por LEGOLAS**, deslizador después.
 - Comprobado con el caso real: muestreado en la posición de las sondas de A con p2, coincide con
   ellas hasta la cuarta cifra (test `test_statistics_of_the_turbine_match_its_probes`). 551 tests.
 
-### Propuesta de la que salió L8 (24/11/2026)
+### Propuesta de la que salió L8 (24/11/2026) — registro histórico
+
+> **Así se propuso, no así quedó.** El usuario decidió (24/11) la **entrada por LEGOLAS**:
+> `LEGOLAS.from_control()` y `LEGOLAS.Solution` leen malla y solución, y `Horses3DSets` no tiene
+> `view` (solo `to_tecplot`). Del reparto de abajo sobrevive el canal de campos
+> (`fields=`/`node_fields=`), que sigue sirviendo para campos de cualquier otro origen. Pasos:
+> 1 no hizo falta (se fue directo a 2); 2 y 4 (deslizador, estadísticas) hechos; 3 y 5
+> pendientes. Lo vigente está en L8 y sus apartados.
 
 **Qué hay.** En disco hay `.hsol` (final, `.stats.hsol`, autoguardados), `.hmesh` por p, `.tec`
 de `horses2plt` y planos `.pvd`/`.vtu` de `extract_plane.py`. No hay soluciones en HDF5:
@@ -579,3 +586,26 @@ puntos de dibujo, variables primitivas, medias por elemento) y orquestación en 
 - Carga de soluciones, series, estadísticas y escalado de tensiones de Reynolds
   (`solution.py`, `solver_tools/horses3d.py`). La p-adaptación sigue siendo `NotImplementedError`
   y está documentada (`solution.py:193-195`).
+
+## Respuesta a la auditoría (25/11/2026)
+
+> Valoración de Claude, comprobada contra el código en `fix/legolas_horses @ 4e39841`, y lo
+> que se hizo en esa misma rama. La auditoría se hizo en otra máquina: de ahí que diga que la
+> rama `legolas` no existe (aquí sí, en `81da02a`, como `develop`).
+
+| ID | veredicto | qué se hizo |
+|---|---|---|
+| LG-01 | correcto | La «Propuesta» queda como registro histórico con una nota de lo que se decidió (entrada por LEGOLAS; `Horses3DSets` sin `view`) y qué pasos se hicieron |
+| LG-02 | correcto | **L7 cerrado sin puente**: `LEGOLAS(db, case)` no aporta nada sobre `LEGOLAS.from_control()`, que toma malla y solución del propio `.control`. La parte de documentación de L7 (visor propio, README) está hecha. Estado, pendientes y guías al día |
+| LG-03 | correcto | Fuera la fila «file type 4 (STATS) is not supported yet» de las guías (ES/EN) y las estadísticas de los pendientes del HANDOFF |
+| LG-04 | matizado | El HANDOFF mezclaba dos cosas: en el fichero las zonas interiores **sí tienen caras** (`BCType` 100) y por eso HORSES3D pide su `type`; luego el solver no les asigna ninguna (`Number of faces: 0`). Redactado así; las zonas sin caras en el fichero no necesitan tipo |
+| LG-05 | correcto | `better` se comprueba igual en campos por celda y por nodo (`_label_better`); `do_GET` responde 500 con JSON a cualquier otro error y deja la traza en el log del servidor. Tests: 3 nuevos en `test_legolas_viewer.py` |
+| LG-06 | caché: correcto; frame: no es fallo | Las dos cachés (soluciones y respuestas de autoguardados) pasan a LRU. `base_frame` no puede quedar a `null` por el camino normal: el `.hsol` cargado siempre está completo y la serie usa la misma regla de nombre (`_SNAPSHOT`); y aun con `null` la página pide el instante explícitamente, así que lo que se ve y el deslizador coinciden. Queda fijado con un test (cargar un autoguardado → `frame` es el suyo) |
+| LG-07 | correcto | Cifras al día (abajo) |
+| LG-08 | correcto salvo la rama | HANDOFF §1 reescrito con el estado real (`develop = legolas = 81da02a`, todo commiteado, trabajo en `fix/legolas_horses`); «L8 el siguiente» sustituido por la lista de commits; cifras de graphify actualizadas tras `graphify update .` |
+| LG-09 | correcto | README: tercer visor, su URL y su generador. `doc/frodo_sam/guides.json`: LEGOLAS ya no está «en camino» |
+| LG-10 | de acuerdo, no es fallo | Sigue en pendientes |
+
+Tests el 25/11/2026 (nibbler, `envkan_nvidia`, sin saltos): **565** en total, 179 de LEGOLAS:
+`io` 35, `viewer` 26, `census` 19, `quality` 24, `resolution` 19, `convert` 26, `locate` 7,
+`solution` 23. Las cifras que da cada hito más arriba son las de su día.

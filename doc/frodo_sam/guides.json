@@ -441,7 +441,7 @@
           [
             "**LEGOLAS**",
             "`FotR.LEGOLAS`",
-            "Lee y analiza mallas CFD (HOPR `.h5`, CGNS, Gmsh `.msh`): censo, y en camino visor, calidad y resolución LES. Desde el 20/11/2026 ya no pinta datos de FRODO. Tiene [su propia documentación](../legolas/index.html)."
+            "Lee y analiza mallas CFD (HOPR `.h5`, CGNS, Gmsh `.msh`): censo y validación, visor web, calidad, resolución LES, conversión y localización de puntos, y soluciones de HORSES3D (finales, autoguardados y estadísticas) en el visor. Desde el 20/11/2026 ya no pinta datos de FRODO. Tiene [su propia documentación](../legolas/index.html)."
           ],
           [
             "**GIMLI**",
@@ -946,7 +946,7 @@
           [
             "**LEGOLAS**",
             "`FotR.LEGOLAS`",
-            "Reads and analyses CFD meshes (HOPR `.h5`, CGNS, Gmsh `.msh`): census, with a viewer, quality and LES resolution on the way. Since 20/11/2026 it no longer plots FRODO data. It has [its own documentation](../legolas/index.html)."
+            "Reads and analyses CFD meshes (HOPR `.h5`, CGNS, Gmsh `.msh`): census and checks, web viewer, quality, LES resolution, conversion and point location, and HORSES3D solutions (final, autosaves and statistics) in the viewer. Since 20/11/2026 it no longer plots FRODO data. It has [its own documentation](../legolas/index.html)."
           ],
           [
             "**GIMLI**",
