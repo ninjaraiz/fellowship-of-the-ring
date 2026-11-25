@@ -36,6 +36,17 @@ Un detalle práctico: SAM **no se instancia nunca**. Todo se llama como `SAM.Are
 
 En adelante, y como ahora no dispongo de más tiempo, resumiré la ayuda mínima necesaria en comentarios mientras navegas por este notebook. No dudes en escribirme si tienes dudas sobre la convivencia en esta comunidad (miguel.jaraizga@upm.es)
 
+*LEGOLAS Y HORSES3D*
+
+Cada uno tiene su carpeta, con dos notebooks y un script para usar tal cual:
+
+- `legolas/legolas_mallas.ipynb`: leer mallas (`.h5`, `.cgns`, `.msh`), censo, comprobar BC contra el `.control` y el `parameter.ini`, calidad, resolución para LES, conversión y visor.
+- `legolas/legolas_soluciones_marino.ipynb`: soluciones de HORSES3D sobre la malla (Mariño A): campos, autoguardados, estadísticas, sondas, perfiles de estela, visor y VTU.
+- `legolas/revisar_caso.py`: `python examples/legolas/revisar_caso.py <control>` revisa la malla de un caso antes de lanzarlo.
+- `horses3d/horses3d_campana.ipynb`: una campaña con GANDALF (esfera, Mach × Re): carpetas, prueba FSP, lanzamiento encadenado y seguimiento.
+- `horses3d/horses3d_resultados.ipynb`: una campaña leída con FRODO (Mariño A): estados, residuos, disco actuador, campos en numpy y Tecplot.
+- `horses3d/marino2024_casos.py`: las dos campañas de la validación de Mariño (sin opciones solo informa; `--generate`, `--submit A|B`).
+
 *UNA ÚLTIMA COSA, SOBRE EL PESO DE LA MOCHILA*
 
 Desde el 10/10/2026, importar la Comunidad ya no cuesta lo que costaba. `import FotR` son 3 ms y `from FotR import FRODO` unos 292 ms, porque cada personaje se carga al nombrarlo y las librerías gordas (torch, seaborn, scikit-learn, pyvista) solo entran cuando alguien las usa de verdad. Un flujo CODA entero no llega a tocar torch ni seaborn.

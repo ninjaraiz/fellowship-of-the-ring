@@ -6,8 +6,8 @@
           "es": "La misma malla en los tres formatos de COMAC",
           "en": "The same mesh in the three COMAC formats"
         },
-        "source": "examples/legolas/census_turbine.py",
-        "code": "import os\nfrom FotR import LEGOLAS\n\nsources = '/home/m.jaraiz/Documentos/COMAC/wind_turbine_ansa/sources'\n\n# La misma malla g2 de la turbina en los tres formatos que salen de ANSA y PyHOPE.\nfiles = ['Wind_turbine_disk_fluid_cgns_g2_mesh.h5',   # HOPR/PyHOPE (lo que lee HORSES3D)\n         'Wind_turbine_disk_fluid_g2.cgns',           # CGNS/HDF5 de ANSA\n         'Wind_turbine_disk_fluid_g2.msh']            # gmsh 2.2 binario big-endian de ANSA\n\nfor f in files:\n    lg = LEGOLAS(os.path.join(sources, f))\n    print(lg.census)                                  # tabla: BC, caras, área, caras interiores\n    print()",
+        "source": "examples/legolas/legolas_mallas.ipynb",
+        "code": "import os\nfrom FotR import LEGOLAS\n\nsources = '/home/m.jaraiz/Documentos/COMAC/wind_turbine_ansa/sources'\nsphere = '/home/m.jaraiz/Documentos/COMAC/my_ESPHERE_1/outputs/M_0.3_re_400/MESH/my_esphere_v2g2_mesh.h5'\nout = 'legolas_out'\nos.makedirs(out, exist_ok=True)\n\nfiles = ['Wind_turbine_disk_fluid_cgns_g2_mesh.h5',\n         'Wind_turbine_disk_fluid_g2.cgns',\n         'Wind_turbine_disk_fluid_g2.msh']\nmeshes = {f: LEGOLAS(os.path.join(sources, f)) for f in files}\nprint(meshes[files[0]].census)         # fronteras, caras, área y caras interiores",
         "note": {
           "es": "Las tres tablas salen iguales: 478 caras en `inlet`, 2560 en `rotor_cylinder` (todas interiores), áreas idénticas. Solo cambian los nombres (`sidea` en HOPR, `sideA` en ANSA) y los nodos: 319 317 en el `.h5` frente a 322 297, porque PyHOPE fusiona nodos coincidentes.",
           "en": "The three tables come out equal: 478 faces in `inlet`, 2560 in `rotor_cylinder` (all interior), identical areas. Only the names differ (`sidea` in HOPR, `sideA` in ANSA) and the nodes: 319,317 in the `.h5` against 322,297, because PyHOPE merges coincident nodes."
@@ -20,8 +20,8 @@
           "es": "Comprobar la malla de la turbina contra sus ficheros",
           "en": "Checking the turbine mesh against its files"
         },
-        "source": "examples/legolas/check_turbine.py",
-        "code": "import os\nfrom FotR import LEGOLAS\n\nsources = '/home/m.jaraiz/Documentos/COMAC/wind_turbine_ansa/sources'\ncontrol = os.path.join(sources, 'wind_turbine.control')\nini = os.path.join(sources, 'parameter.ini')\n\n# La malla con el disco relleno (\"fluid\") frente a los ficheros del caso.\nlg = LEGOLAS(os.path.join(sources, 'Wind_turbine_disk_fluid_cgns_g2_mesh.h5'))\nprint(lg.census.check_report(control=control, ini=ini))\nprint()\n\n# Los mismos ficheros con la malla del disco hueco (\"empty\"): sin errores.\nempty = LEGOLAS(os.path.join(sources, 'Wind_turbine_disk_empty_cgns_g2_mesh.h5'))\nprint(empty.census.bcs_report(empty.census.check_bcs(control=control, ini=ini)))\nprint()\n\n# Nodos repetidos del CGNS elevado: solo de alto orden, sin grietas.\ncgns = LEGOLAS(os.path.join(sources, 'Wind_turbine_disk_fluid_g2.cgns'))\nd = cgns.census.duplicates()\nprint(d['extra_nodes'], 'nodos de más,', d['crack_faces'], 'caras en grieta')\n\n# La misma malla a orden 2 y a orden 4: mismas esquinas, áreas curvas casi iguales.\nc = lg.census.compare(os.path.join(sources, 'Wind_turbine_disk_fluid_g4.cgns'))\nprint(c['same_corners'], [(r['name'], round(100 * r['area_rel_diff'], 3))\n                          for r in c['boundaries'] if r['area_rel_diff'] > 1e-9])",
+        "source": "examples/legolas/legolas_mallas.ipynb",
+        "code": "control = os.path.join(sources, 'wind_turbine.control')\nini = os.path.join(sources, 'parameter.ini')\nlg = meshes[files[0]]\nprint(lg.census.check_report(control=control, ini=ini))\n\nempty = LEGOLAS(os.path.join(sources, 'Wind_turbine_disk_empty_cgns_g2_mesh.h5'))\nprint(empty.census.bcs_report(empty.census.check_bcs(control=control, ini=ini)))\n\nd = meshes[files[1]].census.duplicates()\nprint(d['extra_nodes'], 'nodos de más,', d['crack_faces'], 'caras en grieta')\n\nc = lg.census.compare(os.path.join(sources, 'Wind_turbine_disk_fluid_g4.cgns'))\nprint('mismas esquinas:', c['same_corners'])\nprint({r['name']: f\"{100 * r['area_rel_diff']:.3f} %\" for r in c['boundaries'] if r['area_rel_diff'] > 1e-9})",
         "note": {
           "es": "Con la malla rellena sale un error (`disk_side`, tipo 5 en el ini) y dos avisos (`disk_upstream`/`disk_downstream`); con la hueca, ninguno. Luego: `2980 nodos de más, 0 caras en grieta` y `True [('rotor_cylinder', 0.03), ('disk_side', 0.03)]`.",
           "en": "The filled mesh gives one error (`disk_side`, type 5 in the ini) and two warnings (`disk_upstream`/`disk_downstream`); the hollow one, none. Then: `2980 nodos de más, 0 caras en grieta` and `True [('rotor_cylinder', 0.03), ('disk_side', 0.03)]`."
@@ -32,16 +32,16 @@
           "es": "El censo como dict",
           "en": "The census as a dict"
         },
-        "source": "examples/legolas/census_turbine.py",
-        "code": "# El resumen también es un dict, para comparar sin mirar tablas.\ns = LEGOLAS(os.path.join(sources, files[0])).census.summary()\ninner = [b['name'] for b in s['boundaries'] if b['interior_faces']]\nprint('zonas interiores (caras con celda a cada lado):', inner)"
+        "source": "examples/legolas/legolas_mallas.ipynb",
+        "code": "for f, lg in meshes.items():\n    inner = [b['name'] for b in lg.census.summary()['boundaries'] if b['interior_faces']]\n    print(f'{f:42s} {lg.mesh.n_cells} celdas, {len(lg.mesh.points)} nodos, interiores: {inner}')"
       },
       {
         "title": {
           "es": "Lo que el censo ve en la g4 de ANSA",
           "en": "What the census sees in ANSA's g4"
         },
-        "source": "examples/legolas/census_turbine.py",
-        "code": "# La g4 en .msh de ANSA trae un orden de nodos propio: LEGOLAS lo dice al leer.\ng4 = LEGOLAS(os.path.join(sources, 'Wind_turbine_disk_fluid_g4.msh'))\nfor w in g4.mesh.meta['warnings']:\n    print('aviso:', w)",
+        "source": "examples/legolas/legolas_mallas.ipynb",
+        "code": "g4 = LEGOLAS(os.path.join(sources, 'Wind_turbine_disk_fluid_g4.msh'))\nfor w in g4.mesh.meta['warnings']:\n    print('aviso:', w)",
         "note": {
           "es": "Sale «2000 of 2000 sampled order-4 hexahedra fail the tensor-order check». El `.cgns` de la misma malla pasa limpio.",
           "en": "It prints \"2000 of 2000 sampled order-4 hexahedra fail the tensor-order check\". The `.cgns` of the same mesh passes clean."
@@ -54,8 +54,8 @@
           "es": "Leer cualquier formato",
           "en": "Reading any format"
         },
-        "source": "examples/legolas/census_turbine.py",
-        "code": "import os\nfrom FotR import LEGOLAS\n\nsources = '/home/m.jaraiz/Documentos/COMAC/wind_turbine_ansa/sources'\n\n# La misma malla g2 de la turbina en los tres formatos que salen de ANSA y PyHOPE.\nfiles = ['Wind_turbine_disk_fluid_cgns_g2_mesh.h5',   # HOPR/PyHOPE (lo que lee HORSES3D)\n         'Wind_turbine_disk_fluid_g2.cgns',           # CGNS/HDF5 de ANSA\n         'Wind_turbine_disk_fluid_g2.msh']            # gmsh 2.2 binario big-endian de ANSA\n\nfor f in files:\n    lg = LEGOLAS(os.path.join(sources, f))\n    print(lg.census)                                  # tabla: BC, caras, área, caras interiores\n    print()"
+        "source": "examples/legolas/legolas_mallas.ipynb",
+        "code": "import os\nfrom FotR import LEGOLAS\n\nsources = '/home/m.jaraiz/Documentos/COMAC/wind_turbine_ansa/sources'\nsphere = '/home/m.jaraiz/Documentos/COMAC/my_ESPHERE_1/outputs/M_0.3_re_400/MESH/my_esphere_v2g2_mesh.h5'\nout = 'legolas_out'\nos.makedirs(out, exist_ok=True)\n\nfiles = ['Wind_turbine_disk_fluid_cgns_g2_mesh.h5',\n         'Wind_turbine_disk_fluid_g2.cgns',\n         'Wind_turbine_disk_fluid_g2.msh']\nmeshes = {f: LEGOLAS(os.path.join(sources, f)) for f in files}\nprint(meshes[files[0]].census)         # fronteras, caras, área y caras interiores"
       }
     ],
     "nested_Viewer": [
@@ -64,8 +64,8 @@
           "es": "Abrir el visor desde Python",
           "en": "Opening the viewer from Python"
         },
-        "source": "examples/legolas/viewer_turbine.py",
-        "code": "from FotR import LEGOLAS\n\nmesh = '/home/m.jaraiz/Documentos/COMAC/wind_turbine_ansa/sources/Wind_turbine_disk_fluid_cgns_g2_mesh.h5'\n\n# El visor corre en un proceso aparte y sobrevive a este script; se apaga solo\n# 30 minutos después de cerrar la pestaña. Desde VS Code el puerto se reenvía solo.\nlg = LEGOLAS(mesh)\nh = lg.viewer.show()\nprint(h.url)\n\n# Una malla grande se dibuja diezmada por encima de max_triangles (1 millón por\n# defecto), y sus zonas arrancan ocultas.\n# h = lg.viewer.show(max_triangles=3_000_000)\n\n# Para pararlo antes de tiempo:\n# h.stop()",
+        "source": "examples/legolas/legolas_mallas.ipynb",
+        "code": "fields = sph.resolution.fields(p=3, **flow)\nh = sph.viewer.show(fields=fields)\nh\n\n# h.stop()",
         "note": {
           "es": "Imprime algo como `http://127.0.0.1:8766/`; si el puerto está ocupado prueba los 20 siguientes.",
           "en": "Prints something like `http://127.0.0.1:8766/`; if the port is taken it tries the next 20."
@@ -78,8 +78,8 @@
           "es": "Calidad de la turbina g2",
           "en": "Quality of the turbine g2"
         },
-        "source": "examples/legolas/quality_turbine.py",
-        "code": "import os\nfrom FotR import LEGOLAS\n\nsources = '/home/m.jaraiz/Documentos/COMAC/wind_turbine_ansa/sources'\n\n# Calidad de la malla g2 de la turbina: tabla, histogramas y avisos.\nlg = LEGOLAS(os.path.join(sources, 'Wind_turbine_disk_fluid_cgns_g2_mesh.h5'))\nprint(lg.quality)\n\n# Las cinco peores celdas por jacobiano; file_cell + 1 es el nº que imprime HORSES3D.\nfor w in lg.quality.worst('scaled_jacobian', 5):\n    print(w['cell'], round(w['value'], 3), w['file_cell'] + 1, [round(c, 3) for c in w['centroid']])\n\n# Los valores por celda, para lo que haga falta (numpy).\njr = lg.quality.field('jacobian_ratio')\nprint('jacobiano mín/máx (lo que imprime PyHOPE):', jr.min())\n\n# En el visor: Color -> jacobiano escalado, y un clic en las peores celdas.\n# lg.viewer.show()",
+        "source": "examples/legolas/legolas_mallas.ipynb",
+        "code": "print(lg.quality)\n\nfor w in lg.quality.worst('scaled_jacobian', 5):\n    print(w['file_cell'] + 1, round(w['value'], 3), [round(x, 3) for x in w['centroid']])\nprint('jacobian_ratio mínimo:', lg.quality.field('jacobian_ratio').min())",
         "note": {
           "es": "Salen `jacobian_ratio` mínimo 0,463 y ningún aviso; las cinco peores, en x = 3,66, son los elementos 9343, 9339, 9209, 9402 y 9380 de HORSES3D.",
           "en": "It gives a minimum `jacobian_ratio` of 0.463 and no warnings; the five worst, at x = 3.66, are HORSES3D elements 9343, 9339, 9209, 9402 and 9380."
@@ -92,8 +92,8 @@
           "es": "Resolución de la esfera a Re = 400",
           "en": "Resolution of the sphere at Re = 400"
         },
-        "source": "examples/legolas/resolution_sphere.py",
-        "code": "from FotR import LEGOLAS\n\nmesh = '/home/m.jaraiz/Documentos/COMAC/my_ESPHERE_1/outputs/M_0.3_re_400/MESH/my_esphere_v2g2_mesh.h5'\n\n# Esfera de diámetro 1 a Re = 400 (laminar), corriente según +x, resuelta con p = 3.\nlg = LEGOLAS(mesh)\nprint(lg.resolution.report(walls='esphere_surface', p=3, Re=400,\n                           correlation='laminar', flow_dir=[1, 0, 0]))\n\n# Primera celda y primer nodo de solución en la pared, cara a cara (numpy).\nw = lg.resolution.wall('esphere_surface', p=3)\nprint('primer nodo: de', w['y1_dof'].min(), 'a', w['y1_dof'].max())\n\n# Al visor, para colorear por Δ de DG o por y⁺ estimado (selector Color).\nfields = lg.resolution.fields(p=3, walls='esphere_surface', Re=400,\n                              correlation='laminar', flow_dir=[1, 0, 0])\n# lg.viewer.show(fields=fields)",
+        "source": "examples/legolas/legolas_mallas.ipynb",
+        "code": "sph = LEGOLAS(sphere)\nflow = dict(walls='esphere_surface', Re=400, correlation='laminar', flow_dir=[1, 0, 0])\nprint(sph.resolution.report(p=3, **flow))\nw = sph.resolution.wall('esphere_surface', p=3)\nprint('primer nodo en la pared: de', w['y1_dof'].min(), 'a', w['y1_dof'].max())\n\nfields = sph.resolution.fields(p=3, **flow)     # al visor: sph.viewer.show(fields=fields)",
         "note": {
           "es": "El informe da el primer nodo de 0,016 a 0,052 D y un y⁺ estimado de 0,86 a 5,3 en él (mediana 1,9).",
           "en": "The report gives the first node from 0.016 to 0.052 D and an estimated y⁺ there from 0.86 to 5.3 (median 1.9)."
@@ -106,8 +106,8 @@
           "es": "El g4 de ANSA, arreglado para PyHOPE, y la turbina para ParaView",
           "en": "ANSA's g4, fixed for PyHOPE, and the turbine for ParaView"
         },
-        "source": "examples/legolas/convert_locate_turbine.py",
-        "code": "import os\nfrom FotR import LEGOLAS\n\nsources = '/home/m.jaraiz/Documentos/COMAC/wind_turbine_ansa/sources'\nout = 'legolas_out'\nos.makedirs(out, exist_ok=True)\n\n# 1. La g4 en .msh de ANSA trae su propio orden de nodos: LEGOLAS lo deduce de la\n#    geometría, lo corrige y la reescribe en el orden de gmsh, que PyHOPE ya lee.\nlg = LEGOLAS(os.path.join(sources, 'Wind_turbine_disk_empty_g4.msh'))\nfor r in lg.convert.fix_order():\n    print('bloque', r['block'], 'celdas mal:', r['fails'], 'acuerdo:', r['agreement'],\n          'después:', r['fails_after'], 'aplicado:', r['applied'])\nprint(lg.convert.write_msh(os.path.join(out, 'Wind_turbine_disk_empty_g4_gmsh.msh')))\n\n# 2. La turbina g2 para ParaView: volumen curvo (Lagrange) con la calidad por celda,\n#    y una pieza por frontera dentro de un .vtm.\ng2 = LEGOLAS(os.path.join(sources, 'Wind_turbine_disk_fluid_cgns_g2_mesh.h5'))\nprint(g2.convert.to_vtm(os.path.join(out, 'turbine_g2'), mode='lagrange', quality=True))",
+        "source": "examples/legolas/legolas_mallas.ipynb",
+        "code": "ansa = LEGOLAS(os.path.join(sources, 'Wind_turbine_disk_empty_g4.msh'))\nfor r in ansa.convert.fix_order():\n    print('bloque', r['block'], '| celdas mal:', r['fails'], '| después:', r['fails_after'],\n          '| aplicado:', r['applied'])\nprint(ansa.convert.write_msh(os.path.join(out, 'Wind_turbine_disk_empty_g4_gmsh.msh')))\nprint(lg.convert.to_vtm(os.path.join(out, 'turbine_g2'), mode='lagrange', quality=True))",
         "note": {
           "es": "Sale `bloque 0 celdas mal: 38558 acuerdo: 1.0 después: 0 aplicado: True`.",
           "en": "It prints `bloque 0 celdas mal: 38558 acuerdo: 1.0 después: 0 aplicado: True`."
@@ -117,14 +117,14 @@
     "nested_Locate": [
       {
         "title": {
-          "es": "¿Encontraría HORSES3D las estaciones del disco?",
-          "en": "Would HORSES3D find the disk stations?"
+          "es": "Revisar un caso antes de lanzarlo, estaciones del disco incluidas",
+          "en": "Checking a case before launching it, disk stations included"
         },
-        "source": "examples/legolas/convert_locate_turbine.py",
-        "code": "import os\nfrom FotR import LEGOLAS\n\nsources = '/home/m.jaraiz/Documentos/COMAC/wind_turbine_ansa/sources'\nout = 'legolas_out'\nos.makedirs(out, exist_ok=True)\n\n# 3. ¿Encontraría HORSES3D todas las estaciones del disco actuador?\ndat = os.path.join(sources, 'ActuatorDef', 'Act_ActuatorDiskDef.dat')\nr = g2.locate.horses3d_ad(dat, nranks=4)\nprint('estaciones no encontradas:', int((~r['found']).sum()), '| perdidas dentro del fluido:', len(r['lost']))",
+        "source": "examples/legolas/revisar_caso.py",
+        "code": "import argparse\nimport glob\nimport os\nimport sys\n\nfrom FotR import LEGOLAS\n\nparser = argparse.ArgumentParser(description='Revisa la malla de un caso HORSES3D.')\nparser.add_argument('control', nargs='?',\n                    default='/home/m.jaraiz/Documentos/COMAC/wind_turbine_marino2024/model_A/'\n                            'outputs/marino_A_tsr_6.0/file_control_p2.control')\nparser.add_argument('--ini', default=None, help='parameter.ini de PyHOPE (opcional)')\nparser.add_argument('--nranks', type=int, default=1, help='procesos MPI del lanzamiento')\nparser.add_argument('--worst', type=int, default=5, help='peores celdas que listar')\nargs = parser.parse_args()\n\ncase = os.path.dirname(os.path.abspath(args.control))\nlg = LEGOLAS.from_control(args.control, solution='')       # solo la malla\nerrors = 0\n\nprint('=' * 72, '\\n1. Censo\\n')\nprint(lg.census)\n\nprint('=' * 72, '\\n2. Fronteras, duplicados y grietas\\n')\ncheck = lg.census.check(control=args.control, ini=args.ini)\nprint(lg.census.bcs_report(check['bcs'], issues=False), '\\n')\nfor i in check['issues'] or [{'level': 'ok', 'check': '-', 'message': 'nada que señalar'}]:\n    print(f\"{i['level']:<8}[{i['check']}] {i['message']}\")\nerrors += sum(i['level'] == 'error' for i in check['issues'])\n\nprint('=' * 72, '\\n3. Calidad\\n')\nprint(lg.quality)\nprint(f\"\\n{args.worst} peores por jacobiano escalado (celda HORSES3D, valor, centroide):\")\nfor w in lg.quality.worst('scaled_jacobian', args.worst):\n    print(f\"  {w['file_cell'] + 1:>8}  {w['value']:8.3f}  {[round(c, 3) for c in w['centroid']]}\")\n    errors += w['value'] <= 0\n\ndats = sorted(glob.glob(os.path.join(case, 'ActuatorDef', '*Disk*.dat')))\nif dats:\n    print('=' * 72, f'\\n4. Disco actuador con {args.nranks} procesos\\n')\nfor dat in dats:\n    r = lg.locate.horses3d_ad(dat, nranks=args.nranks)\n    print(f\"{os.path.basename(dat)}: {len(r['found'])} estaciones, \"\n          f\"{int((~r['found']).sum())} no encontradas, {len(r['lost'])} perdidas dentro \"\n          f\"del fluido, |xi| máx {r['max_xi'].max():.4f}\")\n    errors += len(r['lost'])\n\nprint('=' * 72)\nprint('sin errores' if not errors else f'{errors} errores: revisar antes de lanzar')\nsys.exit(1 if errors else 0)\n",
         "note": {
-          "es": "Con el `.dat` actual (última estación en r = 0,443): ninguna perdida.",
-          "en": "With the current `.dat` (last station at r = 0.443): none lost."
+          "es": "Script para usar tal cual: `python examples/legolas/revisar_caso.py <control> --nranks 4`. Con Mariño A y 4 procesos: censo, BC limpias, peores celdas en 0,429 y 2304 estaciones, ninguna perdida. Sale con código 1 si hay errores (BC que faltan, estaciones perdidas, celdas invertidas).",
+          "en": "A script to use as is: `python examples/legolas/revisar_caso.py <control> --nranks 4`. With Mariño A and 4 ranks: census, clean BCs, worst cells at 0.429 and 2304 stations, none lost. It exits with code 1 on errors (missing BCs, lost stations, inverted cells)."
         }
       }
     ],
@@ -134,8 +134,8 @@
           "es": "La solución p3 del disco actuador (Mariño 2024, modelo A)",
           "en": "The p3 solution of the actuator disk (Mariño 2024, model A)"
         },
-        "source": "examples/legolas/solution_marino.py",
-        "code": "import os\nfrom FotR import LEGOLAS\n\ncase = '/home/m.jaraiz/Documentos/COMAC/wind_turbine_marino2024/model_A/outputs/marino_A_tsr_6.0'\n\n# Como lo abre HORSES3D: malla y solución salen del propio control del caso.\nlg = LEGOLAS.from_control(os.path.join(case, 'file_control_p3.control'))\nprint(lg.solution)\nprint({k: [round(v, 4) for v in r] for k, r in lg.solution.summary()['range'].items()})\n\n# Otra solución de la misma malla (un autoguardado, o en unidades SI).\n# lg.solution.load(os.path.join(case, 'RESULTS', 'adA_g2p3_0000500000.hsol'), physical=True)\n\n# Valores en los nodos de cada celda (sin promediar entre elementos) y medias por elemento.\nu = lg.solution.node_field('u')            # (38718, 27): 27 nodos de la malla g2 por celda\nprint(u.shape, lg.solution.cell_field('u').min())\n\n# Los autoguardados del mismo p, en orden: el visor los ofrece en el panel Tiempo.\nprint([r['time'] for r in lg.solution.series()])\n\n# Al visor: arranca coloreado por Mach; en Color hay un grupo «Solución» con el resto.\nh = lg.viewer.show()\nprint(h.url)\n\n# Para ParaView: un valor por nodo (promedio entre las celdas que lo comparten).\n# lg.convert.to_vtu('marino_p3.vtu', point_fields={'u': lg.solution.point_field('u')})",
+        "source": "examples/legolas/legolas_soluciones_marino.ipynb",
+        "code": "import os\nimport numpy as np\nimport matplotlib.pyplot as plt\nfrom FotR import LEGOLAS\n\ncase = '/home/m.jaraiz/Documentos/COMAC/wind_turbine_marino2024/model_A/outputs/marino_A_tsr_6.0'\nresults = os.path.join(case, 'RESULTS')\nhub, R = np.array([3.66, 1.355, 0.817]), 0.447\n\nlg = LEGOLAS.from_control(os.path.join(case, 'file_control_p3.control'))\nprint(lg.solution)\nprint({k: [round(v, 4) for v in r] for k, r in lg.solution.summary()['range'].items()})\n\nu = lg.solution.node_field('u')\nprint(u.shape, lg.solution.cell_field('u').shape, lg.solution.point_field('u').shape)\n\nframes = lg.solution.series()\nprint(len(frames), 'instantes:', [round(r['time'], 1) for r in frames])\nprint(lg.solution.load(frames[1]['path'], physical=True))\n\nst = lg.solution.load(os.path.join(results, 'adA_g2p2.stats.hsol'))\nprint(st.variables)\n\nnames = ['u_xd1_axis', 'u_xd1_r08', 'u_xd3_axis', 'u_xd3_r08', 'u_xd5_axis', 'u_xd5_r08']\nxyz, probe = [], []\nfor n in names:\n    lines = open(os.path.join(results, f'adA_g2p2.{n}.probe')).readlines()\n    xyz.append([float(lines[k].split()[-1]) for k in (2, 3, 4)])\n    probe.append(float(lines[-1].split()[-1]))\nsampled = st.sample(np.array(xyz), ['u'])['u']\nfor n, a, b in zip(names, probe, sampled):\n    print(f'{n:12s} sonda {a:.4f}   LEGOLAS {b:.4f}')\n\nlg.solution.load(os.path.join(results, 'adA_g2p3.hsol'))\nh = lg.viewer.show()\nh",
         "note": {
           "es": "Sale `<LEGOLAS.Solution adA_g2p3.hsol: p=3, Gauss, t=40, iter=650947, 9 variables>` y u entre 0,474 (estela) y 1,075. En el visor, una capa en z = 0,81 coloreada por u enseña la estela del disco.",
           "en": "It prints `<LEGOLAS.Solution adA_g2p3.hsol: p=3, Gauss, t=40, iter=650947, 9 variables>` and u between 0.474 (wake) and 1.075. In the viewer, a layer at z = 0.81 coloured by u shows the disk's wake."

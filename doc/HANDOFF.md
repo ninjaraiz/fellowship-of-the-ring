@@ -420,7 +420,12 @@ Plan y decisiones en [`PLAN_HORSES3D.md`](PLAN_HORSES3D.md).
   de la turbina superada (job 4271). Diario del caso de la turbina en
   [`PLAN_HORSES3D.md`](PLAN_HORSES3D.md).
 * **Qué se puede cambiar del `.control`** desde el ring: guía del visor de GANDALF (pestaña
-  Rings) y ejemplo `examples/gandalf/horses3d_sphere_re_mach.py` (Mach y Re por caso, p2 → p3).
+  Rings) y ejemplo `examples/horses3d/horses3d_campana.ipynb` (Mach y Re por caso, p2 → p3).
+* **Ejemplos (25/11/2026)**: `examples/horses3d/` (`horses3d_campana.ipynb`,
+  `horses3d_resultados.ipynb`, script `marino2024_casos.py`) y `examples/legolas/`
+  (`legolas_mallas.ipynb`, `legolas_soluciones_marino.ipynb`, script `revisar_caso.py`).
+  Sustituyen a los sueltos de `examples/gandalf/horses3d*`, `examples/horses3d/`,
+  `examples/legolas/` y `examples/esphere_3D_HORSES3D/`.
 * **No hay módulo común ring/reader**: como en CODA, cada uno por su lado y
   `cases_metadata.json` de puente; la regla de `g` está duplicada y la cubre el test de
   ida y vuelta (`test_rings_horses3d.py`).

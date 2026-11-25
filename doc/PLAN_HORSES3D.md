@@ -244,6 +244,12 @@ prueba corta antes de producción. Luego: monitor en directo para HORSES3D, hito
     ejecución local ya no se salta fuera de nibbler.
   - Regla de `g` y de «terminado» en un solo sitio (`solver_tools/horses3d.py`).
   - 565 tests (ring 45, reader 43, `.hsol` 27, `horses2plt` 12).
+- **25/11/2026, ejemplos renovados.** `examples/horses3d/horses3d_campana.ipynb` (esfera
+  Mach × Re: carpetas, FSP, cadena p2 → p3, seguimiento), `horses3d_resultados.ipynb` (Mariño A
+  con FRODO: estados, residuos, C_P del disco, campos en numpy, Tecplot) y el script
+  `marino2024_casos.py` (las dos campañas de Mariño: sin opciones solo informa; `--generate`,
+  `--submit A|B`). Sustituyen a `examples/gandalf/horses3d*.{py,ipynb}`,
+  `examples/horses3d/marino2024_tecplot.py` y `examples/esphere_3D_HORSES3D/basic_load.ipynb`.
 
 ## Auditoría (25/11/2026)
 

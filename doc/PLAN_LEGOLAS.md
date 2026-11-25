@@ -609,3 +609,12 @@ puntos de dibujo, variables primitivas, medias por elemento) y orquestación en 
 Tests el 25/11/2026 (nibbler, `envkan_nvidia`, sin saltos): **565** en total, 179 de LEGOLAS:
 `io` 35, `viewer` 26, `census` 19, `quality` 24, `resolution` 19, `convert` 26, `locate` 7,
 `solution` 23. Las cifras que da cada hito más arriba son las de su día.
+
+### Ejemplos renovados (25/11/2026)
+
+Los siete scripts sueltos de `examples/legolas/` (citados en cada hito más arriba) se
+sustituyen por dos notebooks y un script: `legolas_mallas.ipynb` (formatos, censo,
+comprobaciones, calidad, resolución, conversión, visor), `legolas_soluciones_marino.ipynb`
+(solución, autoguardados, estadísticas, sondas, perfiles de estela, visor y VTU) y
+`revisar_caso.py` (revisión de la malla de un caso desde su `.control`, con las estaciones del
+disco; sale con código 1 si hay errores). Los tres se ejecutaron enteros con los datos reales.

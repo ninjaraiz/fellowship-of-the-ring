@@ -444,15 +444,15 @@
     "semantic_hash": ""
   },
   "doc/HANDOFF.md": {
-    "mtime": 1795603396.647611,
-    "seen": 1795603470.7015386,
-    "ast_hash": "02fa9c12057e04df4182acec451cd509",
+    "mtime": 1795606607.367635,
+    "seen": 1795606629.017562,
+    "ast_hash": "39d9469ac69da537951784d83fd74cae",
     "semantic_hash": ""
   },
   "doc/frodo_sam/ANALISIS.md": {
-    "mtime": 1792267942.6057873,
-    "seen": 1795024069.3658695,
-    "ast_hash": "8f57860978415bb54f162c350b3d5c49",
+    "mtime": 1795606607.3176353,
+    "seen": 1795606629.017566,
+    "ast_hash": "f85280e211d90fda8c242e07dd8d5074",
     "semantic_hash": ""
   },
   "doc/frodo_sam/BUGS_CODA_SINGLE.md": {
@@ -492,9 +492,9 @@
     "semantic_hash": ""
   },
   "examples/README.md": {
-    "mtime": 1795603387.630664,
-    "seen": 1795603470.7015514,
-    "ast_hash": "459e8fd36e992712dbec9198ccb27dd0",
+    "mtime": 1795606607.5586338,
+    "seen": 1795606629.017575,
+    "ast_hash": "45191ae91ce520e41684d82ee60c0978",
     "semantic_hash": ""
   },
   "requirements.txt": {
@@ -515,16 +515,10 @@
     "ast_hash": "1e68b865192327ee86e139fd7788c0f4",
     "semantic_hash": ""
   },
-  "examples/gandalf/horses3d_wind_turbine.py": {
-    "mtime": 1795532673.9855697,
-    "seen": 1795532681.900343,
-    "ast_hash": "5c841f98b8d1c301549a2b728b25672d",
-    "semantic_hash": ""
-  },
   "doc/PLAN_HORSES3D.md": {
-    "mtime": 1795603448.1023068,
-    "seen": 1795603470.7015398,
-    "ast_hash": "ad3e5dc83aa19c159b1fdf04dccce66a",
+    "mtime": 1795606607.518634,
+    "seen": 1795606629.0175633,
+    "ast_hash": "0a3ec3aa14f6a6e6a4aac7c2de66f68d",
     "semantic_hash": ""
   },
   "FotR/characters/legolas/__init__.py": {
@@ -599,22 +593,10 @@
     "ast_hash": "6c4cd0fa186a686d8dca56606326cc20",
     "semantic_hash": ""
   },
-  "examples/gandalf/horses3d_sphere_re_mach.py": {
-    "mtime": 1795532673.9825697,
-    "seen": 1795532681.9003417,
-    "ast_hash": "70ef6b30a9c0dc74ca02dbc7bed3afca",
-    "semantic_hash": ""
-  },
-  "examples/legolas/census_turbine.py": {
-    "mtime": 1795532674.0145695,
-    "seen": 1795532681.9003487,
-    "ast_hash": "a107a2c7fb5955815880e5a7b4911068",
-    "semantic_hash": ""
-  },
   "doc/PLAN_LEGOLAS.md": {
-    "mtime": 1795603448.0383072,
-    "seen": 1795603470.701541,
-    "ast_hash": "d38a1f76b15f88ebcf5d5999ac08053d",
+    "mtime": 1795606607.4606345,
+    "seen": 1795606629.0175648,
+    "ast_hash": "b10dc0af38e0d3ee4f1f7f22834fc0ef",
     "semantic_hash": ""
   },
   "FotR/characters/legolas/scene.py": {
@@ -635,12 +617,6 @@
     "ast_hash": "03b39085450ffc633e7659714784ff1f",
     "semantic_hash": ""
   },
-  "examples/legolas/viewer_turbine.py": {
-    "mtime": 1795532674.137569,
-    "seen": 1795532681.9003568,
-    "ast_hash": "28e3f92f0e6e5d7f5de0705628965a4f",
-    "semantic_hash": ""
-  },
   "FotR/characters/legolas/bcfiles.py": {
     "mtime": 1795532672.8035758,
     "seen": 1795532681.9001963,
@@ -659,12 +635,6 @@
     "ast_hash": "d73eee56ba28ccd58fa8dece778413bd",
     "semantic_hash": ""
   },
-  "examples/legolas/check_turbine.py": {
-    "mtime": 1795532674.0225694,
-    "seen": 1795532681.9003499,
-    "ast_hash": "80daa3882b7c8cd521bd11ff71b6ae2c",
-    "semantic_hash": ""
-  },
   "FotR/characters/legolas/quality.py": {
     "mtime": 1795532672.9125752,
     "seen": 1795532681.9002151,
@@ -677,12 +647,6 @@
     "ast_hash": "39589fc0839d92cf2787264f70ee9aa8",
     "semantic_hash": ""
   },
-  "examples/legolas/quality_turbine.py": {
-    "mtime": 1795532674.0635693,
-    "seen": 1795532681.9003527,
-    "ast_hash": "675b058884e55b6e430539f796d7dff9",
-    "semantic_hash": ""
-  },
   "FotR/characters/legolas/resolution.py": {
     "mtime": 1795532672.9365752,
     "seen": 1795532681.9002166,
@@ -693,12 +657,6 @@
     "mtime": 1795532673.6475713,
     "seen": 1795532681.9003088,
     "ast_hash": "2f9d7d1bf4e96f33e5e46265588b1de2",
-    "semantic_hash": ""
-  },
-  "examples/legolas/resolution_sphere.py": {
-    "mtime": 1795532674.111569,
-    "seen": 1795532681.9003541,
-    "ast_hash": "c9206fd66da1f4073db3371d1072e68d",
     "semantic_hash": ""
   },
   "FotR/characters/sets/horses3d.py": {
@@ -717,12 +675,6 @@
     "mtime": 1795603143.1951084,
     "seen": 1795603470.7014782,
     "ast_hash": "f0909fafaf1b61ac7049358be8aede8e",
-    "semantic_hash": ""
-  },
-  "examples/horses3d/marino2024_tecplot.py": {
-    "mtime": 1795603165.1539786,
-    "seen": 1795603470.7015238,
-    "ast_hash": "0ceef5a02682ec0ccfd67c2711c32dbb",
     "semantic_hash": ""
   },
   "FotR/characters/legolas/convert.py": {
@@ -749,12 +701,6 @@
     "ast_hash": "50a7d76f7cf89068c6a7a89561a09e14",
     "semantic_hash": ""
   },
-  "examples/legolas/convert_locate_turbine.py": {
-    "mtime": 1795532674.0425694,
-    "seen": 1795532681.9003515,
-    "ast_hash": "c44b81e099ca1f1dc4504c119ea1dd43",
-    "semantic_hash": ""
-  },
   "FotR/characters/legolas/solution.py": {
     "mtime": 1795532672.944575,
     "seen": 1795532681.9002204,
@@ -767,10 +713,16 @@
     "ast_hash": "2005c25c49efdef9bfe6c69109c57004",
     "semantic_hash": ""
   },
-  "examples/legolas/solution_marino.py": {
-    "mtime": 1795532674.120569,
-    "seen": 1795532681.9003556,
-    "ast_hash": "a5a50913e90b536e0e66ced7956f78d7",
+  "examples/horses3d/marino2024_casos.py": {
+    "mtime": 1795606265.4276588,
+    "seen": 1795606629.0175524,
+    "ast_hash": "3c47385f969774f31c4d5e47d74c7f4d",
+    "semantic_hash": ""
+  },
+  "examples/legolas/revisar_caso.py": {
+    "mtime": 1795606229.76187,
+    "seen": 1795606629.0175555,
+    "ast_hash": "3c6338b71dd4b1826e5e0c24a09fe1d7",
     "semantic_hash": ""
   }
 }

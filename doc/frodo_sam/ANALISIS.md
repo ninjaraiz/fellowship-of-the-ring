@@ -320,8 +320,8 @@ la selección que registró `extract_inputs`.
 **PYLOM / NUMPYFILE** — API de diccionarios de claves, radicalmente distinta:
 `extract_inputs(keys_inputs={'ptos':'xyz', ...}, keys_aux={})`.
 
-**HORSES3D** — solo carga y residuals (`examples/esphere_3D_HORSES3D/basic_load.ipynb`):
-no hay sets ni stats en los registries, así que `db.sets is None`.
+**HORSES3D** — carga, estados, residuals y `to_tecplot` (`examples/horses3d/horses3d_resultados.ipynb`):
+sus sets solo exportan a Tecplot y no hay stats (`db.stats is None`).
 
 **CODA_SINGLE** — **ningún ejemplo de lectura**. La única cobertura viva es
 `FotR/tests/test_coda_single.py`. Ojo: `examples/TIFON_database_CODA/coda_single_GCI.ipynb`
