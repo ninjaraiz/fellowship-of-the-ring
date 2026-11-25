@@ -356,6 +356,29 @@ def test_round_trip_pending_then_finished(tmp_path, src):
     assert st.loc["tsr_6.0", "state"] == "started"
 
 
+@pytest.mark.parametrize("name,g", [
+    ("wt_cgns_g2_mesh.h5", 2),
+    ("my_esphere_v2g2_mesh.h5", 2),
+    ("ESFERA_HEXAS_g3_v3p2.h5", 3),
+    ("g4.h5", 4),
+])
+def test_round_trip_of_the_g_in_the_mesh_name(tmp_path, src, name, g):
+    """A name the ring accepts gives the reader the same g (one shared rule)."""
+    mesh = make_mesh(tmp_path / name, ngeo=g)
+    _generate(_ring(tmp_path / "camp"), src, mesh_path=mesh, p_levels=[g, g + 1])
+    reader = Horses3DReader(root_dir=str(tmp_path / "camp"), strict=True)
+    reader.parse_simulation_dirs()
+    assert list(reader.df_state["g"]) == [g, g]
+    assert reader.sim_metadata["tsr_5.0"]["mesh"]["g"] == g
+
+
+@pytest.mark.parametrize("name", ["wing_mesh.h5", "mesh_g2_g3.h5", "big2_mesh.h5"])
+def test_ring_refuses_a_mesh_name_without_one_g(tmp_path, src, name):
+    mesh = make_mesh(tmp_path / name, ngeo=2)
+    with pytest.raises(ValueError, match="'g2'"):
+        _generate(_ring(tmp_path / "camp"), src, mesh_path=mesh)
+
+
 # =========================================================================
 # 3. Launching and FSP report
 # =========================================================================
@@ -473,22 +496,45 @@ def test_submit_cases_resources_per_order(tmp_path, src, repo):
         ring.submit_cases([2, 3], repo, ngpu={2: 1})
 
 
-def test_submit_cases_chain_after_a_started_or_failed_order(tmp_path, src, repo, monkeypatch):
+def test_submit_cases_chain_after_a_finished_or_failed_order(tmp_path, src, repo, monkeypatch):
     ring = _ring(tmp_path / "camp")
     _generate(ring, src)
-    (tmp_path / "camp" / "outputs" / "tsr_5.0" / "RESULTS" / "wt_g2p2.hsol").write_text("")
+    (tmp_path / "camp" / "outputs" / "tsr_5.0" / "RESULTS" / "wt_g2p2.hsol").write_bytes(
+        b"FAKEHSOL" + (99).to_bytes(4, "little"))
     calls = _fake_sbatch(monkeypatch, fail_on="file_control_p2.control")
     done = ring.submit_cases([2, 3], repo, dry_run=False)
-    # tsr_5.0: p2 already done, p3 goes without a dependency (needs the restart file)
+    # tsr_5.0: p2 finished, p3 goes without a dependency (its restart is there)
     # tsr_6.0: p2 fails, so p3 is not submitted
     assert done["status"].tolist() == ["skipped", "submitted", "failed", "skipped"]
+    assert done.loc[0, "message"] == "already finished."
     assert calls == [("tsr_5.0", "file_control_p3.control", None),
                      ("tsr_6.0", "file_control_p2.control", None)]
-    assert "chain stopped" in done.loc[3, "message"]
+    assert done.loc[3, "message"] == "p2 was not submitted: chain stopped."
     with pytest.raises(ValueError, match="ascending"):
         ring.submit_cases([3, 2], repo)
     with pytest.raises(ValueError, match="FSP"):
         ring.submit_cases([2, 3], repo, fsp=True)
+
+
+@pytest.mark.parametrize("written", ["wt_g2p2.residuals", "wt_g2p2.hsol",
+                                     "wt_g2p2_0000001000.hsol"])
+def test_submit_cases_stops_the_chain_after_an_unfinished_order(
+        tmp_path, src, repo, monkeypatch, written):
+    """p2 running (or dead): p3 must not start without its restart file."""
+    ring = _ring(tmp_path / "camp")
+    _generate(ring, src)
+    results = tmp_path / "camp" / "outputs" / "tsr_5.0" / "RESULTS"
+    if written == "wt_g2p2_0000001000.hsol":
+        (results / "wt_g2p2.residuals").write_text("")
+    (results / written).write_bytes(b"FAKEHSOL")          # no end marker
+    calls = _fake_sbatch(monkeypatch)
+    done = ring.submit_cases([2, 3], repo, dry_run=False)
+    assert done["status"].tolist() == ["skipped", "skipped", "submitted", "submitted"]
+    assert done.loc[0, "message"].startswith("started but not finished")
+    assert done.loc[1, "message"] == "p2 has not finished: chain stopped."
+    assert [c[:2] for c in calls] == [("tsr_6.0", "file_control_p2.control"),
+                                      ("tsr_6.0", "file_control_p3.control")]
+    assert ring.submit_cases([2, 3], repo)["status"].tolist()[:2] == ["skipped", "skipped"]
 
 
 def test_submit_cases_checks_the_repository(tmp_path, src):

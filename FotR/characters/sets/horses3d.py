@@ -9,8 +9,8 @@ discovery of ``Horses3DReader`` (``db.sim_metadata``), so it needs neither
 ``extract_inputs`` nor ``extract_outputs``. Which files, which mesh and
 which control each conversion takes is decided by
 ``FotR/solver_tools/horses2plt.py``; the runs themselves are done by
-``utils_H3d/POST/horses2plt_batch.slurm``, one serial ``horses2plt``
-process per file.
+``FotR/solver_tools/horses2plt_batch.slurm`` (or the ``script`` given), one
+serial ``horses2plt`` process per file.
 
 Layout written per case::
 
@@ -78,7 +78,7 @@ class Horses3DSets(BaseSets):
     def to_tecplot(
         self,
         binary: str,
-        script: str,
+        script: Optional[str] = None,
         p: Union[int, list, str] = 'all',
         kinds: Union[str, list, tuple] = h2p.KINDS,
         cases: Optional[list] = None,
@@ -102,8 +102,10 @@ class Horses3DSets(BaseSets):
         ``.hmesh`` of the same order into ``POST/tec/p<p>/``, writes the
         control of the conversion there and runs ``horses2plt`` on it, so
         the ``.tec`` lands next to the link and ``RESULTS/`` is not
-        touched. Files whose ``.tec`` is newer than the ``.hsol`` are
-        skipped unless ``overwrite``.
+        touched. Files already converted with the same options (a ``.tec``
+        newer than the ``.hsol`` and, next to it, the very control this
+        call would write) are skipped unless ``overwrite``; other
+        variables, units or gradients convert them again.
 
         Output: one FE zone of bricks, dimensional (SI with the references
         of the file) unless ``dimensionless``. With Gauss nodes the output
@@ -114,8 +116,10 @@ class Horses3DSets(BaseSets):
         ----------
         binary : str
             ``horses2plt`` executable (``<CPU repo>/Solver/bin/horses2plt``).
-        script : str
-            Batch runner, ``utils_H3d/POST/horses2plt_batch.slurm``.
+        script : str, optional
+            Batch runner. Default the one shipped with FotR,
+            ``FotR/solver_tools/horses2plt_batch.slurm``
+            (:data:`~FotR.solver_tools.horses2plt.BATCH_SCRIPT`).
         p : int, list of int or 'all'
             Polynomial orders. Default every order of each case.
         kinds : str or list
@@ -176,12 +180,13 @@ class Horses3DSets(BaseSets):
 
             db = FRODO(root_dir='~/Documentos/COMAC/wind_turbine_marino2024/model_A',
                        format='HORSES3D')
-            plan = db.to_tecplot(BIN, SCRIPT, p=[2, 3], kinds=['final', 'stats'])
-            done = db.to_tecplot(BIN, SCRIPT, p=[2, 3], kinds=['final', 'stats'],
+            plan = db.to_tecplot(BIN, p=[2, 3], kinds=['final', 'stats'])
+            done = db.to_tecplot(BIN, p=[2, 3], kinds=['final', 'stats'],
                                  dry_run=False)
         """
         if not (os.path.isfile(binary) and os.access(binary, os.X_OK)):
             raise FileNotFoundError(f"horses2plt not found or not executable: {binary}")
+        script = script or h2p.BATCH_SCRIPT
         if not os.path.isfile(script):
             raise FileNotFoundError(f"Batch script not found: {script}")
         if run not in ('sbatch', 'local'):
@@ -231,24 +236,25 @@ class Horses3DSets(BaseSets):
                         row.update(status='no-mesh',
                                    message=f"no MESH/{stem}_<iteration>.hmesh")
                         continue
-                    if not overwrite and h2p.is_converted(tec, path):
-                        row.update(status='skipped', message='already converted')
-                        continue
                     info = h2p.read_header_info(path)
                     var = (stats_variables or h2p.default_variables('stats')) \
                         if kind == 'stats' else \
                         (variables or h2p.default_variables(kind))
+                    control = os.path.splitext(base)[0] + '.horses2plt'
+                    text = h2p.control_text(
+                        os.path.basename(path), os.path.basename(hmesh), var,
+                        info['node_type'], order, dimensionless=dimensionless,
+                        has_gradients=kind == 'stats' and save_grad)
+                    if not overwrite and h2p.is_converted(
+                            tec, path, os.path.join(target, control), text):
+                        row.update(status='skipped', message='already converted')
+                        continue
                     n_col = h2p.count_columns(var)
                     nodes = info['n_elements'] * (order + 1) ** 3
                     row['tec_mb'] = round(nodes * (3 + n_col) * 19 / 1e6, 1)
                     peak = h2p.estimate_bytes(
                         info['n_elements'], order, n_col,
                         gradients=save_grad or info['file_type'] in (3, 9))
-                    control = os.path.splitext(base)[0] + '.horses2plt'
-                    text = h2p.control_text(
-                        os.path.basename(path), os.path.basename(hmesh), var,
-                        info['node_type'], order, dimensionless=dimensionless,
-                        has_gradients=kind == 'stats' and save_grad)
                     todo.append((row, target, control, peak, path, hmesh, text))
             rows += case_rows
             if todo and not dry_run:

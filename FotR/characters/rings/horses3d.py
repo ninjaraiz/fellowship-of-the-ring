@@ -36,9 +36,6 @@ from .coda import _resolve_update_value
 
 log = logging.getLogger(__name__)
 
-#: Same rule as ``Horses3DReader._MESH_G_RE``.
-_MESH_G_RE = re.compile(r"(?<![A-Za-z])g(?P<g>\d+)")
-
 _KEY_RE = re.compile(r"^(?P<indent>\s*)(?P<key>[^=!#\s][^=!]*?)\s*=\s*(?P<value>.*)$")
 
 #: Keys the ring owns: they cannot be set through ``control_values``.
@@ -495,7 +492,8 @@ class Horses3DRing(BaseRing):
         mesh_info = _read_mesh_info(mesh_path)
         g = mesh_info['ngeo']
         mesh_name = os.path.basename(mesh_path)
-        g_names = {int(x) for x in _MESH_G_RE.findall(mesh_name)}
+        from ...solver_tools.horses3d import mesh_name_orders   # numpy only
+        g_names = mesh_name_orders(mesh_name)
         if g is None or g_names != {g}:
             raise ValueError(
                 f"Mesh '{mesh_name}' must carry its geometric order as "
@@ -843,10 +841,15 @@ class Horses3DRing(BaseRing):
         submitted with ``DEPENDENCY=afterok:<job of the previous order>``,
         so Slurm starts it only when the previous one ends well and cancels
         it if that one fails (``run.sh`` adds ``--kill-on-invalid-dep=yes``).
-        An order already started (skipped) leaves no job to wait for: the
-        next one is submitted without a dependency and ``run.sh`` then needs
-        its restart file. If an order fails or has no control, the rest of
-        that case's chain is not submitted.
+        An order already finished (its final ``.hsol`` ends with the end
+        marker) is skipped and leaves no job to wait for: the next one is
+        submitted without a dependency and ``run.sh`` uses that file as its
+        restart. An order started but not finished (``.residuals``,
+        autosaves or a final file without the marker: running, queued
+        again or dead) is skipped too, and stops that case's chain, so that
+        no order starts from a restart that is not there yet; submit the
+        rest when it ends. If an order fails or has no control, the rest of
+        that case's chain is not submitted either.
 
         The solver repository is always explicit: ``HORSES3D_REPO`` is set
         from ``repo`` for every case and any value already in the
@@ -939,11 +942,12 @@ class Horses3DRing(BaseRing):
                 "a Slurm login node."
             )
 
+        from ...solver_tools import horses3d as h3d   # deferred: numpy reader
         rows = []
         for folder, case_dir in self._case_dirs():
             if cases is not None and folder not in cases:
                 continue
-            prev_job, stopped = None, None
+            prev_job, stopped, why = None, None, ''
             for level in levels:
                 control = self.control_name(level, fsp=fsp)
                 solution = self.solution_name(level, fsp=fsp)
@@ -958,15 +962,21 @@ class Horses3DRing(BaseRing):
                 stem = os.path.join(case_dir, os.path.splitext(solution)[0])
                 if stopped is not None:
                     row.update(status='skipped', depends_on=None,
-                               message=f"p{stopped} was not submitted: chain stopped.")
+                               message=f"p{stopped} {why}: chain stopped.")
                 elif not os.path.isfile(os.path.join(case_dir, control)):
                     row.update(status='skipped', message=f"{control} not found.")
-                    stopped = level
+                    stopped, why = level, 'was not submitted'
                 elif not os.path.exists(os.path.join(case_dir, 'run.sh')):
                     row.update(status='skipped', message="run.sh not found.")
-                    stopped = level
+                    stopped, why = level, 'was not submitted'
+                elif h3d.is_finished(stem + '.hsol'):
+                    row.update(status='skipped', message="already finished.")
+                    prev_job = None
                 elif any(os.path.exists(stem + ext) for ext in ('.hsol', '.residuals')):
-                    row.update(status='skipped', message="already started.")
+                    row.update(status='skipped',
+                               message="started but not finished: resubmit "
+                                       "the next orders when it ends.")
+                    stopped, why = level, 'has not finished'
                     prev_job = None
                 elif dry_run:
                     prev_job = f"<p{level}>"
@@ -983,7 +993,7 @@ class Horses3DRing(BaseRing):
                     else:
                         row.update(status='failed',
                                    message=(res.stdout + res.stderr).strip()[-500:])
-                        stopped = level
+                        stopped, why = level, 'was not submitted'
                 rows.append(row)
         return pd.DataFrame(rows, columns=['folder', 'p', 'control', 'status',
                                            'command', 'job_id', 'depends_on',

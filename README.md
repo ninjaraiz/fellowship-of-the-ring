@@ -77,7 +77,7 @@ FRODO monta cuatro piezas por formato; no todos los formatos las tienen todas.
 | `NUMPY` | ✓ | ✓ | ✓ | — | `file=` |
 | `NUMPYFILE` | ✓ | ✓ | — | — | `file=` (obsoleto) |
 | `PYLOM` | ✓ | ✓ | — | — | `file=` |
-| `HORSES3D` | ✓ | — | — | ✓ | — (acepta `strict=`) |
+| `HORSES3D` | ✓ | ✓ (`to_tecplot`) | — | ✓ | — (acepta `strict=`) |
 
 ## Arranque mínimo
 
@@ -120,18 +120,20 @@ clúster con el mismo disco. Se para solo a los 30 minutos sin nadie mirando.
 |---|---|
 | `doc/frodo_sam/index.html` | Visor de la documentación (ES/EN). Pestaña **FRODO** con una sub-pestaña por formato y, dentro, una por cada pieza (`reader`, `sets`, `stats`, `residuals`) con sus métodos y ejemplos; pestaña **SAM** con una sub-pestaña por área; más el explorador de `data_dict` y un buscador global |
 | `doc/gandalf/index.html` | Visor de la documentación de GANDALF (ES/EN). Pestañas **GANDALF** (la fachada), **Rings** con una sub-pestaña por ring y, dentro, una por cada fase de la campaña, **Backpack** y **Problemas** |
+| `doc/legolas/index.html` | Visor de la documentación de LEGOLAS (ES/EN): mallas CFD (lectores, censo, visor web, calidad, resolución LES, conversión, localización) y soluciones de HORSES3D |
 | `doc/frodo_sam/ANALISIS.md` | Análisis de arquitectura y deuda técnica, para quien vaya a tocar el código |
 | `doc/HANDOFF.md` | Estado del repositorio entre sesiones de trabajo |
 | `examples/` | Notebooks por formato y base de datos |
 
 Los visores usan `fetch`, así que necesitan servidor HTTP — con `file://` fallan
-por CORS. **Sirve desde `doc/`, no desde cada subcarpeta**: los dos visores se
+por CORS. **Sirve desde `doc/`, no desde cada subcarpeta**: los tres visores se
 enlazan entre sí y, con la raíz puesta en uno de ellos, el enlace cruzado da 404.
 
 ```bash
 python3 -m http.server -d doc 8000
 #   http://localhost:8000/frodo_sam/   → FRODO y SAM
 #   http://localhost:8000/gandalf/     → GANDALF y los rings
+#   http://localhost:8000/legolas/     → LEGOLAS (mallas)
 ```
 
 Para regenerar la referencia de métodos tras tocar un docstring:
@@ -139,6 +141,7 @@ Para regenerar la referencia de métodos tras tocar un docstring:
 ```bash
 python3 doc/frodo_sam/generate_docs.py    # FRODO y SAM
 python3 doc/gandalf/generate_docs.py      # GANDALF y los rings
+python3 doc/legolas/generate_docs.py      # LEGOLAS
 ```
 
 El generador lee los cuatro registros (`readers/`, `sets/`, `stats/`,

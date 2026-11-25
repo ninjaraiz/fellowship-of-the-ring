@@ -181,12 +181,6 @@ class Horses3DReader(BaseReader):
     #: Matches a control filename and captures the p encoded in it.
     _CONTROL_RE = re.compile(r"^file_control_p(?P<p>\d+)\.control$")
 
-    #: Mesh geometric order g in a mesh filename: a ``g<n>`` token not
-    #: glued to a preceding letter (``..._cgns_g2_mesh.h5``,
-    #: ``..._v2g2_mesh.h5``). The GANDALF ``horses3d`` ring writes the
-    #: same convention.
-    _MESH_G_RE = re.compile(r"(?<![A-Za-z])g(?P<g>\d+)")
-
     #: Autosaves of a solution: ``<stem>_<iteration>.hsol``.
     _SNAPSHOT_RE = re.compile(r"^(?P<stem>.+)_(?P<iter>\d+)\.hsol$")
 
@@ -1688,16 +1682,10 @@ class Horses3DReader(BaseReader):
             Horses3DReader._solution_status('/case/RESULTS/wt_g2p2.hsol', False)
             # → 'pending'
         """
-        try:
-            size = os.path.getsize(solution_abs)
-        except OSError:
-            return 'started' if started else 'pending'
-        if size >= 8:
-            with open(solution_abs, 'rb') as fh:
-                fh.seek(-4, os.SEEK_END)
-                if int.from_bytes(fh.read(4), 'little', signed=True) == 99:
-                    return 'finished'
-        return 'started'
+        from ...solver_tools.horses3d import is_finished   # numpy only
+        if is_finished(solution_abs):
+            return 'finished'
+        return 'started' if started or os.path.exists(solution_abs) else 'pending'
 
     @staticmethod
     def _mesh_ngeo(mesh_abs: str) -> Union[int, None]:
@@ -1999,8 +1987,8 @@ class Horses3DReader(BaseReader):
             Horses3DReader._infer_geometric_g('mesh.cgns')
             # → None
         """
-        found = {int(g) for g in
-                 cls._MESH_G_RE.findall(os.path.basename(mesh_filename))}
+        from ...solver_tools.horses3d import mesh_name_orders
+        found = mesh_name_orders(mesh_filename)
         return found.pop() if len(found) == 1 else None
 
     @staticmethod

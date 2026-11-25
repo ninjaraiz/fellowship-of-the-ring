@@ -711,3 +711,58 @@ def find_solutions(directory, stem: str | None = None) -> list:
         if header.file_type in _VOLUME_TYPES and not header.is_mesh:
             found.append(header)
     return sorted(found, key=lambda h: (h.iteration, h.path))
+
+
+#: ``g<Ngeo>`` in a mesh file name, at the start of a token, possibly glued
+#: to a preceding digit or ``_`` but not to a letter: ``wt_cgns_g2_mesh.h5``
+#: and ``my_esphere_v2g2_mesh.h5`` are g = 2. The GANDALF ``horses3d`` ring
+#: writes names with it and the FRODO ``HORSES3D`` reader reads them back.
+MESH_G_RE = re.compile(r"(?<![A-Za-z])g(?P<g>\d+)")
+
+
+def mesh_name_orders(name) -> set:
+    """Geometric orders written in a mesh file name as ``g<Ngeo>``.
+
+    Parameters
+    ----------
+    name : str or path-like
+        Mesh file name or path (only the base name is looked at).
+
+    Returns
+    -------
+    set of int
+        Empty if the name has no ``g<n>``; more than one element if it has
+        several different ones (an ambiguous name).
+
+    Examples
+    --------
+    >>> sorted(mesh_name_orders('MESH/my_esphere_v2g2_mesh.h5'))
+    [2]
+    >>> sorted(mesh_name_orders('mesh.cgns'))
+    []
+    """
+    return {int(g) for g in MESH_G_RE.findall(os.path.basename(os.fspath(name)))}
+
+
+def is_finished(path) -> bool:
+    """True if ``path`` exists and ends with the solver's end marker (99).
+
+    The marker is the last thing HORSES3D writes, so a final ``.hsol``
+    without it is still being written (or its run died while writing).
+
+    Parameters
+    ----------
+    path : str or path-like
+
+    Returns
+    -------
+    bool
+    """
+    try:
+        if os.path.getsize(path) < 8:
+            return False
+        with open(path, 'rb') as fh:
+            fh.seek(-4, os.SEEK_END)
+            return int.from_bytes(fh.read(4), 'little', signed=True) == END_OF_FILE
+    except OSError:
+        return False

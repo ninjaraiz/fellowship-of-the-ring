@@ -4,33 +4,30 @@
 > localizados, cobertura de tests) → [`doc/frodo_sam/ANALISIS.md`](frodo_sam/ANALISIS.md).
 > Para usar una clase, los visores de `doc/` (§7). No releas el repo entero.
 
-## 1. Estado — `develop` @ `6126066` (10/11/2026), **con trabajo sin commitear**
+## 1. Estado — `develop` @ `81da02a` (24/11/2026); trabajo en `fix/legolas_horses`
 
-Suite: **542 passed** (24/11/2026; 170 son de LEGOLAS, `test_legolas_*.py`; 11 de `horses2plt`).
+Suite: **565 passed** (25/11/2026, nibbler, `envkan_nvidia`, sin saltos: aquí están los datos
+reales; en otra máquina los tests con rutas de `~/Documentos` se saltan). Por fichero:
+LEGOLAS 179 (`io` 35, `viewer` 26, `census` 19, `quality` 24, `resolution` 19, `convert` 26,
+`locate` 7, `solution` 23); HORSES3D: ring 45, reader 43, `.hsol` 27, `horses2plt` 12.
 
 ```bash
 /home/m.jaraiz/miniconda/envs/envkan_nvidia/bin/python -m pytest FotR/tests/ -q
 ```
 
-El reinicio de casos (§10) y el monitor de CODA (§11) están en `6126066`. Sin commitear:
+Todo está commiteado en `develop` (la rama `legolas` apunta al mismo commit):
 
-1. **graphify** (§12): `CLAUDE.md`, `.claude/`, `.gitattributes`, `.graphifyignore`,
-   `graphify-out/` y `.gitignore`.
-2. **LEGOLAS vaciado** (18/11/2026): `legolas.py` y una referencia en `stats/coda.py`.
-3. **Pipeline HORSES3D** (18/11/2026, §13 y [`PLAN_HORSES3D.md`](PLAN_HORSES3D.md)): ring
-   `rings/horses3d.py` (nuevo), registro y docstrings de GANDALF, reader
-   `readers/horses3d.py`, tests `test_rings_horses3d.py` (nuevo) y `test_horses3d.py`,
-   ejemplo `examples/gandalf/horses3d_wind_turbine.py`, visores regenerados.
-4. Un notebook tuyo (`merge_format_CODA.ipynb`).
-5. **Rama `legolas`** (salida de `develop`; el árbol de trabajo está en ella): LEGOLAS L0–L6
-   en `2208226`, `0fe65c6`, `dd9e591`, `d9e61c4`, `ceaeaa4`, L8 (soluciones) en `3df459d` y el
-   deslizador en `00a1748` ([`PLAN_LEGOLAS.md`](PLAN_LEGOLAS.md)),
-   y **aparte** (24/11/2026, a petición del usuario) el lector HORSES3D con estados y
-   `Horses3DSets`/`horses2plt` en `07f1760`. Del bloque 3 sigue sin commitear el ring de
-   GANDALF (`rings/horses3d.py`, `gandalf.py`, `rings/__init__.py`, sus tests, ejemplos y
-   visor) y `PLAN_HORSES3D.md`. Sin commitear a propósito por mezclarse con otros bloques:
-   esta HANDOFF, `doc/gandalf/guides.json` (un párrafo de LEGOLAS), `.graphifyignore` y
-   `.gitattributes`.
+* LEGOLAS ([`PLAN_LEGOLAS.md`](PLAN_LEGOLAS.md)): L0–L6 `2208226`, `0fe65c6`, `dd9e591`,
+  `d9e61c4`, `ceaeaa4`; L8 (soluciones) `3df459d`; deslizador `00a1748`; estadísticas y
+  `sample` `df663d9`. L7 cerrado sin puente con FRODO (lo sustituye `from_control`).
+* HORSES3D ([`PLAN_HORSES3D.md`](PLAN_HORSES3D.md), §13): lector con estados y
+  `Horses3DSets`/`horses2plt` `07f1760`; ring de GANDALF `d3a4f18`.
+* graphify (§12) y retoques: `81da02a`.
+
+**Rama `fix/legolas_horses`** (25/11/2026): auditoría de OpenCode (`4e39841`, capítulos
+«Auditoría» de los dos planes) y sus correcciones, con la valoración de cada punto en las
+secciones «Respuesta (25/11/2026)» de los planes. No se fusiona en `develop` hasta que el
+usuario lo confirme.
 
 Aviso sobre los tests: los ficheros usan **stubs mutuamente incompatibles** y el
 aislamiento depende del orden de importación. El motivo original (no arrastrar
@@ -95,7 +92,7 @@ del repo), solo se tocó `alt = ALT_PLACEHOLDER`. No tocar nada más de ese fich
 | `FRODO` | `FotR/characters/frodo.py` | coordinador: monta el cuarteto desde los registries, delega por `__getattr__`, y `merge_datasets` |
 | `SAM` | `FotR/characters/sam.py` | namespace estático: `Gardener`, `HDF5reader`, `Backpack`, `Weapons`, `DifferentialOperators`, `DictVisualizer` |
 | readers | `characters/readers/` | CODA · CODA_SINGLE · NUMPY · NUMPYFILE · PYLOM · HORSES3D |
-| sets | `characters/sets/` | CODA (lo usa también NUMPY) · CODA_SINGLE · NUMPYFILE · PYLOM |
+| sets | `characters/sets/` | CODA (lo usa también NUMPY) · CODA_SINGLE · NUMPYFILE · PYLOM · HORSES3D (`to_tecplot`) |
 | stats | `characters/stats/` | CODA (lo usa también NUMPY) · CODA_SINGLE |
 | residuals | `characters/residuals/` | CODA (lo reusa CODA_SINGLE) · HORSES3D |
 | generadores | `characters/rings/` + `gandalf.py` | DoE, SLURM, `cases_metadata.json` |
@@ -109,8 +106,8 @@ del repo), solo se tocó `alt = ALT_PLACEHOLDER`. No tocar nada más de ese fich
 * `db.<lo-que-sea>` puede venir de `sets`, `reader`, `residuals` o `stats`, en ese orden,
   y **la misma llamada tiene firma distinta según el formato** → ANÁLISIS §1 y §7.
   Ejemplo real: `extract_inputs` es `id_groups=(3,)` en CODA y `id_groups='1'` en NUMPY.
-* `db.sets` / `db.stats` son `None` en HORSES3D; `db.residuals` es `None` en NUMPY,
-  PYLOM y NUMPYFILE → matriz completa en ANÁLISIS §2.
+* `db.stats` es `None` en HORSES3D (sus `sets` solo tienen `to_tecplot`); `db.residuals`
+  es `None` en NUMPY, PYLOM y NUMPYFILE → matriz completa en ANÁLISIS §2.
 * Hay **dos espacios de índices de caso** (global sobre `df_cases` vs local sobre el
   `FlCc` ya extraído) y los subsets solo viven en el global → ANÁLISIS §3.4.
 * **SAM no tiene ni un test.** De FRODO solo se testea `merge_datasets`.
@@ -148,18 +145,18 @@ del repo), solo se tocó `alt = ALT_PLACEHOLDER`. No tocar nada más de ese fich
 
 ## 5. Siguiente paso previsto
 
-* **Monitor en directo (§11): hecho, sin commitear y sin probar en tu navegador.**
+* **Monitor en directo (§11): hecho y commiteado, sin probar en tu navegador.**
   Probado con un navegador headless (QtWebEngine), no con VS Code + Brave reales.
   Falta que lo abras tú y decidas si `plot_state_calculation` sigue teniendo
   sentido.
-* **Turbina** (§13): falta la plantilla `wind_turbine.control` y las condiciones del
-  caso (modelo de rotor, IBM, condiciones iniciales, M, P, t final), que decide el
-  usuario. Después: FSP, prueba corta y producción.
+* **Turbina** (§13): FSP p2 superada; el disco actuador, los recursos por orden y la
+  escalera p2→p5 ya están (diario de `PLAN_HORSES3D.md`, 22/11). Lo que falta lo decide el
+  usuario: modelo de rotor definitivo, IBM y condiciones iniciales.
 * **HORSES3D M2** (§9) sigue pendiente: `HorsesLazyField.load()` aún lanza
   `NotImplementedError`. Después, monitor en directo para HORSES3D y M3–M5.
-* **LEGOLAS** ([`PLAN_LEGOLAS.md`](PLAN_LEGOLAS.md)): L0–L6, L8 y el deslizador commiteados en
-  `legolas`; falta que pruebes el visor en tu navegador. Pendiente: estadísticas
-  (`.stats.hsol`), dibujar al orden de la solución cuando p > Ngeo, gradientes, superficies, y L7.
+* **LEGOLAS** ([`PLAN_LEGOLAS.md`](PLAN_LEGOLAS.md)): L0–L6, L8, deslizador y estadísticas en
+  `develop`; falta que pruebes el visor en tu navegador. Pendiente: dibujar al orden de la
+  solución cuando p > Ngeo, gradientes, superficies, p-adaptación.
 * **La conectividad de CODA** sigue con el defecto que se arregló en la ruta
   CODA_SINGLE. El arreglo está disponible en `SAM.Backpack.cell_connectivity_in_order`.
 * **Declarar pyLOM** en `requirements.txt`/`setup.py` si se quiere que el formato
@@ -275,7 +272,7 @@ derivadas, integrales y `Horses3DStats` (registrados con `LazyRegistry`). Datos 
 prueba: la esfera (`~/Documentos/COMAC/my_ESPHERE_1`, pequeña, con gradientes) y
 `~/Documentos/COMAC/fan_duct_AD_pressure` (grande).
 
-## 10. Reinicio de casos estancados (21/10/2026, sin commitear)
+## 10. Reinicio de casos estancados (21/10/2026, en `6126066`)
 
 `db.residuals.restart_stalled_cases(cases, cpus, node, stage=None, cluster=…,
 dry_run=True, submit=False)` automatiza el reinicio manual de un stage que llegó al
@@ -292,7 +289,7 @@ en flexo es `cluster='linux'`). Ejemplo real: `examples/gandalf/restart_TIFON.py
 El docstring explica por qué el stage reiniciado arranca desde corriente libre con
 `run_sst_v5.py`.
 
-## 11. Monitor en directo de casos CODA (27/10/2026, sin commitear)
+## 11. Monitor en directo de casos CODA (27/10/2026, en `6126066`)
 
 ```python
 mon = db.residuals.monitor_cases([219, 228, 243])     # case_idx o carpetas
@@ -356,10 +353,10 @@ numpy ni pandas):
   (`view.grab()`). Con `file://` no carga los scripts del CDN. Vale también para los
   visores de `doc/`.
 
-## 12. Grafo de graphify (10/11/2026)
+## 12. Grafo de graphify (10/11/2026; cifras del 25/11/2026)
 
-Mapa del código para no releer ficheros: `graphify-out/graph.json` (2035 nodos, 3944
-aristas, 99 comunidades) y `graphify-out/GRAPH_REPORT.md`. Solo código: `FotR/`
+Mapa del código para no releer ficheros: `graphify-out/graph.json` (2865 nodos, 6206
+aristas, 142 comunidades) y `graphify-out/GRAPH_REPORT.md`. Solo código: `FotR/`
 (tests incluidos) y los `.py` de `examples/`. Fuera: notebooks (graphify no lee
 `.ipynb`), `doc/` salvo los `generate_docs.py`, HTML y logs (`.graphifyignore`).
 
@@ -379,12 +376,13 @@ aristas, 99 comunidades) y `graphify-out/GRAPH_REPORT.md`. Solo código: `FotR/`
   `PreToolUse` en `.claude/settings.json`, modo normal) y `graphify hook install`
   (reconstrucción en cada commit y checkout). Tras un `git pull`, `graphify update .`.
 
-## 13. Pipeline HORSES3D: ring de GANDALF + reader (18/11/2026, sin commitear)
+## 13. Pipeline HORSES3D: ring de GANDALF + reader (18/11/2026, en `07f1760` y `d3a4f18`)
 
 Plan y decisiones en [`PLAN_HORSES3D.md`](PLAN_HORSES3D.md).
 
-* **Tecplot (24/11/2026):** `db.to_tecplot(binary, script, p, kinds, …)` (`Horses3DSets`,
-  núcleo en `solver_tools/horses2plt.py`, ejecutor `utils_H3d/POST/horses2plt_batch.slurm`)
+* **Tecplot (24/11/2026):** `db.to_tecplot(binary, script=None, p, kinds, …)` (`Horses3DSets`,
+  núcleo en `solver_tools/horses2plt.py`, ejecutor `solver_tools/horses2plt_batch.slurm`,
+  versionado el 25/11; lo ya convertido solo se salta si el control es el mismo)
   convierte finales, estadísticas y autoguardados a `outputs/<caso>/POST/tec/p<p>/`. Validado
   con Mariño 2024 A p2. Detalles y trampas del binario en el diario del plan y en la guía de
   HORSES3D §8.1.
@@ -413,9 +411,10 @@ Plan y decisiones en [`PLAN_HORSES3D.md`](PLAN_HORSES3D.md).
 * **19/11/2026:** HORSES3D exige `restart file name` aunque `restart = .false.` (el primer
   intento de FSP murió por eso); el ring la escribe siempre y comprueba las claves
   obligatorias antes de escribir nada. `overwrite=True` ya no borra la carpeta: nunca toca
-  `RESULTS/` ni `LOG/`. HORSES3D exige también un `type` para **cada zona de la malla**,
-  interiores incluidas, aunque estas no tienen caras (son interiores) y su tipo no se
-  aplica nunca: si la plantilla no las declara, el ring añade `type = FreeSlipWall` y lo
+  `RESULTS/` ni `LOG/`. HORSES3D exige también un `type` para **cada zona con caras en
+  la malla**, interiores incluidas (`BCType` 100: tienen caras en el fichero, aunque el solver
+  luego no les asigna ninguna y su tipo no se aplica nunca); las zonas sin caras en el
+  fichero, como `fluid` de la esfera, no lo necesitan: si la plantilla no las declara, el ring añade `type = FreeSlipWall` y lo
   imprime; la FSP las declara todas; falta una frontera real → error. `fsp_report` juzga
   por la desviación de la solución (los residuos a Mach bajo no bajan del redondeo). FSP
   de la turbina superada (job 4271). Diario del caso de la turbina en

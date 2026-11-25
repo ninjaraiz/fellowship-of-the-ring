@@ -32,10 +32,10 @@ quedan para después: el pipeline no depende de ellas.
 | tema | decisión |
 |---|---|
 | nombres | la malla lleva `g<g>` en el nombre; cada solución es `RESULTS/<tag>_g<g>p<p>.hsol` (etiqueta corta de campaña + g de la malla + p del control) |
-| plantilla | un `.control` real; el ring reescribe **claves** (`key = value`), no marcadores; los `#define` no se tocan y los comentarios se quitan (ficheros de caso sin comentarios) |
+| plantilla | un `.control` real; el ring reescribe **claves** (`key = value`), no marcadores, y los comentarios se quitan (ficheros de caso sin comentarios). Los `#define` se copian tal cual salvo tres excepciones: claves dentro de un bloque con `'<cabecera>: <clave>'`, `#define boundary` añadidos para zonas interiores que falten, y la FSP, que quita todos los bloques y escribe los suyos |
 | malla | se **copia** en `MESH/` de cada caso |
 | caso sin `.hsol` | estado **pendiente**, no error |
-| módulo común ring/reader | **no hay**: como en CODA, el ring escribe y el reader lee por su cuenta; el puente es `cases_metadata.json` (columna `folder`). La regla de `g` se duplica (una expresión regular) y la garantiza un test de ida y vuelta |
+| módulo común ring/reader | **no hay**: como en CODA, el ring escribe y el reader lee por su cuenta; el puente es `cases_metadata.json` (columna `folder`). Excepción desde el 25/11: la regla de `g` (`MESH_G_RE`/`mesh_name_orders`) y la de «terminado» (`is_finished`) viven en `solver_tools/horses3d.py` y las usan los dos; un test parametrizado de ida y vuelta lo comprueba con nombres límite |
 
 ## 1. Ring `horses3d` — `FotR/characters/rings/horses3d.py`
 
@@ -59,17 +59,23 @@ quedan para después: el pipeline no depende de ellas.
   - `cases_metadata.json` con `solver`, `tag`, `mesh` (fichero, g), `p_levels`, `fsp`.
 - **Modo FSP (Free-Stream Preservation)** — prueba de la malla, no física: `fsp_p<p>.control`
   con `Inflow` en todas las fronteras de la malla (las de `BCType` 100, interiores, fuera),
-  sin línea/disco actuador, IBM, monitores, superficies ni restart, pocos pasos y salida en
+  sin línea/disco actuador, IBM, monitores ni superficies, sin reinicio activo
+  (`restart = .false.`, pero con `restart file name`, que HORSES3D exige siempre), pocos pasos y salida en
   `RESULTS/FSP/`. Una malla válida conserva la corriente libre: la solución final no se mueve de la inicial
   más que el redondeo (`fsp_report` compara las dos; los residuos no sirven de criterio).
   FRODO no lo lee (el nombre no es `file_control_p<p>.control`).
-- `submit_cases(p, repo, arch='GPU', node='n001', ngpu=1, cpus_per_gpu=16, branch=None,
-  fsp=False, dry_run=True)`: `HORSES3D_REPO=<repo> ./run.sh <control> …` en cada caso; salta
-  los que ya tienen `.hsol` o `.residuals`; `run.sh` detecta el clúster. `repo` es
-  obligatorio (ver la entrada del 20/11 del diario).
+- `submit_cases(p, repo, arch='GPU', node='n001', ngpu=1, cpus_per_gpu=16, ncpus=48,
+  branch=None, solver='ns', fsp=False, cases=None, dry_run=True)`:
+  `HORSES3D_REPO=<repo> ./run.sh <control> …` en cada caso; `run.sh` detecta el clúster.
+  `repo` es obligatorio (diario, 20/11). `p` puede ser una lista ascendente de órdenes
+  encadenados con `afterok` (22/11) y `ngpu`/`ncpus` un `{p: n}`. Un orden **terminado** se
+  salta y el siguiente va sin dependencia (su reinicio existe); uno **empezado sin terminar**
+  se salta y corta la cadena del caso (25/11); uno fallido o sin control, también.
 - `load_campaign()`: recupera la campaña de `cases_metadata.json` en una sesión nueva. `assign_jobs` (plantillas `%NODO` de CODA)
   no aplica: error explicativo.
-- `fsp_report(p)`: lee `RESULTS/FSP/*.residuals` y dice por caso si conserva la corriente libre.
+- `fsp_report(p)`: compara por caso la solución final de la FSP con la inicial (tolerancia
+  relativa, 1e-6 por defecto) y da el peor elemento; los residuos de `RESULTS/FSP/` solo se
+  informan (a Mach bajo no bajan del redondeo: diario, job 4271).
 
 ## 2. Reader — `FotR/characters/readers/horses3d.py`
 
@@ -81,7 +87,8 @@ quedan para después: el pipeline no depende de ellas.
 - Ya no son error: `.hsol` ausente (pendiente), restart cuyo fichero producirá un p anterior
   del mismo caso, `restart polorder ≥ p` (aviso: continuar un p desde otro caso es legítimo).
   Siguen siendo error: p del nombre ≠ control, p < g, mallas distintas en un caso, malla
-  inexistente.
+  inexistente y, en modo estricto (el de defecto), `g` del nombre distinto del `Ngeo` del
+  `.h5` (`test_horses3d.py::test_g_in_name_disagreeing_with_ngeo_raises_strict`).
 - Ficheros relacionados: autosaves `<stem>_<iter10>.hsol`, salidas del actuador
   `<stem>_Actuator_*`, sondas `<stem>.<n>.probe`.
 - `extract_outputs`: error claro si alguna solución pedida no está terminada.
@@ -113,8 +120,9 @@ prueba corta antes de producción. Luego: monitor en directo para HORSES3D, hito
 | 2. Reader | hecho (18/11/2026) |
 | 3. Tests | hecho: 39 nuevos, 354 en total (19/11/2026) |
 | 4. Documentación | hecho: visores regenerados, ejemplo, HANDOFF §13 |
-| 5. Turbina | FSP p2 superada (job 4271, 19/11/2026); falta decidir la física del caso real |
-| 6. Tecplot con `horses2plt` | hecho (24/11/2026): `db.to_tecplot`, validado con Mariño 2024 A p2 |
+| 5. Turbina | FSP p2 superada (job 4271, 19/11/2026); disco actuador, recursos y escalera p2→p5 lanzados (22/11); queda del usuario: modelo de rotor, IBM y condiciones iniciales |
+| 6. Tecplot con `horses2plt` | hecho (24/11/2026): `db.to_tecplot`, validado con Mariño 2024 A p2; script versionado y huella de opciones (25/11) |
+| 7. Auditoría | 25/11/2026: valorada y corregida en `fix/legolas_horses` (ver «Respuesta») |
 
 ## Diario
 
@@ -222,6 +230,20 @@ prueba corta antes de producción. Luego: monitor en directo para HORSES3D, hito
     desde nibbler. Superficies (`.surf.hsol`) fuera: el binario no las lee.
   - Guía de HORSES3D §8.1–8.2 (binario = `ab3b02326`, no `7624e34ed`), clave `output variables`
     corregida en `POST/horses2plt-surface.control`. 492 tests (11 nuevos).
+- **25/11/2026, correcciones de la auditoría** (rama `fix/legolas_horses`; detalle en
+  «Respuesta» al final):
+  - Cadena de órdenes: solo un orden **terminado** (`.hsol` final con el 99) deja pasar al
+    siguiente sin dependencia. Uno empezado y sin terminar (corriendo, reencolado o muerto)
+    corta la cadena del caso con «p<n> has not finished: chain stopped»: antes, el siguiente
+    salía sin `DEPENDENCY` y arrancaba contra un reinicio que aún no existía.
+  - `to_tecplot`: un `.tec` se reutiliza solo si es más nuevo que el `.hsol` **y** el control
+    escrito a su lado es idéntico al que se escribiría ahora (variables, unidades,
+    gradientes). Antes bastaba la fecha y cambiar `variables` sin `overwrite` no hacía nada.
+  - `horses2plt_batch.slurm` pasa a `FotR/solver_tools/` (copia exacta del de `utils_H3d/POST`,
+    que no es un repositorio git); `script` es opcional y por defecto ese. El test de la
+    ejecución local ya no se salta fuera de nibbler.
+  - Regla de `g` y de «terminado» en un solo sitio (`solver_tools/horses3d.py`).
+  - 565 tests (ring 45, reader 43, `.hsol` 27, `horses2plt` 12).
 
 ## Auditoría (25/11/2026)
 
@@ -368,3 +390,22 @@ prueba corta antes de producción. Luego: monitor en directo para HORSES3D, hito
   (`FotR/characters/readers/horses3d.py:1664-1697`). Un caso sin soluciones queda
   `pending`, no `finished` (`:1442-1448`): se descarta el falso positivo contrario.
 - Nombres `<tag>_g<g>p<p>` y puente `cases_metadata.json` coherentes con el plan.
+
+## Respuesta a la auditoría (25/11/2026)
+
+> Valoración de Claude, comprobada contra el código en `fix/legolas_horses @ 4e39841`, y lo
+> que se hizo en esa misma rama. La auditoría se hizo en otra máquina
+> (`/home/migueljaraiz/...`), lo que explica HS-08.
+
+| ID | veredicto | qué se hizo |
+|---|---|---|
+| HS-01 | correcto | §1 con la firma real de `submit_cases` (órdenes encadenados, recursos por orden, `solver`, `cases`) y el contrato real de `fsp_report` (desviación de la solución; residuos solo informativos) |
+| HS-02 | correcto | Decisiones: los `#define` se copian salvo tres excepciones (claves de bloque, zonas interiores añadidas, FSP). FSP: «sin reinicio activo», con `restart file name` |
+| HS-03 | correcto | Regla de `g` en un solo sitio (`solver_tools/horses3d.py`: `MESH_G_RE`, `mesh_name_orders`), usada por ring y reader. Tests: ida y vuelta ring → reader con 4 nombres límite, y 3 nombres que el ring rechaza |
+| HS-04 | **riesgo real** | Ver diario del 25/11: solo un orden terminado deja pasar al siguiente sin dependencia; uno empezado sin terminar corta la cadena. «Terminado» es `is_finished` (el 99 final), la misma regla del reader. Tests: el caso terminado y tres formas de «empezado» (`.residuals`, final sin 99, autoguardado) |
+| HS-05 | correcto | Añadido a la lista de errores de §2, con el test que lo cubre |
+| HS-06 | **bug latente real** | La huella es el control: el `.tec` se reutiliza solo si el `<stem>.horses2plt` de al lado es idéntico al que se escribiría. No hace falta guardar nada nuevo: ese control ya se escribía. Tests: `is_converted` con control, y `to_tecplot` con otras `variables` o `dimensionless` vuelve a planificar |
+| HS-07 | correcto | El script existía solo en `~/Documentos/utils_H3d/POST` (no es un repo git). Ahora es `FotR/solver_tools/horses2plt_batch.slurm` (copia exacta), en `package_data`, y `script` es opcional. El test de la ejecución local corre siempre |
+| HS-08 | en parte | Los tests con datos reales ya se saltan si faltan los ficheros: se quedan así (en nibbler corren todos). La única dependencia real era el script de HS-07, ya resuelta. Las rutas de los ejemplos son los casos reales del usuario y están a la vista al principio de cada uno |
+| HS-09 | correcto | README (tabla de formatos), `examples/README.md` y HANDOFF (§3, §4): HORSES3D tiene `sets` con `to_tecplot` |
+| HS-10 | correcto | Cifras al día (565; ring 45, reader 43, `.hsol` 27, `horses2plt` 12) y estado de la turbina: lo pendiente es rotor, IBM y condiciones iniciales |

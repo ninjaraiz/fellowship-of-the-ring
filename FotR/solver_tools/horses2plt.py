@@ -3,8 +3,9 @@
 ``horses2plt`` (``Solver/src/addons/horses2tecplot`` of the CPU repository)
 turns a ``.hsol`` plus the ``.hmesh`` of the same order into an ASCII
 ``.tec``. This module decides *what* to convert and writes everything a run
-needs; running it is left to ``utils_H3d/POST/horses2plt_batch.slurm``
-(see :meth:`Horses3DSets.to_tecplot`). Standard library only.
+needs; running it is left to ``horses2plt_batch.slurm``, shipped next to
+this module (:data:`BATCH_SCRIPT`; see :meth:`Horses3DSets.to_tecplot`).
+Standard library only.
 
 What the binary imposes (read from its source, commit ``ab3b02326``):
 
@@ -36,11 +37,19 @@ from typing import Iterable, Optional
 __all__ = [
     'KINDS', 'select_files', 'mesh_for', 'stage', 'control_text',
     'default_variables', 'count_columns', 'is_converted', 'estimate_bytes',
-    'read_header_info', 'control_flag',
+    'read_header_info', 'control_flag', 'BATCH_SCRIPT',
 ]
 
 #: Kinds of solution file a conversion can take.
 KINDS = ('final', 'stats', 'snapshots')
+
+#: Batch runner shipped with FotR: ``horses2plt_batch.slurm <horses2plt>
+#: <list>``, one ``folder<TAB>control`` per line of the list; runs them
+#: ``H2P_PARALLEL`` at a time with the modules of the cluster
+#: (``H2P_CLUSTER``) and prints ``OK <tec>`` or ``ERROR <folder>/<control>``
+#: per conversion. Works under ``sbatch`` and with ``bash`` alike.
+BATCH_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                            'horses2plt_batch.slurm')
 
 _GAUSS, _GAUSS_LOBATTO = 1, 2
 _MAX_LINE = 132
@@ -243,10 +252,38 @@ def control_text(
     return '\n'.join(lines) + '\n'
 
 
-def is_converted(tec: str, hsol: str) -> bool:
-    """True if ``tec`` exists and is newer than ``hsol``."""
+def is_converted(tec: str, hsol: str, control: Optional[str] = None,
+                 text: Optional[str] = None) -> bool:
+    """Whether ``tec`` is an up-to-date conversion of ``hsol``.
+
+    Parameters
+    ----------
+    tec, hsol : str
+        Output and input of the conversion.
+    control : str, optional
+        Control file that produced ``tec`` (written next to it).
+    text : str, optional
+        Control the conversion would be run with now
+        (:func:`control_text`). With ``control``, ``tec`` only counts if
+        that file holds exactly this text: other variables, units or
+        gradients mean converting again.
+
+    Returns
+    -------
+    bool
+        ``tec`` exists, is newer than ``hsol`` and, if asked, came from
+        the same control.
+    """
     try:
-        return os.path.getmtime(tec) >= os.path.getmtime(hsol)
+        if os.path.getmtime(tec) < os.path.getmtime(hsol):
+            return False
+    except OSError:
+        return False
+    if control is None:
+        return True
+    try:
+        with open(control) as fh:
+            return fh.read() == text
     except OSError:
         return False
 

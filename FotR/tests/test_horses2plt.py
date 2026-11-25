@@ -8,8 +8,8 @@ Tests for the ``horses2plt`` export of HORSES3D solutions:
 The solution files are written with ``write_horses_file`` from
 ``test_horses3d_hsol.py`` (same binary layout as the solver). ``horses2plt``
 itself is replaced by a small script that writes the ``.tec`` its control
-asks for; the local run goes through the real
-``utils_H3d/POST/horses2plt_batch.slurm`` when it exists. Slurm is never
+asks for; the local run goes through the real batch script shipped with
+FotR (``FotR/solver_tools/horses2plt_batch.slurm``). Slurm is never
 called: ``sbatch`` is monkeypatched.
 """
 
@@ -27,7 +27,7 @@ from FotR.characters.sets import horses3d as sets_mod
 from FotR.characters.sets.horses3d import Horses3DSets
 from test_horses3d_hsol import write_horses_file
 
-BATCH = '/home/m.jaraiz/Documentos/utils_H3d/POST/horses2plt_batch.slurm'
+BATCH = h2p.BATCH_SCRIPT
 N = 2
 
 CONTROL = """Flow equations = "NS"
@@ -161,6 +161,12 @@ def test_small_helpers(case, tmp_path):
     tec.write_text("")
     os.utime(tec, (os.path.getmtime(hsol) + 10,) * 2)
     assert h2p.is_converted(str(tec), hsol)
+    # with the control that produced it: only if it is the same
+    control = tmp_path / "x.horses2plt"
+    assert not h2p.is_converted(str(tec), hsol, str(control), "a\n")
+    control.write_text("a\n")
+    assert h2p.is_converted(str(tec), hsol, str(control), "a\n")
+    assert not h2p.is_converted(str(tec), hsol, str(control), "b\n")
 
 
 def test_core_needs_the_standard_library_only():
@@ -179,7 +185,7 @@ def test_core_needs_the_standard_library_only():
 def test_dry_run_plans_without_writing(case, fake_binary):
     root, cdir = case
     sets, _ = _sets(root)
-    plan = sets.to_tecplot(fake_binary, BATCH if os.path.isfile(BATCH) else fake_binary)
+    plan = sets.to_tecplot(fake_binary)                  # the shipped script
     assert list(plan["kind"]) == ["final", "stats", "stats", "snapshots", "snapshots"]
     assert list(plan["status"]) == ["planned"] * 4 + ["incomplete"]
     assert plan.loc[0, "tec"] == "POST/tec/p2/wt_g2p2.tec"
@@ -187,7 +193,14 @@ def test_dry_run_plans_without_writing(case, fake_binary):
     assert not os.path.exists(os.path.join(cdir, "POST"))
 
 
-@pytest.mark.skipif(not os.path.isfile(BATCH), reason="utils_H3d batch script not available")
+def test_the_batch_script_is_shipped():
+    assert os.access(BATCH, os.X_OK)
+    with open(BATCH) as fh:
+        text = fh.read()
+    assert text.startswith("#!/bin/bash\n#SBATCH")
+    assert 'echo "OK     $TEC' in text and 'echo "ERROR  $DIR/$CONTROL' in text
+
+
 def test_local_run_converts_into_post(case, fake_binary):
     root, cdir = case
     before = sorted(os.listdir(os.path.join(cdir, "RESULTS")))
@@ -206,6 +219,11 @@ def test_local_run_converts_into_post(case, fake_binary):
     again = sets.to_tecplot(fake_binary, BATCH, kinds=["final"], run="local",
                             dry_run=False)
     assert list(again["status"]) == ["skipped"]
+    # other options, same files: converted again, not silently reused
+    other = sets.to_tecplot(fake_binary, kinds=["final"], variables="Q,Mach")
+    assert list(other["status"]) == ["planned"]
+    other = sets.to_tecplot(fake_binary, kinds=["final"], dimensionless=True)
+    assert list(other["status"]) == ["planned"]
     reader.parse_simulation_dirs()
     assert reader.sim_metadata["c1"]["solutions"][2]["tec"] == [
         "POST/tec/p2/wt_g2p2.stats.0000000150.tec",

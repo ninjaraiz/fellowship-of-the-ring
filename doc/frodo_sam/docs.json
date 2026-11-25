@@ -11016,13 +11016,13 @@
               "id": "Horses3DSets.to_tecplot",
               "class": "Horses3DSets",
               "name": "to_tecplot",
-              "signature": "to_tecplot(binary: str, script: str, p: Union[int, list, str] = 'all', kinds: Union[str, list, tuple] = h2p.KINDS, cases: Optional[list] = None, variables: Optional[str] = None, stats_variables: Optional[str] = None, dimensionless: bool = False, iterations: Optional[tuple] = None, run: str = 'sbatch', node: Optional[str] = None, cpus: int = 8, mem_gb: Optional[float] = None, overwrite: bool = False, dry_run: bool = True)",
+              "signature": "to_tecplot(binary: str, script: Optional[str] = None, p: Union[int, list, str] = 'all', kinds: Union[str, list, tuple] = h2p.KINDS, cases: Optional[list] = None, variables: Optional[str] = None, stats_variables: Optional[str] = None, dimensionless: bool = False, iterations: Optional[tuple] = None, run: str = 'sbatch', node: Optional[str] = None, cpus: int = 8, mem_gb: Optional[float] = None, overwrite: bool = False, dry_run: bool = True)",
               "returns": "pd.DataFrame",
               "kind": "method",
               "is_private": false,
               "doc": {
                 "summary": "Convert HORSES3D solutions to Tecplot ``.tec`` files with ``horses2plt``.",
-                "description": "For every selected case and polynomial order, takes the final\nsolution, the statistics and the autosaves of that order (only the\nfiles the solver finished writing), links each one with the\n``.hmesh`` of the same order into ``POST/tec/p<p>/``, writes the\ncontrol of the conversion there and runs ``horses2plt`` on it, so\nthe ``.tec`` lands next to the link and ``RESULTS/`` is not\ntouched. Files whose ``.tec`` is newer than the ``.hsol`` are\nskipped unless ``overwrite``.\n\nOutput: one FE zone of bricks, dimensional (SI with the references\nof the file) unless ``dimensionless``. With Gauss nodes the output\nis interpolated to equispaced points of the same order, so the\nsub-cells reach the element faces.",
+                "description": "For every selected case and polynomial order, takes the final\nsolution, the statistics and the autosaves of that order (only the\nfiles the solver finished writing), links each one with the\n``.hmesh`` of the same order into ``POST/tec/p<p>/``, writes the\ncontrol of the conversion there and runs ``horses2plt`` on it, so\nthe ``.tec`` lands next to the link and ``RESULTS/`` is not\ntouched. Files already converted with the same options (a ``.tec``\nnewer than the ``.hsol`` and, next to it, the very control this\ncall would write) are skipped unless ``overwrite``; other\nvariables, units or gradients convert them again.\n\nOutput: one FE zone of bricks, dimensional (SI with the references\nof the file) unless ``dimensionless``. With Gauss nodes the output\nis interpolated to equispaced points of the same order, so the\nsub-cells reach the element faces.",
                 "params": [
                   {
                     "name": "binary",
@@ -11031,8 +11031,8 @@
                   },
                   {
                     "name": "script",
-                    "type": "str",
-                    "desc": "Batch runner, ``utils_H3d/POST/horses2plt_batch.slurm``."
+                    "type": "str, optional",
+                    "desc": "Batch runner. Default the one shipped with FotR, ``FotR/solver_tools/horses2plt_batch.slurm`` (:data:`~FotR.solver_tools.horses2plt.BATCH_SCRIPT`)."
                   },
                   {
                     "name": "p",
@@ -11124,7 +11124,7 @@
                 "text_sections": [
                   {
                     "title": "Examples",
-                    "text": "::\n\n    db = FRODO(root_dir='~/Documentos/COMAC/wind_turbine_marino2024/model_A',\n               format='HORSES3D')\n    plan = db.to_tecplot(BIN, SCRIPT, p=[2, 3], kinds=['final', 'stats'])\n    done = db.to_tecplot(BIN, SCRIPT, p=[2, 3], kinds=['final', 'stats'],\n                         dry_run=False)"
+                    "text": "::\n\n    db = FRODO(root_dir='~/Documentos/COMAC/wind_turbine_marino2024/model_A',\n               format='HORSES3D')\n    plan = db.to_tecplot(BIN, p=[2, 3], kinds=['final', 'stats'])\n    done = db.to_tecplot(BIN, p=[2, 3], kinds=['final', 'stats'],\n                         dry_run=False)"
                   }
                 ],
                 "has_doc": true
