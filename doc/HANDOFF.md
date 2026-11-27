@@ -192,7 +192,24 @@ Reglas de mantenimiento:
   tocar ese parser (ya pasó una vez y dejó las tablas vacías).
 * `guides.json` (narrativa larga ES/EN) e `i18n.json` (cadenas de interfaz) van a mano,
   **las dos ramas de idioma**, con la misma estructura de bloques.
-* `examples.json`: ejemplos tomados de `examples/`, no inventados.
+* `examples.json`: ejemplos tomados de `examples/`, no inventados. En FRODO/SAM solo se
+  muestran donde no hay notebook (hoy, NUMPYFILE).
+* **Notebooks de FRODO/SAM** (`notebooks.json`, 27/11/2026): cada pieza de cada formato y
+  cada área de SAM tiene un notebook (método → explicación → esquema `flow` → celda →
+  salida real), que sustituye a los ejemplos y deja la referencia del API debajo. **Nunca
+  se edita a mano**: la fuente son los `.py` de `doc/frodo_sam/notebooks_src/` (KEY,
+  INTRO, DATASETS, CELLS; tipos `method`, `md`, `note`, `flow`, `code`) y se reconstruye
+  uno a uno con
+  `python -W ignore doc/frodo_sam/notebooks_src/build_nb.py doc/frodo_sam/notebooks_src/<f>.py .`
+  (env `envkan_nvidia`; añade `PYTHONPATH=~/repos/pyLowOrder` para `coda_sets`,
+  `numpy_sets`, `pylom_*`). Ejecuta las celdas contra los datos reales de
+  `~/Documentos/DATASETS` y `~/Documentos/COMAC`, guarda la salida y las figuras
+  (`img/<Formato>_<pieza>/`, `img/<Área>/`) y deja un fragmento en `notebooks_src/out/`;
+  `merge_nb.py` junta los fragmentos. Todo lo que escriben las celdas va a
+  `tempfile.mkdtemp()`; lo que lanza trabajos, solo en seco. El marcado de texto es el
+  del visor: `**negrita**`, `` `código` `` y enlaces, nada más. Varias celdas enseñan a
+  propósito fallos reales de la librería (try/except); si se arregla uno, hay que
+  reconstruir su notebook y reescribir el texto que lo explica.
 * Los docstrings son la fuente de verdad del API y van **en inglés**; el tono del
   repositorio vive solo en la narrativa. El generador entiende numpydoc y estilo
   Google (`Args:`), que es el que usan los rings.
@@ -429,3 +446,44 @@ Plan y decisiones en [`PLAN_HORSES3D.md`](PLAN_HORSES3D.md).
 * **No hay módulo común ring/reader**: como en CODA, cada uno por su lado y
   `cases_metadata.json` de puente; la regla de `g` está duplicada y la cubre el test de
   ida y vuelta (`test_rings_horses3d.py`).
+
+## 14. Fallos de la librería que destaparon los notebooks (27/11/2026, sin arreglar)
+
+Salieron al ejecutar de verdad cada método para `notebooks.json` (§ reglas del visor). Ninguno
+está corregido; los notebooks los enseñan tal cual. Por gravedad:
+
+* **`CODAReader.extract_inputs`: `Conec` mal** (`readers/coda.py:895-917`). Usa
+  `get_unified_connectivity(mesh)[mask]`, que agrupa celdas por tipo, con una máscara en orden
+  original; además los índices son del `.vtu` entero, no de `NodeCoord`. Consecuencias:
+  `crop_bounding_box` da `IndexError` en superficies (`sets/coda.py:853`).
+  `SAM.Backpack.cell_connectivity_in_order` sí es correcto.
+* **`CODASets.create_pylom_mesh` falla siempre** (`sets/coda.py:343-355`): indexa
+  `eltype[0,:]`, `cellOrder[0,:]`, `Conec[0,:,:]` sin eje de caso.
+* **`CODASets.save_to_npy`** guarda `eltype`/`cellOrder` por caso y no guarda `NodeCoord`,
+  `idx_sort_nodes` ni `pointOrder`: sobre una base NUMPY fallan `save_to_npy`,
+  `change_order_coord`, `crop_bounding_box`, `save_to_h5` (deja un `.h5` a medias) y
+  `create_NN_pylom`. `NUMPYReader.extract_inputs` no recorta `eltype`/`cellOrder` por casos;
+  sin `cases_metadata.json`, `design_vars=None` rompe `create_jset`.
+* **`SAM.Weapons.compute_3dgrad_greengauss` da gradientes erróneos** (normal con el sentido
+  cambiado, l. ~3394; longitud de cara multiplicada dos veces, l. ~3418).
+* **`id_groups` entero** (`extract_inputs`/`extract_outputs` de CODA y CODA_SINGLE): `TypeError`
+  aunque la firma admite `int`.
+* `integrals_convergence_criteria` mezcla stages al tomar las últimas N filas;
+  `get_df_metrics(subset=…)` lee todos los casos; `update_converged_state` y
+  `plot_all_final_residuals` cuentan distinto (el gráfico ignora SA); `plot_state_calculation`
+  puede desalinear la etiqueta CI y fija `ci.h5`.
+* `change_order_coord`: no reordena `Aux`, rechaza permutaciones `ndarray`, copia todo
+  `data_dict`. `save_to_h5`: exige geometría en cada grupo y sobrescribe con `overwrite=False`
+  si la ruta no lleva `.h5`. `create_jset` no admite `Aux` 1-D.
+* SAM: `create_final_tensor_scored` (`sol` entero, numpy); `reduce_dataset_per_frequency` usa
+  la columna `-c` (con `c=0`, la x); `HDF5reader` (etiquetas solo con `/`, todo a float32);
+  `eval_formula` no expone `pi`/`np`; `read_cfd_times` solo CEST; `FilenamePattern.format`
+  falla con plantillas `{}` (el ejemplo de `examples.json`); `create_tensors_from_h5` espera un
+  formato que nadie escribe; `jacobian` no acepta listas; `sort_closed_curve_by_kdtree` deja
+  puntos fuera; `sort_points_by_hull_projection` es O(N²).
+* Docstrings que no dicen la verdad: `sort_lexsort` (clave principal), `finite_diff_derivative`
+  (orden 2 solo en malla uniforme), `CODASingleSets.compute_var` (no lanza `ValueError`).
+* Menores: `CODA_SINGLE` `mesh_map` con claves antiguas (cae al escaneo, mismo resultado);
+  `PYLOMSets.to_pylom_dataset` renumera `idim`; `PYLOMSets.create_jset(sol=)` no significa lo
+  mismo que en CODA; `CODAStats` numera casos por posición; nombre de fichero con espacio en
+  `stage_difference_stats_variable`; ejes y tamaños de figura en varios `plot_*`.

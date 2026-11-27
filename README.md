@@ -118,7 +118,7 @@ clúster con el mismo disco. Se para solo a los 30 minutos sin nadie mirando.
 
 | dónde | qué es |
 |---|---|
-| `doc/frodo_sam/index.html` | Visor de la documentación (ES/EN). Pestaña **FRODO** con una sub-pestaña por formato y, dentro, una por cada pieza (`reader`, `sets`, `stats`, `residuals`) con sus métodos y ejemplos; pestaña **SAM** con una sub-pestaña por área; más el explorador de `data_dict` y un buscador global |
+| `doc/frodo_sam/index.html` | Visor de la documentación (ES/EN). Pestaña **FRODO** con una sub-pestaña por formato y, dentro, una por cada pieza (`reader`, `sets`, `stats`, `residuals`) con un notebook por método (esquema, celda y salida real) y la referencia del API; pestaña **SAM** con una sub-pestaña por área; más el explorador de `data_dict` y un buscador global |
 | `doc/gandalf/index.html` | Visor de la documentación de GANDALF (ES/EN). Pestañas **GANDALF** (la fachada), **Rings** con una sub-pestaña por ring y, dentro, una por cada fase de la campaña, **Backpack** y **Problemas** |
 | `doc/legolas/index.html` | Visor de la documentación de LEGOLAS (ES/EN): mallas CFD (lectores, censo, visor web, calidad, resolución LES, conversión, localización) y soluciones de HORSES3D |
 | `doc/frodo_sam/ANALISIS.md` | Análisis de arquitectura y deuda técnica, para quien vaya a tocar el código |
@@ -149,3 +149,8 @@ El generador lee los cuatro registros (`readers/`, `sets/`, `stats/`,
 formato nuevo aparece solo en el visor. Lo único que hay que mantener a mano es
 la lista `TARGETS` del generador, `guides.json` (narrativa ES/EN) y
 `examples.json` (ejemplos, tomados de `examples/`).
+
+Las páginas de cada pieza de FRODO y de cada área de SAM son notebooks: cada
+método se explica con un esquema y una celda con su salida real. Su fuente está
+en `doc/frodo_sam/notebooks_src/`. `build_nb.py` ejecuta las celdas sobre los
+datos reales y escribe `notebooks.json`; ese fichero no se toca a mano.

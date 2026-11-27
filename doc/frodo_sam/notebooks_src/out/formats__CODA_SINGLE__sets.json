@@ -1,0 +1,455 @@
+{
+ "key": [
+  "formats",
+  "CODA_SINGLE",
+  "sets"
+ ],
+ "entry": {
+  "intro": {
+   "es": "Los sets de CODA_SINGLE trabajan **sin malla común**: cada caso tiene su número de celdas, así que nada es una matriz `(puntos, casos)`. Unos métodos operan dentro de cada caso (`compute_var`), otros reducen cada caso a un número para comparar mallas (`reduce_cases`), otros exportan caso a caso (`create_jset`, `save_to_npy`, `save_to_h5`, `to_pylom`). Solo `sample_on` interpola a puntos comunes, y solo si se pide: en un GCI interpolar borraría justo la diferencia que se quiere medir.",
+   "en": "CODA_SINGLE sets work **with no common mesh**: every case has its own cell count, so nothing is a `(points, cases)` matrix. Some methods operate inside each case (`compute_var`), others reduce each case to a number to compare meshes (`reduce_cases`), others export case by case (`create_jset`, `save_to_npy`, `save_to_h5`, `to_pylom`). Only `sample_on` interpolates to common points, and only when asked: in a GCI, interpolating would erase the very difference being measured."
+  },
+  "datasets": [
+   {
+    "id": "sub",
+    "x": {
+     "es": "`GCI/aoa_3.303_m_0.541`: perfil TIFON subsónico (M = 0,54, α = 3,3°), 11 mallas `f0.75` … `f10`, grupo 3 (pared) de la etapa 1.",
+     "en": "`GCI/aoa_3.303_m_0.541`: subsonic TIFON aerofoil (M = 0.54, α = 3.3°), 11 meshes `f0.75` … `f10`, group 3 (wall) of stage 1."
+    }
+   },
+   {
+    "id": "sup",
+    "x": {
+     "es": "`GCI/aoa_0.022_m_1.386`: el mismo perfil y mallas en supersónico (M = 1,39, α ≈ 0°).",
+     "en": "`GCI/aoa_0.022_m_1.386`: same aerofoil and meshes, supersonic (M = 1.39, α ≈ 0°)."
+    }
+   }
+  ],
+  "cells": [
+   {
+    "t": "md",
+    "x": {
+     "es": "Punto de partida para todo el cuaderno: las dos bases con la pared (grupo 3) y las variables de la etapa 1 ya extraídas (ver la pestaña reader).",
+     "en": "Starting point for the whole notebook: both databases with the wall (group 3) and the stage-1 variables already extracted (see the reader tab)."
+    }
+   },
+   {
+    "t": "code",
+    "ds": "sub",
+    "x": "import warnings\nimport numpy as np\nimport matplotlib.pyplot as plt\nfrom FotR import FRODO\n\nGCI = '/home/m.jaraiz/Documentos/DATASETS/data_TIFON/GCI'\nEXCL = ['GlobalNumber', 'CADGroupID']\nCP = 'BoundaryValues_CoefPressure'\nwarnings.simplefilter('ignore')\ndbs = {}\nfor name, root in (('sub', 'aoa_3.303_m_0.541'), ('sup', 'aoa_0.022_m_1.386')):\n    db = FRODO(root_dir=f'{GCI}/{root}', format='CODA_SINGLE')\n    db.extract_inputs(id_groups=(3,))\n    db.extract_outputs(stage=1, id_groups=(3,), var_name_excluded=EXCL)\n    dbs[name] = db\nsub, sup = dbs['sub'], dbs['sup']\nprint(type(sub.sets).__name__, '|', list(sub.data_dict))"
+   },
+   {
+    "t": "out",
+    "x": "CODASingleSets | ['CADGroup_3']"
+   },
+   {
+    "t": "method",
+    "name": "n_cases",
+    "x": {
+     "es": "Cuántos casos (mallas) tiene un grupo extraído.",
+     "en": "How many cases (meshes) an extracted group holds."
+    }
+   },
+   {
+    "t": "md",
+    "x": {
+     "es": "Es la longitud de `case_order`. El grupo se nombra como `'3'` o `'CADGroup_3'`; un grupo no extraído es un `KeyError` que dice cuáles hay.",
+     "en": "It is the length of `case_order`. The group is named `'3'` or `'CADGroup_3'`; a group not extracted is a `KeyError` that lists the available ones."
+    }
+   },
+   {
+    "t": "code",
+    "ds": "sub",
+    "x": "print(sub.sets.n_cases('3'), sub.sets.n_cases('CADGroup_3'))\ntry:\n    sub.sets.n_cases('2')\nexcept KeyError as err:\n    print('KeyError:', err)"
+   },
+   {
+    "t": "out",
+    "x": "11 11\nKeyError: \"'CADGroup_2' not found in data_dict. Run extract_inputs() for this group first. Available: ['CADGroup_3'].\""
+   },
+   {
+    "t": "method",
+    "name": "case_refs",
+    "x": {
+     "es": "Un «asa» (`CaseRef`) por caso, que sabe leer su geometría y sus variables.",
+     "en": "One handle (`CaseRef`) per case, which knows how to read its geometry and variables."
+    }
+   },
+   {
+    "t": "md",
+    "x": {
+     "es": "Un `CaseRef` guarda la dirección del caso, no sus datos: carpeta, grupo CAD, tipo de `.vtu` y orden. Si el array ya está en `data_dict` lo devuelve; si no, relee el `.vtu` con `read_case_geometry` / `read_case_vars`. Una variable que el caso no tiene da `None`, no ceros. `cases_idx` es la posición dentro de `case_order`.",
+     "en": "A `CaseRef` keeps the address of the case, not its data: folder, CAD group, `.vtu` type and ordering. If the array is already in `data_dict` it returns it; if not, it re-reads the `.vtu` with `read_case_geometry` / `read_case_vars`. A variable the case lacks gives `None`, not zeros. `cases_idx` is the position inside `case_order`."
+    }
+   },
+   {
+    "t": "flow",
+    "in": [
+     "data_dict['CADGroup_3']",
+     "cases_idx"
+    ],
+    "op": "case_refs(id_group, cases_idx)",
+    "out": [
+     "[CaseRef, …]: .name · .npts · .coord() · .var(nombre, stage)"
+    ]
+   },
+   {
+    "t": "code",
+    "ds": "sub",
+    "x": "refs = sub.sets.case_refs('3', cases_idx=[0, 5, 10])\nfor ref in refs:\n    print(ref, '|', ref.npts, 'celdas |', ref.mesh_file, '|', ref.var(CP, 1).shape)\nprint(refs[0].varnames(1)[:3], '…')\nprint(refs[0].var(CP, 0).shape)   # etapa 0 no extraída: la relee del .vtu\nprint(refs[0].var('no_existe', 1))"
+   },
+   {
+    "t": "out",
+    "x": "<CaseRef 'f0.75' group='CADGroup_3' stages=[0, 1]> | 8181 celdas | mesh_f22_v8_f0.75.msh | (8181,)\n<CaseRef 'f1' group='CADGroup_3' stages=[0, 1]> | 6499 celdas | mesh_f22_v8_f1.0.msh | (6499,)\n<CaseRef 'f10' group='CADGroup_3' stages=[0, 1]> | 1029 celdas | mesh_f22_v8_f10.0.msh | (1029,)\n['BoundaryValues_CoefPressure', 'BoundaryValues_CoefSkinFrictionTangential', 'BoundaryValues_CoefSkinFrictionX'] …\n(8181,)\nNone"
+   },
+   {
+    "t": "method",
+    "name": "compute_var",
+    "x": {
+     "es": "Crea una variable nueva en cada caso a partir de una fórmula.",
+     "en": "Creates a new variable in every case from a formula."
+    }
+   },
+   {
+    "t": "md",
+    "x": {
+     "es": "La fórmula se evalúa **una vez por caso**, con los arrays de ese caso, por un intérprete restringido (sin `eval`). Puede usar las variables de la etapa, las design vars como escalares (`aoa`, `mach`, `mesh`), `externals`, `pi` y funciones como `sqrt`, `abs`, `log`. El resultado es otra lista por caso en `Vars[stage][name]`.",
+     "en": "The formula is evaluated **once per case**, with that case's arrays, by a restricted parser (no `eval`). It can use the stage variables, the design vars as scalars (`aoa`, `mach`, `mesh`), `externals`, `pi` and functions such as `sqrt`, `abs`, `log`. The result is another per-case list in `Vars[stage][name]`."
+    }
+   },
+   {
+    "t": "flow",
+    "in": [
+     "Vars['1'][…] de cada caso",
+     "design vars · externals"
+    ],
+    "op": "compute_var(name, formula, stage, id_group)",
+    "out": [
+     "Vars['1'][name]  (lista por caso)"
+    ]
+   },
+   {
+    "t": "code",
+    "ds": "sub",
+    "x": "cf = sub.sets.compute_var(\n    'cf_mag', 'sqrt(BoundaryValues_CoefSkinFrictionX**2 + BoundaryValues_CoefSkinFrictionZ**2)',\n    stage=1, id_group='3')\nprint(len(cf), [a.shape[0] for a in cf[:3]], '…')\n# design var + constante externa: (p - p∞)/p∞ = Cp·γ·M²/2\ndp = sub.sets.compute_var('dp_pinf', 'BoundaryValues_CoefPressure * gamma * mach**2 / 2',\n                          stage=1, id_group='3', externals={'gamma': 1.4})\nprint('(p - p∞)/p∞ en f0.75: min', dp[0].min().round(3), 'max', dp[0].max().round(3))\ntry:\n    sub.sets.compute_var('cf_mag', 'abs(cf_mag)', stage=1, id_group='3')\nexcept ValueError as err:\n    print('ValueError:', err)"
+   },
+   {
+    "t": "out",
+    "x": "11 [8181, 7769, 7401] …\n(p - p∞)/p∞ en f0.75: min -0.496 max 0.498\nValueError: Variable 'cf_mag' already exists in 'CADGroup_3' stage '1'. Pass overwrite=True to replace it."
+   },
+   {
+    "t": "md",
+    "x": {
+     "es": "Un nombre que no existe en la fórmula **no** lanza error: cada caso guarda `None` con un aviso (aquí se capturan los avisos para verlos).",
+     "en": "An unknown name in the formula does **not** raise: every case stores `None` with a warning (warnings are captured here to show them)."
+    }
+   },
+   {
+    "t": "code",
+    "ds": "sub",
+    "x": "with warnings.catch_warnings(record=True) as avisos:\n    warnings.simplefilter('always')\n    out = sub.sets.compute_var('bad', 'Cp_mal_escrito * 2', stage=1, id_group='3')\nprint(out[:3], '…', len(avisos), 'avisos')\nprint(str(avisos[0].message)[:140])"
+   },
+   {
+    "t": "out",
+    "x": "[None, None, None] … 11 avisos\nCADGroup_3, case 'f0.75': could not evaluate 'Cp_mal_escrito * 2' (Unknown name 'Cp_mal_escrito' in formula. Available: ['BoundaryValues_Coe"
+   },
+   {
+    "t": "md",
+    "x": {
+     "es": "El esfuerzo de fricción `cf_mag` de la malla más fina, sobre la cuerda:",
+     "en": "The friction magnitude `cf_mag` of the finest mesh, along the chord:"
+    }
+   },
+   {
+    "t": "code",
+    "ds": "sub",
+    "x": "xyz = sub.data_dict['CADGroup_3']['Coord'][0]\nfig, ax = plt.subplots(figsize=(7.5, 3))\nfor side, mask in (('extradós', xyz[:, 2] > 0), ('intradós', xyz[:, 2] <= 0)):\n    ax.semilogy(xyz[mask, 0], cf[0][mask], '.', ms=1.5, label=side)\nax.set(xlabel='x [m]', ylabel='|Cf|', title='f0.75: cf_mag = sqrt(CfX² + CfZ²)')\nax.legend(fontsize=8, markerscale=4)"
+   },
+   {
+    "t": "img",
+    "src": "img/CODA_SINGLE_sets/01.png"
+   },
+   {
+    "t": "method",
+    "name": "reduce_cases",
+    "x": {
+     "es": "Reduce cada caso a un número por variable: la tabla que compara mallas.",
+     "en": "Reduces every case to one number per variable: the table that compares meshes."
+    }
+   },
+   {
+    "t": "md",
+    "x": {
+     "es": "Un campo de `n_i` valores se queda en un escalar (`mean`, `median`, `min`, `max`, `std`, `sum`, `rms`, `absmax` o una función propia), ignorando NaN. Sale una fila por caso con sus design vars y `n_points`: justo lo que necesita `stats.richardson`. `GlobalNumber`/`CADGroupID` se rechazan.",
+     "en": "A field of `n_i` values becomes a scalar (`mean`, `median`, `min`, `max`, `std`, `sum`, `rms`, `absmax` or a custom function), ignoring NaN. One row per case comes out, with its design vars and `n_points`: exactly what `stats.richardson` needs. `GlobalNumber`/`CADGroupID` are rejected."
+    }
+   },
+   {
+    "t": "flow",
+    "in": [
+     "Vars['1'][var]  (n_i valores por caso)"
+    ],
+    "op": "reduce_cases(variables, stage, id_group, how)",
+    "out": [
+     "DataFrame: una fila por caso",
+     "case · mesh_file · n_points · aoa · mach · mesh · <var>"
+    ]
+   },
+   {
+    "t": "code",
+    "ds": "sub",
+    "x": "t = sub.sets.reduce_cases([CP, 'cf_mag'], stage=1, id_group='3', how='mean')\nprint(t[['case', 'n_points', 'mesh', CP, 'cf_mag']].to_string(index=False))\npeak = sub.sets.reduce_cases(CP, stage=1, id_group='3', how=lambda a: np.percentile(a, 1))\nprint('percentil 1 de Cp (f0.75, f10):', peak[CP].iloc[[0, -1]].round(3).tolist())"
+   },
+   {
+    "t": "out",
+    "x": " case  n_points  mesh  BoundaryValues_CoefPressure   cf_mag\nf0.75      8181  0.75                    -0.104467 0.001240\n f0.8      7769  0.80                    -0.105161 0.001173\nf0.85      7401  0.85                    -0.104689 0.001144\n f0.9      7070  0.90                    -0.104846 0.001104\nf0.95      6499  0.95                    -0.104511 0.001074\n   f1      6499  1.00                    -0.106014 0.001029\n f1.5      4698  1.50                    -0.104640 0.000805\n   f2      3732  2.00                    -0.103621 0.000664\n   f3      2698  3.00                    -0.101726 0.000570\n   f6      1549  6.00                    -0.098577 0.000438\n  f10      1029 10.00                    -0.099116 0.000278\npercentil 1 de Cp (f0.75, f10): [-1.124, -0.555]"
+   },
+   {
+    "t": "md",
+    "x": {
+     "es": "La misma reducción en las dos condiciones, frente al número de celdas: la media de |Cf| sigue subiendo al refinar y no se ha estabilizado ni en la malla más fina. Es el tipo de tendencia que mide el GCI (pestaña stats).",
+     "en": "The same reduction in both conditions, against the cell count: the mean |Cf| keeps rising with refinement and has not levelled off even on the finest mesh. This is the kind of trend the GCI measures (stats tab)."
+    }
+   },
+   {
+    "t": "code",
+    "ds": "sup",
+    "x": "sup.sets.compute_var('cf_mag', 'sqrt(BoundaryValues_CoefSkinFrictionX**2 + BoundaryValues_CoefSkinFrictionZ**2)', stage=1, id_group='3')\nfig, ax = plt.subplots(figsize=(7, 3.2))\nfor name, db in dbs.items():\n    r = db.sets.reduce_cases('cf_mag', stage=1, id_group='3', how='mean')\n    ax.plot(r['n_points'], r['cf_mag'], 'o-', label=f\"{name}: M = {r['mach'].iloc[0]:.2f}\")\nax.set_xscale('log')\nax.set(xlabel='celdas en la pared', ylabel='media de |Cf|', title='reduce_cases(how=\"mean\")')\nax.legend(fontsize=8)"
+   },
+   {
+    "t": "img",
+    "src": "img/CODA_SINGLE_sets/02.png"
+   },
+   {
+    "t": "method",
+    "name": "create_jset",
+    "x": {
+     "es": "Tensor largo para ML punto a punto: un bloque de filas por caso.",
+     "en": "Long tensor for pointwise ML: one block of rows per case."
+    }
+   },
+   {
+    "t": "md",
+    "x": {
+     "es": "Cada caso da un bloque `(n_i, x y z + design vars + variables)` con `SAM.Gardener.create_final_tensor`, y los bloques se apilan. `case_offsets` marca dónde empieza cada uno. `scaled` se normaliza con mínimos y máximos **globales**. También deja `db.jset` y una tabla `db.df_data` con columna `case`.",
+     "en": "Each case gives a block `(n_i, x y z + design vars + variables)` with `SAM.Gardener.create_final_tensor`, and the blocks are stacked. `case_offsets` marks where each one starts. `scaled` is normalised with **global** minima and maxima. It also leaves `db.jset` and a `db.df_data` table with a `case` column."
+    }
+   },
+   {
+    "t": "flow",
+    "in": [
+     "Coord[i] · FlCc[i] · Vars[i] por caso"
+    ],
+    "op": "create_jset(stage, id_group, variables, cases_idx)",
+    "out": [
+     "tensor / scaled (Σn_i, 7)",
+     "case_offsets · case_ids · case_order",
+     "db.df_data"
+    ]
+   },
+   {
+    "t": "code",
+    "ds": "sub",
+    "x": "jset = sub.sets.create_jset(stage=1, id_group='3', variables=[CP], cases_idx=[8, 9, 10])\nprint(tuple(jset['tensor'].shape), jset['case_order'], jset['case_offsets'])\nprint(sub.df_data.columns.tolist())\nprint(sub.df_data.groupby('case', sort=False).size().to_dict())"
+   },
+   {
+    "t": "out",
+    "x": "(5276, 7) ['f3', 'f6', 'f10'] [   0 2698 4247 5276]\n['case', 'x', 'y', 'z', 'aoa', 'mach', 'mesh', 'BoundaryValues_CoefPressure']\n{'f3': 2698, 'f6': 1549, 'f10': 1029}"
+   },
+   {
+    "t": "method",
+    "name": "save_to_npy",
+    "x": {
+     "es": "Guarda el grupo en un `.npy` que se vuelve a abrir con `format='NUMPY'`.",
+     "en": "Saves the group to a `.npy` that opens again with `format='NUMPY'`."
+    }
+   },
+   {
+    "t": "md",
+    "x": {
+     "es": "Como NUMPY no admite listas de tamaños distintos, escribe **una clave por caso** (`CADGroup_3__f6`, `CADGroup_3__f10`…), cada una un grupo de un solo caso con su geometría dentro (no rutas). Así el fichero se puede mover.",
+     "en": "Since NUMPY does not accept lists of different sizes, it writes **one key per case** (`CADGroup_3__f6`, `CADGroup_3__f10`…), each a one-case group with its geometry inside (no paths). So the file can be moved."
+    }
+   },
+   {
+    "t": "flow",
+    "in": [
+     "data_dict['CADGroup_3']"
+    ],
+    "op": "save_to_npy(filepath, stage, id_group, cases_idx)",
+    "out": [
+     "<tmp>/gci.npy: {CADGroup_3__<caso>: {Coord, FlCc, Vars, …}}"
+    ]
+   },
+   {
+    "t": "code",
+    "ds": "sub",
+    "x": "import os, tempfile\ntmp = tempfile.mkdtemp()\npath = sub.sets.save_to_npy(os.path.join(tmp, 'gci'), stage=1, id_group='3',\n                            cases_idx=[9, 10], variables=[CP])\ndata = np.load(path, allow_pickle=True).item()\nprint(os.path.basename(path), list(data))\nprint({k: getattr(v, 'shape', v) for k, v in data['CADGroup_3__f10'].items() if k != 'Vars'})"
+   },
+   {
+    "t": "out",
+    "x": "gci.npy ['CADGroup_3__f6', 'CADGroup_3__f10']\n{'Coord': (1029, 3), 'NodeCoord': (2058, 3), 'FlCc': (1, 3), 'Conec': (1029, 4), 'eltype': (1029,), 'cellOrder': (1029,), 'idx_sort': (1, 1, 1029), 'mesh_file': 'mesh_f22_v8_f10.0.msh', 'case': 'f10'}"
+   },
+   {
+    "t": "md",
+    "x": {
+     "es": "Y la vuelta: el `.npy` se abre como una base NUMPY y cada caso es su propio grupo.",
+     "en": "And the way back: the `.npy` opens as a NUMPY database and every case is its own group."
+    }
+   },
+   {
+    "t": "code",
+    "ds": "sub",
+    "x": "back = FRODO(root_dir=tmp, format='NUMPY', file='gci.npy')\nback.extract_inputs(id_groups='3__f10')\nback.extract_outputs(stage=1, id_groups='3__f10')\ngrp = back.data_dict['CADGroup_3__f10']\nprint(grp['Coord'].shape, grp['FlCc'].tolist())\nprint(np.allclose(np.ravel(grp['Vars']['1'][CP]), sub.data_dict['CADGroup_3']['Vars']['1'][CP][10]))"
+   },
+   {
+    "t": "out",
+    "x": "(1029, 3) [[3.3034043312072754, 0.5413808226585388, 10.0]]\nTrue"
+   },
+   {
+    "t": "method",
+    "name": "save_to_h5",
+    "x": {
+     "es": "Guarda uno o más grupos en HDF5, un subgrupo por caso.",
+     "en": "Saves one or more groups to HDF5, one subgroup per case."
+    }
+   },
+   {
+    "t": "md",
+    "x": {
+     "es": "HDF5 no tiene datasets irregulares, así que la estructura es explícita: `CADGroup_3/cases/<caso>/{Coord, NodeCoord, Conec, eltype, FlCc, Vars/<stage>/<var>}`. `stage=None` guarda todas las etapas presentes; `id_group=None`, todos los grupos.",
+     "en": "HDF5 has no ragged datasets, so the layout is explicit: `CADGroup_3/cases/<case>/{Coord, NodeCoord, Conec, eltype, FlCc, Vars/<stage>/<var>}`. `stage=None` saves every stage present; `id_group=None`, every group."
+    }
+   },
+   {
+    "t": "flow",
+    "in": [
+     "data_dict['CADGroup_3']"
+    ],
+    "op": "save_to_h5(filepath, stage, id_group, cases_idx)",
+    "out": [
+     "<tmp>/gci.h5: CADGroup_3/cases/<caso>/…"
+    ]
+   },
+   {
+    "t": "code",
+    "ds": "sub",
+    "x": "import h5py\nh5 = sub.sets.save_to_h5(os.path.join(tmp, 'gci'), stage=1, id_group='3', cases_idx=[10])\nwith h5py.File(h5) as fh:\n    fh.visititems(lambda k, v: print(k, getattr(v, 'shape', '')) if 'Vars/1/' not in k\n                  or k.endswith(('Pressure', 'cf_mag')) else None)"
+   },
+   {
+    "t": "out",
+    "x": "CADGroup_3 \nCADGroup_3/cases \nCADGroup_3/cases/f10 \nCADGroup_3/cases/f10/Conec (1029, 4)\nCADGroup_3/cases/f10/Coord (1029, 3)\nCADGroup_3/cases/f10/FlCc (1, 3)\nCADGroup_3/cases/f10/NodeCoord (2058, 3)\nCADGroup_3/cases/f10/Vars \nCADGroup_3/cases/f10/Vars/1 \nCADGroup_3/cases/f10/Vars/1/BoundaryValues_CoefPressure (1029,)\nCADGroup_3/cases/f10/Vars/1/cf_mag (1029,)\nCADGroup_3/cases/f10/eltype (1029,)"
+   },
+   {
+    "t": "method",
+    "name": "sample_on",
+    "x": {
+     "es": "Interpola todos los casos a unos puntos comunes y devuelve el formato denso de CODA.",
+     "en": "Interpolates every case to common points and returns CODA's dense layout."
+    }
+   },
+   {
+    "t": "md",
+    "x": {
+     "es": "Es el puente explícito a `(n_puntos, n_casos)`. El destino puede ser la malla de un caso (`'case:f10'` o su posición) o un array de puntos cualesquiera. Interpola por IDW (`k` vecinos) o `griddata`. Con `new_group_id` deja además el resultado como un grupo denso en `data_dict`.",
+     "en": "It is the explicit bridge to `(n_points, n_cases)`. The target can be a case's mesh (`'case:f10'` or its position) or an array of arbitrary points. It interpolates by IDW (`k` neighbours) or `griddata`. With `new_group_id` it also leaves the result as a dense group in `data_dict`."
+    }
+   },
+   {
+    "t": "flow",
+    "in": [
+     "11 casos, 11 mallas",
+     "target = 'case:f10' | array (n, 3)"
+    ],
+    "op": "sample_on(target, stage, id_group, method='idw')",
+    "out": [
+     "Vars['1'][var]: (n_target, n_casos)",
+     "data_dict['CADGroup_<new_group_id>'] (opcional)"
+    ]
+   },
+   {
+    "t": "code",
+    "ds": "sub",
+    "x": "dense = sub.sets.sample_on('case:f10', stage=1, id_group='3', variables=[CP],\n                           new_group_id='3_on_f10')\nprint(dense['target'], dense['Coord'].shape, dense['Vars']['1'][CP].shape)\nprint(type(sub.data_dict['CADGroup_3_on_f10']['Coord']).__name__)"
+   },
+   {
+    "t": "out",
+    "x": "case:f10 (1029, 3) (1029, 11)\nndarray"
+   },
+   {
+    "t": "md",
+    "x": {
+     "es": "Con todo en la misma malla se puede restar. La diferencia de Cp de cada malla respecto a la más fina (`f0.75`), sobre los puntos de `f10`, extradós: es mayor cuanto más gruesa la malla y se concentra cerca del borde de ataque (y, en `f6`/`f10`, también en el de salida).",
+     "en": "With everything on the same mesh, cases can be subtracted. The Cp difference of each mesh to the finest one (`f0.75`), on the `f10` points, upper side: larger for coarser meshes and concentrated near the leading edge (and, for `f6`/`f10`, at the trailing edge too)."
+    }
+   },
+   {
+    "t": "code",
+    "ds": "sub",
+    "x": "cp = dense['Vars']['1'][CP]\nx, z = dense['Coord'][:, 0], dense['Coord'][:, 2]\nup = np.where(z > 0)[0]\nup = up[np.argsort(x[up])]\nfig, ax = plt.subplots(figsize=(7.5, 3))\nfor j in (5, 7, 8, 9, 10):\n    ax.plot(x[up], cp[up, j] - cp[up, 0], lw=1, label=dense['case_order'][j])\nax.set(xlabel='x [m]', ylabel='Cp − Cp(f0.75)', ylim=(-0.4, 0.4),\n       title='sample_on(\"case:f10\"): extradós')\nax.legend(fontsize=8, ncols=5)"
+   },
+   {
+    "t": "img",
+    "src": "img/CODA_SINGLE_sets/03.png"
+   },
+   {
+    "t": "method",
+    "name": "to_pylom",
+    "x": {
+     "es": "Un `pyLOM.Dataset` por caso.",
+     "en": "One `pyLOM.Dataset` per case."
+    }
+   },
+   {
+    "t": "md",
+    "x": {
+     "es": "Un `Dataset` de pyLOM tiene un solo `xyz`, así que n mallas son n `Dataset`. Las design vars van como variables y los campos como `(n_puntos, 1)`. pyLOM se importa dentro del método; si no está instalado, el error es claro. Con `save_path` escribe `<grupo>_<caso>_stage_<s>.h5`. (Para un único `Dataset`, `sample_on` antes.)",
+     "en": "A pyLOM `Dataset` has a single `xyz`, so n meshes are n `Dataset`s. Design vars go as variables and fields as `(n_points, 1)`. pyLOM is imported inside the method; if it is not installed, the error is clear. With `save_path` it writes `<group>_<case>_stage_<s>.h5`. (For a single `Dataset`, `sample_on` first.)"
+    }
+   },
+   {
+    "t": "flow",
+    "in": [
+     "Coord[i] · FlCc[i] · Vars[i]"
+    ],
+    "op": "to_pylom(stage, id_group, cases_idx, save_path)",
+    "out": [
+     "[(caso, pyLOM.Dataset), …]",
+     "<save_path>/CADGroup_3_<caso>_stage_1.h5"
+    ]
+   },
+   {
+    "t": "code",
+    "ds": "sub",
+    "x": "import sys\nsys.path.insert(0, '/home/m.jaraiz/repos/pyLowOrder')   # pyLOM desde su repo\npairs = sub.sets.to_pylom(stage=1, id_group='3', cases_idx=[9, 10],\n                          variables=[CP], save_path=tmp)\nname, ds = pairs[1]\nprint(name)\nprint(ds)\nprint(sorted(f for f in os.listdir(tmp) if f.startswith('CADGroup')))"
+   },
+   {
+    "t": "out",
+    "x": "f10\nDataset of 3 variables:\n  > aoa  - max = 3.3034043312072754, min = 3.3034043312072754\n  > mach  - max = 0.5413808226585388, min = 0.5413808226585388\n  > mesh  - max = 10.0, min = 10.0\nand 1 fields with 1029 points:\n  > BoundaryValues_CoefPressure - max = 1.2875854417035213, min = -1.4097547628933398, avg = -0.09911559976016616\n\n['CADGroup_3_f10_stage_1.h5', 'CADGroup_3_f6_stage_1.h5']"
+   },
+   {
+    "t": "method",
+    "name": "plot_wall_integrals",
+    "x": {
+     "es": "(Heredado de BaseSets.) Historia de los coeficientes integrales de pared.",
+     "en": "(Inherited from BaseSets.) History of the wall integral coefficients."
+    }
+   },
+   {
+    "t": "md",
+    "x": {
+     "es": "No necesita malla: lee los monitores `*_wall_boundary_integrals.dat` de cada caso. Los casos se dan siempre explícitos (posición global en `df_cases`).",
+     "en": "It needs no mesh: it reads each case's `*_wall_boundary_integrals.dat` monitors. Cases are always given explicitly (global position in `df_cases`)."
+    }
+   },
+   {
+    "t": "code",
+    "ds": "sub",
+    "x": "sub.sets.plot_wall_integrals(cases_idx=[0, 5, 8, 10], var_metrics=['CoefDrag'],\n                             stage=[1], figsize=(7.5, 3.2), case_key='legend')"
+   },
+   {
+    "t": "img",
+    "src": "img/CODA_SINGLE_sets/04.png"
+   }
+  ]
+ }
+}
