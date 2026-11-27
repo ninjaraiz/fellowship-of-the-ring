@@ -1,7 +1,8 @@
 """Run the code cells of one documentation notebook and store the real outputs.
 
 Usage: python doc/frodo_sam/notebooks_src/build_nb.py doc/frodo_sam/notebooks_src/<cells>.py <repo>
-(writes the cells and their real outputs into doc/frodo_sam/notebooks.json)
+(writes notebooks_src/out/<kind>__<name>__<piece>.json and merges every fragment into
+doc/frodo_sam/notebooks.json; run it with TMPDIR pointing to a scratch folder)
 The cells module defines KEY = ('formats'|'sam', name, piece|None), INTRO, DATASETS, CELLS.
 """
 import contextlib, importlib.util, io, json, os, sys, traceback
@@ -47,13 +48,13 @@ for cell in mod.CELLS:
         out_cells.append({'t': 'img', 'src': os.path.relpath(os.path.join(img_dir, fname), doc)})
     plt.close('all')
 
-path = os.path.join(doc, 'notebooks.json')
-data = json.load(open(path)) if os.path.exists(path) else {'formats': {}, 'sam': {}}
 entry = {'intro': mod.INTRO, 'datasets': mod.DATASETS, 'cells': out_cells}
-if piece is None:
-    data[kind][name] = entry
-else:
-    data[kind].setdefault(name, {})[piece] = entry
-with open(path, 'w') as fh:
-    fh.write(json.dumps(data, indent=2, ensure_ascii=False))
+frag_dir = os.path.join(doc, 'notebooks_src', 'out')
+os.makedirs(frag_dir, exist_ok=True)
+frag = os.path.join(frag_dir, f"{kind}__{name}__{piece or '_'}.json")
+with open(frag, 'w') as fh:
+    json.dump({'key': [kind, name, piece], 'entry': entry}, fh, indent=1, ensure_ascii=False)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from merge_nb import merge
+merge(doc)
 print(f"{name}/{piece}: {len(out_cells)} cells, {n_code} code, {n_img} figures")
