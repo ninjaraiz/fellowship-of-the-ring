@@ -756,7 +756,9 @@ def test_coda_create_pylom_mesh_matches_the_stored_geometry(mixed_cell_root):
     geometry had a case axis (IndexError) and to pass the cell centroids
     as mesh points.
     """
-    pytest.importorskip("pyLOM")
+    pylom = pytest.importorskip("pyLOM")
+    if not hasattr(pylom, "PartitionTable"):   # empty namespace package
+        pytest.skip("pyLOM is not installed")
     db = FRODO(root_dir=mixed_cell_root, format="CODA", initial_parse=True)
     db.extract_inputs(id_groups=(3,), cases_idx="all")
     grp = db.data_dict["CADGroup_3"]
