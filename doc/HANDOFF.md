@@ -457,8 +457,10 @@ gravedad:
   `cell_connectivity_in_order(celdas)` + `_reindex_connectivity` (subido de CODA_SINGLE a
   `CODAReader`), y `eltype` sigue el orden de `Coord`. `crop_bounding_box` ya funciona en
   superficies y conserva el `-1` de relleno. Tests en `test_coda_single.py`.
-* **`CODASets.create_pylom_mesh` falla siempre** (`sets/coda.py:343-355`): indexa
-  `eltype[0,:]`, `cellOrder[0,:]`, `Conec[0,:,:]` sin eje de caso.
+* ✅ **`CODASets.create_pylom_mesh` falla siempre** — arreglado: malla = `NodeCoord` + `Conec`
+  (antes pasaba los centroides), sin eje de caso, órdenes identidad y tabla VTK→pyLOM completa
+  (`_vtk_to_pylom_eltype`, también en `create_NN_pylom`). Probado en superficie y volumen
+  (hexaedros + prismas) de `rans5`.
 * **`CODASets.save_to_npy`** guarda `eltype`/`cellOrder` por caso y no guarda `NodeCoord`,
   `idx_sort_nodes` ni `pointOrder`: sobre una base NUMPY fallan `save_to_npy`,
   `change_order_coord`, `crop_bounding_box`, `save_to_h5` (deja un `.h5` a medias) y
@@ -472,8 +474,10 @@ gravedad:
   `get_df_metrics(subset=…)` lee todos los casos; `update_converged_state` y
   `plot_all_final_residuals` cuentan distinto (el gráfico ignora SA); `plot_state_calculation`
   puede desalinear la etiqueta CI y fija `ci.h5`.
-* `change_order_coord`: no reordena `Aux`, rechaza permutaciones `ndarray`, copia todo
-  `data_dict`. `save_to_h5`: exige geometría en cada grupo y sobrescribe con `overwrite=False`
+* ✅ `change_order_coord`: no reordenaba `Aux`, rechazaba permutaciones `ndarray`, copiaba todo
+  `data_dict` y **no renumeraba los nodos de `Conec`** al permutar `NodeCoord` (salió al probar
+  `create_pylom_mesh`). Arreglado; valida que las permutaciones lo sean.
+* `save_to_h5`: exige geometría en cada grupo y sobrescribe con `overwrite=False`
   si la ruta no lleva `.h5`. `create_jset` no admite `Aux` 1-D.
 * SAM: `create_final_tensor_scored` (`sol` entero, numpy); `reduce_dataset_per_frequency` usa
   la columna `-c` (con `c=0`, la x); `HDF5reader` (etiquetas solo con `/`, todo a float32);

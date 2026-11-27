@@ -15,7 +15,6 @@ whose reader is CODAReader:
 """
 
 import os
-import copy
 import logging
 import re
 import warnings
@@ -42,6 +41,24 @@ if TYPE_CHECKING:
     from ..frodo import FRODO
 
 log = logging.getLogger(__name__)
+
+# VTK cell type -> pyLOM element type (inverse of pyLOM.mesh.ELTYPE2VTK).
+_VTK2PYLOM = {0: 0, 5: 2, 9: 3, 10: 4, 12: 5, 13: 6, 14: 7, 72: 25}
+
+
+def _vtk_to_pylom_eltype(eltype: np.ndarray) -> np.ndarray:
+    """Map VTK cell types to pyLOM element types, failing on unknown ones."""
+    eltype = np.asarray(eltype)
+    unknown = sorted(set(np.unique(eltype).tolist()) - set(_VTK2PYLOM))
+    if unknown:
+        raise ValueError(
+            f"VTK cell types {unknown} have no pyLOM equivalent. "
+            f"Supported: {sorted(_VTK2PYLOM)}."
+        )
+    lut = np.zeros(max(_VTK2PYLOM) + 1, dtype=np.int32)
+    for vtk, plom in _VTK2PYLOM.items():
+        lut[vtk] = plom
+    return lut[eltype.astype(np.int64)]
 
 
 class CODASets(BaseSets):
@@ -296,9 +313,20 @@ class CODASets(BaseSets):
         """
         Create pyLOM ``Mesh`` objects from stored CADGroup geometry data.
 
-        Converts the FRODO internal connectivity and element-type arrays into
-        the format expected by pyLOM (SMEAGOL), mapping VTK cell types to pyLOM
-        equivalents (VTK triangle 5 → pyLOM 2; VTK quad 9 → pyLOM 3).
+        The mesh points are ``NodeCoord`` and its cells ``Conec`` (which
+        indexes ``NodeCoord``), with ``eltype`` mapped from VTK to pyLOM
+        types (triangle 5 → 2, quad 9 → 3, tetra 10 → 4, hexahedron 12 → 5,
+        prism 13 → 6, pyramid 14 → 7, Lagrange hexahedron 72 → 25). Cell
+        and point orders are the identity, so the mesh stands on its own
+        (also for groups cut by :meth:`crop_bounding_box`).
+
+        Raises
+        ------
+        KeyError
+            If the group has no ``NodeCoord``, ``Conec`` or ``eltype``.
+        ValueError
+            If a VTK cell type has no pyLOM equivalent, or ``eltype`` and
+            ``Conec`` disagree on the number of cells.
 
         Parameters
         ----------
@@ -337,22 +365,29 @@ class CODASets(BaseSets):
                 "_".join(map(str, gid)) if isinstance(gid, tuple) else str(gid)
             )
             key   = f"CADGroup_{key_suffix}"
-            xyz   = self.db.data_dict[key]["Coord"]
-            conec = self.db.data_dict[key]["Conec"]
+            group = self.db.data_dict[key]
+            missing = [k for k in ('NodeCoord', 'Conec', 'eltype') if group.get(k) is None]
+            if missing:
+                raise KeyError(
+                    f"'{key}' has no {missing}: create_pylom_mesh needs the "
+                    "node geometry written by extract_inputs."
+                )
+            # Conec indexes NodeCoord, so the mesh points are the nodes.
+            xyz    = np.ascontiguousarray(group["NodeCoord"])
+            conec  = np.ascontiguousarray(group["Conec"])
+            eltype = _vtk_to_pylom_eltype(group["eltype"])
+            ncells, npoints = conec.shape[0], xyz.shape[0]
+            if eltype.shape[0] != ncells:
+                raise ValueError(
+                    f"'{key}': eltype has {eltype.shape[0]} cells but Conec "
+                    f"has {ncells}."
+                )
 
-            eltype = np.array(
-                self.db.data_dict[key]["eltype"][0, :], copy=True
-            )
-            eltype[eltype == 5] = 2   # VTK triangle → pyLOM
-            eltype[eltype == 9] = 3   # VTK quad     → pyLOM
-
-            ptable = SMEAGOL.PartitionTable.new(
-                1, conec[0, :, :].shape[0], xyz.shape[0]
-            )
+            ptable = SMEAGOL.PartitionTable.new(1, ncells, npoints)
             mesh = SMEAGOL.Mesh(
                 'UNSTRUCT', xyz, conec, eltype,
-                self.db.data_dict[key]["cellOrder"][0, :],
-                self.db.data_dict[key]["pointOrder"][0, :],
+                np.arange(ncells, dtype=np.int64),
+                np.arange(npoints, dtype=np.int64),
                 ptable,
             )
             mesh_list.append(mesh)
@@ -498,9 +533,6 @@ class CODASets(BaseSets):
                 )
             case_idx = np.asarray(idx_to_print, dtype=np.int64)
 
-            eltype     = self.db.data_dict[key]["eltype"].copy()
-            eltype[eltype == 5] = 2
-            eltype[eltype == 9] = 3
             cell_order = self.db.data_dict[key]["cellOrder"]
 
             # ── Parametric variables ─────────────────────────────────────────
@@ -661,29 +693,34 @@ class CODASets(BaseSets):
 
         Reorders ``Coord``, ``Conec``, ``eltype``, ``cellOrder``,
         ``NodeCoord``, ``pointOrder``, the multi-dimensional sort-index
-        arrays ``idx_sort`` / ``idx_sort_nodes``, and all field variables
-        in ``Vars``.
+        arrays ``idx_sort`` / ``idx_sort_nodes``, all field variables
+        in ``Vars`` and the point-aligned ``Aux`` arrays. ``Conec`` rows
+        follow the cells and its node ids are renumbered to the new node
+        order, so ``Conec`` keeps indexing ``NodeCoord``. Groups without
+        ``NodeCoord`` (e.g. from a ``.npy``) only reorder the cells.
 
         Parameters
         ----------
         id_group : str
             CADGroup identifier string (e.g. ``'3'``).
-        new_order : str, list or tuple
+        new_order : str, list, tuple or np.ndarray
             If str, one of ``'lexsort'``, ``'centroid'``, ``'kdtree'``,
             ``'convex_hull'``.  The corresponding sorting function from
             ``SAM.Weapons`` is applied to the current ``Coord`` array.
-            If list or tuple, treated as an explicit permutation index array
-            for the cells.  In this case ``new_nodes_order`` is mandatory.
-        new_nodes_order : list, tuple or None
-            Explicit permutation index for the nodes.  Required when
-            ``new_order`` is a list or tuple; ignored otherwise.
+            Otherwise, an explicit permutation of the cells: position ``k``
+            of the result takes the current cell ``new_order[k]``. In this
+            case ``new_nodes_order`` is mandatory if the group has nodes.
+        new_nodes_order : list, tuple, np.ndarray or None
+            Explicit permutation of the nodes, same convention. Required
+            when ``new_order`` is explicit; ignored otherwise.
 
         Raises
         ------
         ValueError
-            If ``new_order`` is a list/tuple and ``new_nodes_order`` is None.
+            If ``new_order`` is explicit and ``new_nodes_order`` is None, or
+            either is not a permutation of the current cells/nodes.
         TypeError
-            If ``new_order`` is not a recognised str, list, or tuple.
+            If ``new_order`` is not a str, list, tuple or np.ndarray.
 
         Examples
         --------
@@ -702,9 +739,9 @@ class CODASets(BaseSets):
             )
         """
         key_group = f'CADGroup_{id_group}'
-        data      = copy.deepcopy(self.db.data_dict)
-        coord     = data[key_group]['Coord']
-        nodecoord = data[key_group]['NodeCoord']
+        group     = self.db.data_dict[key_group]
+        coord     = group['Coord']
+        nodecoord = group.get('NodeCoord')
 
         sort_fn_map = {
             'lexsort':     SAM.Weapons.sort_lexsort,
@@ -719,48 +756,95 @@ class CODASets(BaseSets):
                     f"new_order '{new_order}' not supported. "
                     f"Options: {list(sort_fn_map)}."
                 )
-            fn              = sort_fn_map[new_order]
-            _, idx_new      = fn(coord)
-            _, idx_nodes_new = fn(nodecoord)
-        elif isinstance(new_order, (list, tuple)):
-            if new_nodes_order is None:
+            fn = sort_fn_map[new_order]
+            _, idx_new = fn(coord)
+            idx_nodes_new = (
+                None if nodecoord is None else fn(nodecoord)[1]
+            )
+        elif isinstance(new_order, (list, tuple, np.ndarray)):
+            if new_nodes_order is None and nodecoord is not None:
                 raise ValueError(
                     "new_nodes_order must be provided when new_order is "
-                    "a list or tuple."
+                    "an explicit permutation."
                 )
-            idx_new       = np.asarray(new_order)
-            idx_nodes_new = np.asarray(new_nodes_order)
+            idx_new = new_order
+            idx_nodes_new = new_nodes_order
         else:
             raise TypeError(
-                "new_order must be a str or list/tuple of indices."
+                "new_order must be a str or a list/tuple/np.ndarray of "
+                "indices."
             )
 
-        for k in ('Coord', 'Conec', 'eltype', 'cellOrder'):
-            self.db.data_dict[key_group][k] = data[key_group][k][idx_new]
-        for k in ('NodeCoord', 'pointOrder'):
-            self.db.data_dict[key_group][k] = data[key_group][k][idx_nodes_new]
+        def _permutation(idx, n, label):
+            idx = np.asarray(idx, dtype=np.int64)
+            if idx.shape != (n,) or not np.array_equal(
+                np.sort(idx), np.arange(n)
+            ):
+                raise ValueError(
+                    f"{label} must be a permutation of range({n})."
+                )
+            return idx
 
-        for k, idx in (('idx_sort', idx_new), ('idx_sort_nodes', idx_nodes_new)):
-            for s in range(data[key_group][k].shape[0]):
-                for c in range(data[key_group][k].shape[1]):
-                    self.db.data_dict[key_group][k][s, c, :] = (
-                        data[key_group][k][s, c, idx]
-                    )
+        n_cells = coord.shape[0]
+        idx_new = _permutation(idx_new, n_cells, 'new_order')
+        if nodecoord is not None:
+            idx_nodes_new = _permutation(
+                idx_nodes_new, nodecoord.shape[0], 'new_nodes_order'
+            )
 
-        for s in data[key_group]['Vars']:
-            for var in data[key_group]['Vars'][s]:
-                arr = data[key_group]['Vars'][s][var]
+        # Cell-aligned arrays follow idx_new; node-aligned ones idx_nodes_new.
+        for k in ('Coord', 'eltype', 'cellOrder'):
+            if group.get(k) is not None:
+                group[k] = np.asarray(group[k])[idx_new]
+        if nodecoord is not None:
+            for k in ('NodeCoord', 'pointOrder'):
+                if group.get(k) is not None:
+                    group[k] = np.asarray(group[k])[idx_nodes_new]
+
+        # Conec rows follow the cells and its values are node ids, which
+        # must be renumbered to the new node order (padding stays -1).
+        if group.get('Conec') is not None:
+            conec = np.asarray(group['Conec'])[idx_new]
+            if nodecoord is not None:
+                inverse = np.empty_like(idx_nodes_new)
+                inverse[idx_nodes_new] = np.arange(idx_nodes_new.shape[0])
+                valid = conec >= 0
+                conec = np.where(valid, inverse[np.where(valid, conec, 0)], -1)
+            group['Conec'] = conec
+
+        # idx_sort[s, c, k] is the raw cell index stored at position k, so
+        # the last axis is permuted like Coord.
+        if group.get('idx_sort') is not None:
+            group['idx_sort'] = np.asarray(group['idx_sort'])[..., idx_new]
+        if group.get('idx_sort_nodes') is not None and nodecoord is not None:
+            group['idx_sort_nodes'] = (
+                np.asarray(group['idx_sort_nodes'])[..., idx_nodes_new]
+            )
+
+        for s, stage_vars in group.get('Vars', {}).items():
+            for var, arr in stage_vars.items():
                 if arr.ndim == 2:
                     # (n_points, n_cases): reorder the point axis.
-                    arr = arr[idx_new]
+                    stage_vars[var] = arr[idx_new]
                 elif arr.ndim == 3:
                     # (n_dim, n_points, n_cases): reorder axis 1.
-                    arr = arr[:, idx_new, :]
+                    stage_vars[var] = arr[:, idx_new, :]
                 else:
                     raise ValueError(
                         f"Variable '{var}' has unsupported ndim {arr.ndim}."
                     )
-                self.db.data_dict[key_group]['Vars'][s][var] = arr
+
+        # Aux arrays are point-aligned along axis 0 (see add_to_data_dict).
+        for name, arr in group.get('Aux', {}).items():
+            arr = np.asarray(arr)
+            if arr.ndim >= 1 and arr.shape[0] == n_cells:
+                group['Aux'][name] = arr[idx_new]
+            else:
+                warnings.warn(
+                    f"Aux '{name}' has shape {arr.shape}, not aligned with "
+                    f"{n_cells} cells; left unchanged.",
+                    UserWarning,
+                )
 
     # =========================================================================
     # Spatial cropping

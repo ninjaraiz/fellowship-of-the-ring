@@ -121,24 +121,26 @@ CELLS = [
         'es': "`extract_inputs` ordena los centros de celda con `'lexsort'` (por x, luego y, "
               "luego z). Para un perfil es más natural recorrerlo como una curva cerrada: "
               "`'kdtree'` va de vecino en vecino. También acepta `'centroid'`, `'convex_hull'` o "
-              "una permutación propia (lista de índices de celda y de nodo). Reordena `Coord`, "
-              "`NodeCoord`, `Conec`, `idx_sort` y todas las `Vars`.",
+              "una permutación propia (lista o array de índices de celda y de nodo). Reordena "
+              "`Coord`, `NodeCoord`, `Conec` (filas y números de nodo), `idx_sort`, todas las "
+              "`Vars` y los arrays de `Aux`.",
         'en': "`extract_inputs` sorts the cell centres with `'lexsort'` (by x, then y, then z). "
               "For an airfoil it is more natural to walk it as a closed curve: `'kdtree'` goes "
               "from neighbour to neighbour. It also accepts `'centroid'`, `'convex_hull'` or "
-              "your own permutation (list of cell and node indices). It reorders `Coord`, "
-              "`NodeCoord`, `Conec`, `idx_sort` and every `Vars` entry."}},
+              "your own permutation (list or array of cell and node indices). It reorders `Coord`, "
+              "`NodeCoord`, `Conec` (rows and node ids), `idx_sort`, every `Vars` entry and the "
+              "`Aux` arrays."}},
     {'t': 'flow', 'in': ["Coord ordenado por 'lexsort'"], 'op': "change_order_coord(id_group, 'kdtree')",
-     'out': ['Coord, NodeCoord, Conec, idx_sort, Vars en el orden nuevo']},
+     'out': ['Coord, NodeCoord, Conec, idx_sort, Vars, Aux en el orden nuevo']},
     {'t': 'code', 'ds': 'rans5', 'x':
         "x_antes = g3['Coord'][:, 0].copy()\n"
         "cp = g3['Vars']['1']['BoundaryValues_CoefPressure']\n"
-        "par_antes = (g3['Coord'][100].round(4).tolist(), round(float(cp[100, 1]), 4))\n\n"
+        "p100, cp100 = g3['Coord'][100].copy(), float(cp[100, 1])\n\n"
         "db.sets.change_order_coord(id_group='3', new_order='kdtree')\n\n"
         "g3 = db.data_dict['CADGroup_3']\n"
-        "i = int(np.where((g3['Coord'].round(4) == par_antes[0]).all(axis=1))[0][0])\n"
-        "print('punto 100 antes:', par_antes, '→ ahora en la posición', i,\n"
-        "      'con Cp =', round(float(g3['Vars']['1']['BoundaryValues_CoefPressure'][i, 1]), 4))\n\n"
+        "i = int(np.where((g3['Coord'] == p100).all(axis=1))[0][0])\n"
+        "print('punto 100 antes:', p100.round(4).tolist(), 'Cp =', round(cp100, 6))\n"
+        "print('ahora en la posición', i, 'con Cp =', round(float(g3['Vars']['1']['BoundaryValues_CoefPressure'][i, 1]), 6))\n\n"
         "fig, ax = plt.subplots(figsize=(7, 2.8))\n"
         "ax.plot(x_antes, lw=1, label=\"'lexsort'\")\n"
         "ax.plot(g3['Coord'][:, 0], lw=1, label=\"'kdtree'\")\n"
@@ -147,27 +149,28 @@ CELLS = [
     {'t': 'md', 'x': {
         'es': "Con `'lexsort'` la x crece sin más, mezclando extradós e intradós; con `'kdtree'` "
               "va del borde de salida al de ataque por una cara y vuelve por la otra (los últimos "
-              "puntos saltan: el recorrido no sale perfecto). El punto y su Cp siguen juntos. Pero el "
-              "`Aux` **no** se reordena: `x_c` sigue en el orden viejo y hay que volver a "
-              "calcularlo. Y un `np.ndarray` como permutación da `TypeError` (solo acepta "
-              "`list` o `tuple`, aunque el ejemplo del docstring pasa arrays):",
+              "puntos saltan: el recorrido no sale perfecto). El punto y su Cp siguen juntos, el "
+              "`Aux` `x_c` también, y `Conec` sigue describiendo cada celda. Una permutación "
+              "propia puede ser un `np.ndarray`; si no es una permutación válida, da `ValueError`:",
         'en': "With `'lexsort'` x simply grows, mixing upper and lower sides; with `'kdtree'` it "
               "goes from the trailing edge to the leading edge along one side and back along the "
-              "other (the last points jump: the path is not perfect). The point and its Cp stay together. But "
-              "`Aux` is **not** reordered: `x_c` keeps the old order and has to be computed "
-              "again. And an `np.ndarray` as permutation gives `TypeError` (it only accepts "
-              "`list` or `tuple`, although the docstring example passes arrays):"}},
+              "other (the last points jump: the path is not perfect). The point and its Cp stay "
+              "together, so does the `Aux` `x_c`, and `Conec` still describes every cell. Your own "
+              "permutation can be an `np.ndarray`; if it is not a valid permutation, it raises "
+              "`ValueError`:"}},
     {'t': 'code', 'ds': 'rans5', 'x':
         "print('Aux x_c alineado con Coord:', np.allclose(g3['Aux']['x_c'], x_c(g3)))\n"
-        "db.sets.add_to_data_dict(x_c(g3), id_group='3', array_name='x_c')\n"
-        "print('tras recalcularlo:         ', np.allclose(g3['Aux']['x_c'], x_c(g3)))\n\n"
+        "C, N = g3['Conec'], g3['NodeCoord']\n"
+        "w = (C >= 0)[:, :, None]\n"
+        "cen = (N[np.where(C >= 0, C, 0)] * w).sum(axis=1) / w.sum(axis=1)\n"
+        "print('max |centroide(Conec) - Coord| =', np.abs(cen - g3['Coord']).max())\n\n"
         "perm, perm_nodos = np.arange(len(g3['Coord'])), np.arange(len(g3['NodeCoord']))\n"
+        "db.sets.change_order_coord('3', perm, perm_nodos)   # identidad: no cambia nada\n"
+        "print('np.ndarray → sin error')\n"
         "try:\n"
-        "    db.sets.change_order_coord('3', perm, perm_nodos)\n"
-        "except TypeError as err:\n"
-        "    print('np.ndarray →', err)\n"
-        "db.sets.change_order_coord('3', perm.tolist(), perm_nodos.tolist())   # identidad: no cambia nada\n"
-        "print('list → sin error')"},
+        "    db.sets.change_order_coord('3', perm[:-1], perm_nodos)\n"
+        "except ValueError as err:\n"
+        "    print('ValueError:', err)"},
 
     # ── crop_bounding_box ─────────────────────────────────────────────────
     {'t': 'method', 'name': 'crop_bounding_box', 'x': {
@@ -336,24 +339,25 @@ CELLS = [
         'es': "Convierte la geometría de un grupo en un `Mesh` de pyLOM.",
         'en': "Turns the geometry of a group into a pyLOM `Mesh`."}},
     {'t': 'md', 'x': {
-        'es': "Necesita pyLOM (aquí, desde `~/repos/pyLowOrder` en el `PYTHONPATH`). Traduce los "
-              "tipos de celda VTK a los de pyLOM (triángulo 5 → 2, cuadrilátero 9 → 3). Hoy "
-              "falla con los datos que deja el reader: lee `eltype[0, :]`, `cellOrder[0, :]` y "
-              "`Conec[0, :, :]`, como si tuvieran un eje de caso delante, pero `eltype` es "
-              "(8181,). El error sale antes de llegar a pyLOM.",
-        'en': "It needs pyLOM (here, from `~/repos/pyLowOrder` on the `PYTHONPATH`). It "
-              "translates VTK cell types into pyLOM's (triangle 5 → 2, quad 9 → 3). Today it "
-              "fails with the data the reader leaves: it reads `eltype[0, :]`, `cellOrder[0, :]` "
-              "and `Conec[0, :, :]`, as if they had a case axis in front, but `eltype` is "
-              "(8181,). The error comes before reaching pyLOM."}},
-    {'t': 'flow', 'in': ['Coord · Conec · eltype · cellOrder · pointOrder'], 'op': 'create_pylom_mesh(id_groups)',
-     'out': ['[pyLOM.Mesh]']},
+        'es': "Necesita pyLOM (aquí, desde `~/repos/pyLowOrder` en el `PYTHONPATH`). Los puntos de "
+              "la malla son los nodos (`NodeCoord`) y las celdas, las filas de `Conec`; los tipos "
+              "de celda VTK se traducen a los de pyLOM (triángulo 5 → 2, cuadrilátero 9 → 3, "
+              "hexaedro 12 → 5, prisma 13 → 6…). Un tipo sin equivalente da `ValueError`. Con la "
+              "superficie y con el volumen, los centros de celda que calcula pyLOM vuelven a dar "
+              "`Coord`:",
+        'en': "It needs pyLOM (here, from `~/repos/pyLowOrder` on the `PYTHONPATH`). The mesh points "
+              "are the nodes (`NodeCoord`) and the cells the rows of `Conec`; VTK cell types are "
+              "translated into pyLOM's (triangle 5 → 2, quad 9 → 3, hexahedron 12 → 5, prism "
+              "13 → 6…). A type with no equivalent raises `ValueError`. With the surface and with "
+              "the volume, the cell centres pyLOM computes give back `Coord`:"}},
+    {'t': 'flow', 'in': ['NodeCoord · Conec · eltype (VTK)'], 'op': 'create_pylom_mesh(id_groups)',
+     'out': ['[pyLOM.Mesh]  (un Mesh por grupo)']},
     {'t': 'code', 'ds': 'rans5', 'x':
-        "print('eltype', g3['eltype'].shape, '| cellOrder', g3['cellOrder'].shape, '| Conec', g3['Conec'].shape)\n"
-        "try:\n"
-        "    db.sets.create_pylom_mesh('3')\n"
-        "except IndexError as err:\n"
-        "    print('IndexError:', err)"},
+        "m3, m4 = db.sets.create_pylom_mesh(['3', '4'])\n"
+        "for k, m in (('CADGroup_3', m3), ('CADGroup_4', m4)):\n"
+        "    g = db.data_dict[k]\n"
+        "    print(f\"{k}: {m.npoints} nodos, {m.ncells} celdas, VTK {np.unique(g['eltype'])} -> pyLOM {np.unique(m.eltype)}\")\n"
+        "    print('   max |centro pyLOM - Coord| =', f\"{np.abs(m.xyzc - g['Coord']).max():.1e}\")"},
 
     # ── create_NN_pylom ───────────────────────────────────────────────────
     {'t': 'method', 'name': 'create_NN_pylom', 'x': {

@@ -86,8 +86,8 @@ from FotR import FRODO, SAM
 
 db = FRODO(root_dir='/ruta/a/la/base', format='CODA', name='mi_base')
 
-db.extract_inputs(id_group='3')                  # malla y condiciones de vuelo
-db.extract_outputs(id_group='3', stage='all')    # variables de solución
+db.extract_inputs(id_groups=(3,))                 # malla y condiciones de vuelo
+db.extract_outputs(stage=1, id_groups=(3,))      # variables de solución (un stage)
 
 db.summary_data()        # árbol de data_dict
 print(db.df_state)       # una fila por caso

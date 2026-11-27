@@ -702,5 +702,74 @@ def test_coda_crop_bounding_box_keeps_padding_and_geometry(mixed_cell_root):
         )
 
 
+def test_coda_change_order_coord_keeps_the_group_consistent(mixed_cell_root):
+    """Reordering must move every cell/node-aligned array together.
+
+    It used to permute NodeCoord without renumbering the node ids in
+    Conec, leave Aux in the old order, and reject ndarray permutations.
+    """
+    db = FRODO(root_dir=mixed_cell_root, format="CODA", initial_parse=True)
+    db.extract_inputs(id_groups=(3,), cases_idx="all")
+    db.extract_outputs(stage=0, id_groups=(3,))
+    grp = db.data_dict["CADGroup_3"]
+    db.sets.add_to_data_dict(arr=grp["Coord"][:, 0].copy(), id_group="3",
+                             array_name="x")
+    pressure_at = {
+        tuple(c): p for c, p in zip(grp["Coord"], grp["Vars"]["0"]["Pressure"][:, 0])
+    }
+
+    rng = np.random.default_rng(0)
+    perm_cells = rng.permutation(grp["Coord"].shape[0])
+    perm_nodes = rng.permutation(grp["NodeCoord"].shape[0])
+    db.sets.change_order_coord("3", perm_cells, new_nodes_order=perm_nodes)
+    db.sets.change_order_coord("3", "centroid")
+
+    grp = db.data_dict["CADGroup_3"]
+    conec, nodes, coord = grp["Conec"], grp["NodeCoord"], grp["Coord"]
+    assert np.allclose(_centroids_from_conec(conec, nodes), coord, atol=1e-12)
+    assert np.array_equal(
+        (conec >= 0).sum(axis=1),
+        np.where(grp["eltype"] == int(pyvista.CellType.QUAD), 4, 3),
+    )
+    assert np.array_equal(grp["Aux"]["x"], coord[:, 0])
+    assert [pressure_at[tuple(c)] for c in coord] == list(
+        grp["Vars"]["0"]["Pressure"][:, 0]
+    )
+
+    with pytest.raises(ValueError, match="permutation"):
+        db.sets.change_order_coord("3", [0, 0, 1, 2], new_nodes_order=perm_nodes)
+
+
+def test_vtk_to_pylom_eltype_map():
+    from FotR.characters.sets.coda import _vtk_to_pylom_eltype
+
+    got = _vtk_to_pylom_eltype(np.array([5, 9, 10, 12, 13, 14, 72, 9]))
+    assert got.tolist() == [2, 3, 4, 5, 6, 7, 25, 3]
+    with pytest.raises(ValueError, match=r"\[7\]"):
+        _vtk_to_pylom_eltype(np.array([5, 7]))
+
+
+def test_coda_create_pylom_mesh_matches_the_stored_geometry(mixed_cell_root):
+    """The pyLOM mesh is NodeCoord + Conec, and its cell centres are Coord.
+
+    It used to index ``eltype[0, :]`` / ``Conec[0, :, :]`` as if the
+    geometry had a case axis (IndexError) and to pass the cell centroids
+    as mesh points.
+    """
+    pytest.importorskip("pyLOM")
+    db = FRODO(root_dir=mixed_cell_root, format="CODA", initial_parse=True)
+    db.extract_inputs(id_groups=(3,), cases_idx="all")
+    grp = db.data_dict["CADGroup_3"]
+
+    (mesh,) = db.sets.create_pylom_mesh(id_groups=(3,))
+    assert mesh.npoints == grp["NodeCoord"].shape[0]
+    assert mesh.ncells == grp["Coord"].shape[0] == 4
+    assert sorted(np.unique(mesh.eltype).tolist()) == [2, 3]
+    assert np.array_equal(mesh.eltype2VTK, grp["eltype"])
+    assert np.allclose(
+        _centroids_from_conec(mesh.connectivity, mesh.xyz), grp["Coord"]
+    )
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-v"]))

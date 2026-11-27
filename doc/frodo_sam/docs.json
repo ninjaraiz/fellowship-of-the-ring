@@ -8674,7 +8674,7 @@
               "is_private": false,
               "doc": {
                 "summary": "Create pyLOM ``Mesh`` objects from stored CADGroup geometry data.",
-                "description": "Converts the FRODO internal connectivity and element-type arrays into\nthe format expected by pyLOM (SMEAGOL), mapping VTK cell types to pyLOM\nequivalents (VTK triangle 5 → pyLOM 2; VTK quad 9 → pyLOM 3).",
+                "description": "The mesh points are ``NodeCoord`` and its cells ``Conec`` (which\nindexes ``NodeCoord``), with ``eltype`` mapped from VTK to pyLOM\ntypes (triangle 5 → 2, quad 9 → 3, tetra 10 → 4, hexahedron 12 → 5,\nprism 13 → 6, pyramid 14 → 7, Lagrange hexahedron 72 → 25). Cell\nand point orders are the identity, so the mesh stands on its own\n(also for groups cut by :meth:`crop_bounding_box`).",
                 "params": [
                   {
                     "name": "id_groups",
@@ -8689,7 +8689,18 @@
                     "desc": "One Mesh object per requested group."
                   }
                 ],
-                "raises": [],
+                "raises": [
+                  {
+                    "name": "",
+                    "type": "KeyError",
+                    "desc": "If the group has no ``NodeCoord``, ``Conec`` or ``eltype``."
+                  },
+                  {
+                    "name": "",
+                    "type": "ValueError",
+                    "desc": "If a VTK cell type has no pyLOM equivalent, or ``eltype`` and ``Conec`` disagree on the number of cells."
+                  }
+                ],
                 "attributes": [],
                 "methods": [],
                 "text_sections": [
@@ -8835,7 +8846,7 @@
               "is_private": false,
               "doc": {
                 "summary": "Re-sort cell centroids (and nodes) of a CADGroup in-place.",
-                "description": "Reorders ``Coord``, ``Conec``, ``eltype``, ``cellOrder``,\n``NodeCoord``, ``pointOrder``, the multi-dimensional sort-index\narrays ``idx_sort`` / ``idx_sort_nodes``, and all field variables\nin ``Vars``.",
+                "description": "Reorders ``Coord``, ``Conec``, ``eltype``, ``cellOrder``,\n``NodeCoord``, ``pointOrder``, the multi-dimensional sort-index\narrays ``idx_sort`` / ``idx_sort_nodes``, all field variables\nin ``Vars`` and the point-aligned ``Aux`` arrays. ``Conec`` rows\nfollow the cells and its node ids are renumbered to the new node\norder, so ``Conec`` keeps indexing ``NodeCoord``. Groups without\n``NodeCoord`` (e.g. from a ``.npy``) only reorder the cells.",
                 "params": [
                   {
                     "name": "id_group",
@@ -8844,13 +8855,13 @@
                   },
                   {
                     "name": "new_order",
-                    "type": "str, list or tuple",
-                    "desc": "If str, one of ``'lexsort'``, ``'centroid'``, ``'kdtree'``, ``'convex_hull'``.  The corresponding sorting function from ``SAM.Weapons`` is applied to the current ``Coord`` array. If list or tuple, treated as an explicit permutation index array for the cells.  In this case ``new_nodes_order`` is mandatory."
+                    "type": "str, list, tuple or np.ndarray",
+                    "desc": "If str, one of ``'lexsort'``, ``'centroid'``, ``'kdtree'``, ``'convex_hull'``.  The corresponding sorting function from ``SAM.Weapons`` is applied to the current ``Coord`` array. Otherwise, an explicit permutation of the cells: position ``k`` of the result takes the current cell ``new_order[k]``. In this case ``new_nodes_order`` is mandatory if the group has nodes."
                   },
                   {
                     "name": "new_nodes_order",
-                    "type": "list, tuple or None",
-                    "desc": "Explicit permutation index for the nodes.  Required when ``new_order`` is a list or tuple; ignored otherwise."
+                    "type": "list, tuple, np.ndarray or None",
+                    "desc": "Explicit permutation of the nodes, same convention. Required when ``new_order`` is explicit; ignored otherwise."
                   }
                 ],
                 "returns": [],
@@ -8858,12 +8869,12 @@
                   {
                     "name": "",
                     "type": "ValueError",
-                    "desc": "If ``new_order`` is a list/tuple and ``new_nodes_order`` is None."
+                    "desc": "If ``new_order`` is explicit and ``new_nodes_order`` is None, or either is not a permutation of the current cells/nodes."
                   },
                   {
                     "name": "",
                     "type": "TypeError",
-                    "desc": "If ``new_order`` is not a recognised str, list, or tuple."
+                    "desc": "If ``new_order`` is not a str, list, tuple or np.ndarray."
                   }
                 ],
                 "attributes": [],
