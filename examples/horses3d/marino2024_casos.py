@@ -7,8 +7,10 @@ Las dos campañas comparten `.control` y malla; solo cambia el modelo del disco:
 * A (`pressure`): Δp uniforme, fijado al C_T experimental de 0,9. Corre en nibbler (GPU).
   p2 va de t = 0 a 30 con estadísticas desde 20; cada orden siguiente avanza 10 (5 de
   transitorio y 5 de estadísticas).
-* B (`bladeElement`): la pala del tutorial (30 secciones, polares S826). Corre en Flexo
-  (CPU) y arranca del autoguardado de A en t = 15, cuando la estela ya es estacionaria.
+* B (`bladeElement`): la pala del tutorial (30 secciones, polares S826). Corre en nibbler
+  con una GPU y arranca del autoguardado de A en t = 15, cuando la estela ya es
+  estacionaria. (En Flexo los volcados escritos desde varios nodos sobre NFS salían con
+  registros a cero.)
 
 GANDALF guarda una campaña por raíz, así que cada modelo tiene la suya (`model_A`,
 `model_B`). Las claves dentro de `#define statistics` se cambian por orden con
@@ -18,7 +20,7 @@ Uso:
     python examples/horses3d/marino2024_casos.py              # C_T de A, plan y estado (no escribe)
     python examples/horses3d/marino2024_casos.py --generate   # crea las carpetas que falten
     python examples/horses3d/marino2024_casos.py --submit A   # lanza A (desde nibbler)
-    python examples/horses3d/marino2024_casos.py --submit B   # lanza B (solo desde Flexo)
+    python examples/horses3d/marino2024_casos.py --submit B   # lanza B (desde nibbler)
 
 `--generate` nunca toca casos que ya existen (`overwrite=False`); `RESULTS/` y `LOG/` no se
 tocan nunca. `--submit` encadena p2 → p5 con `afterok` y se salta los órdenes terminados.
@@ -57,8 +59,8 @@ P_VALUES = {
 LAUNCH = {
     'A': dict(repo='~/repos/horses3d-gpu-ad', arch='GPU', node='n001', ngpu=2,
               cpus_per_gpu=4),
-    'B': dict(repo='~/repos/horses3d-gpu-ad-cpu', arch='CPU', node='n[001-007]',
-              ncpus=320),                     # ajustar con sinfo en Flexo
+    'B': dict(repo='~/repos/horses3d-gpu-ad', arch='GPU', node='n001', ngpu=1,
+              cpus_per_gpu=4),
 }
 
 
