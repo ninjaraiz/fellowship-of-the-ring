@@ -590,62 +590,6 @@ class CODASingleReader(CODAReader):
         return out
 
     @staticmethod
-    def _reindex_connectivity(
-        conec: np.ndarray,
-        idx_cells: np.ndarray,
-        idx_nodes: np.ndarray,
-    ) -> np.ndarray:
-        """
-        Rewrite a connectivity array into the sorted cell/node numbering.
-
-        ``extract_inputs`` stores ``Coord`` and ``NodeCoord`` **sorted** by
-        ``method_to_sort``. The connectivity read from the extracted mesh
-        is in the mesh's own order and refers to unsorted node indices, so
-        it needs both a row permutation (cells) and a value remap (nodes)
-        to stay consistent with what is stored.
-
-        Parameters
-        ----------
-        conec : np.ndarray, shape (n_cells, max_nodes)
-            Padded connectivity in original cell order, indexing the
-            unsorted node array. ``-1`` marks padding.
-        idx_cells : array-like of int, shape (n_cells,)
-            Permutation with ``centroids[idx_cells] == centroids_sorted``.
-        idx_nodes : array-like of int, shape (n_nodes,)
-            Permutation with ``nodes[idx_nodes] == nodes_sorted``.
-
-        Returns
-        -------
-        np.ndarray
-            Same shape as *conec*, rows in sorted-cell order and values
-            indexing the sorted node array. Padding stays ``-1``.
-
-        Examples
-        --------
-        ::
-
-            conec = SAM.Backpack.cell_connectivity_in_order(celdas)
-            conec = CODASingleReader._reindex_connectivity(
-                conec, idx, idx_nodes
-            )
-            # conec[k] now indexes NodeCoord (sorted) for Coord row k
-        """
-        conec = np.asarray(conec)
-        if conec.size == 0:
-            return conec
-
-        out = conec[np.asarray(idx_cells, dtype=np.int64)]
-
-        idx_nodes = np.asarray(idx_nodes, dtype=np.int64)
-        inverse = np.empty(idx_nodes.shape[0], dtype=np.int64)
-        inverse[idx_nodes] = np.arange(idx_nodes.shape[0], dtype=np.int64)
-
-        padding = out < 0
-        out = inverse[np.where(padding, 0, out)]
-        out[padding] = -1
-        return out
-
-    @staticmethod
     def _find_case_mesh(full_path: str) -> Union[str, None]:
         """Fallback mesh lookup: first ``*.msh`` file in the folder."""
         for fname in sorted(os.listdir(full_path)):

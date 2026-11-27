@@ -5260,7 +5260,7 @@
                 "text_sections": [
                   {
                     "title": "Populates",
-                    "text": "self.data_dict[key] with:\n'Coord', 'NodeCoord', 'FlCc', 'Conec',\n'idx_sort', 'idx_sort_nodes', 'eltype', 'cellOrder', 'pointOrder'."
+                    "text": "self.data_dict[key] with:\n'Coord', 'NodeCoord', 'FlCc', 'Conec',\n'idx_sort', 'idx_sort_nodes', 'eltype', 'cellOrder', 'pointOrder'.\n``Conec`` row ``k`` and ``eltype[k]`` describe the cell at\n``Coord[k]``; ``Conec`` values index ``NodeCoord`` (``-1`` pads\ncells with fewer nodes)."
                   },
                   {
                     "title": "Side-effects",
@@ -5551,6 +5551,53 @@
                 "attributes": [],
                 "methods": [],
                 "text_sections": [],
+                "has_doc": true
+              }
+            },
+            {
+              "id": "CODAReader._reindex_connectivity",
+              "class": "CODAReader",
+              "name": "_reindex_connectivity",
+              "signature": "_reindex_connectivity(conec: np.ndarray, idx_cells: np.ndarray, idx_nodes: np.ndarray)",
+              "returns": "np.ndarray",
+              "kind": "staticmethod",
+              "is_private": true,
+              "doc": {
+                "summary": "Rewrite a connectivity array into the sorted cell/node numbering.",
+                "description": "``extract_inputs`` (CODA and CODA_SINGLE) stores ``Coord`` and\n``NodeCoord`` **sorted** by ``method_to_sort``. The connectivity read from the extracted mesh\nis in the mesh's own order and refers to unsorted node indices, so\nit needs both a row permutation (cells) and a value remap (nodes)\nto stay consistent with what is stored.",
+                "params": [
+                  {
+                    "name": "conec",
+                    "type": "np.ndarray, shape (n_cells, max_nodes)",
+                    "desc": "Padded connectivity in original cell order, indexing the unsorted node array. ``-1`` marks padding."
+                  },
+                  {
+                    "name": "idx_cells",
+                    "type": "array-like of int, shape (n_cells,)",
+                    "desc": "Permutation with ``centroids[idx_cells] == centroids_sorted``."
+                  },
+                  {
+                    "name": "idx_nodes",
+                    "type": "array-like of int, shape (n_nodes,)",
+                    "desc": "Permutation with ``nodes[idx_nodes] == nodes_sorted``."
+                  }
+                ],
+                "returns": [
+                  {
+                    "name": "",
+                    "type": "np.ndarray",
+                    "desc": "Same shape as *conec*, rows in sorted-cell order and values indexing the sorted node array. Padding stays ``-1``."
+                  }
+                ],
+                "raises": [],
+                "attributes": [],
+                "methods": [],
+                "text_sections": [
+                  {
+                    "title": "Examples",
+                    "text": "::\n\n    conec = SAM.Backpack.cell_connectivity_in_order(celdas)\n    conec = CODAReader._reindex_connectivity(\n        conec, idx, idx_nodes\n    )\n    # conec[k] now indexes NodeCoord (sorted) for Coord row k"
+                  }
+                ],
                 "has_doc": true
               }
             },
@@ -5884,53 +5931,6 @@
                   {
                     "title": "Examples",
                     "text": "::\n\n    geo = db.reader.read_case_geometry('f10', 1, (3,))\n    v = db.reader.read_case_vars('f10', 1, (3,), geo['idx'])"
-                  }
-                ],
-                "has_doc": true
-              }
-            },
-            {
-              "id": "CODASingleReader._reindex_connectivity",
-              "class": "CODASingleReader",
-              "name": "_reindex_connectivity",
-              "signature": "_reindex_connectivity(conec: np.ndarray, idx_cells: np.ndarray, idx_nodes: np.ndarray)",
-              "returns": "np.ndarray",
-              "kind": "staticmethod",
-              "is_private": true,
-              "doc": {
-                "summary": "Rewrite a connectivity array into the sorted cell/node numbering.",
-                "description": "``extract_inputs`` stores ``Coord`` and ``NodeCoord`` **sorted** by\n``method_to_sort``. The connectivity read from the extracted mesh\nis in the mesh's own order and refers to unsorted node indices, so\nit needs both a row permutation (cells) and a value remap (nodes)\nto stay consistent with what is stored.",
-                "params": [
-                  {
-                    "name": "conec",
-                    "type": "np.ndarray, shape (n_cells, max_nodes)",
-                    "desc": "Padded connectivity in original cell order, indexing the unsorted node array. ``-1`` marks padding."
-                  },
-                  {
-                    "name": "idx_cells",
-                    "type": "array-like of int, shape (n_cells,)",
-                    "desc": "Permutation with ``centroids[idx_cells] == centroids_sorted``."
-                  },
-                  {
-                    "name": "idx_nodes",
-                    "type": "array-like of int, shape (n_nodes,)",
-                    "desc": "Permutation with ``nodes[idx_nodes] == nodes_sorted``."
-                  }
-                ],
-                "returns": [
-                  {
-                    "name": "",
-                    "type": "np.ndarray",
-                    "desc": "Same shape as *conec*, rows in sorted-cell order and values indexing the sorted node array. Padding stays ``-1``."
-                  }
-                ],
-                "raises": [],
-                "attributes": [],
-                "methods": [],
-                "text_sections": [
-                  {
-                    "title": "Examples",
-                    "text": "::\n\n    conec = SAM.Backpack.cell_connectivity_in_order(celdas)\n    conec = CODASingleReader._reindex_connectivity(\n        conec, idx, idx_nodes\n    )\n    # conec[k] now indexes NodeCoord (sorted) for Coord row k"
                   }
                 ],
                 "has_doc": true

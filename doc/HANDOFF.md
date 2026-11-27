@@ -447,16 +447,16 @@ Plan y decisiones en [`PLAN_HORSES3D.md`](PLAN_HORSES3D.md).
   `cases_metadata.json` de puente; la regla de `g` está duplicada y la cubre el test de
   ida y vuelta (`test_rings_horses3d.py`).
 
-## 14. Fallos de la librería que destaparon los notebooks (27/11/2026, sin arreglar)
+## 14. Fallos de la librería que destaparon los notebooks (27/11/2026)
 
-Salieron al ejecutar de verdad cada método para `notebooks.json` (§ reglas del visor). Ninguno
-está corregido; los notebooks los enseñan tal cual. Por gravedad:
+Salieron al ejecutar de verdad cada método para `notebooks.json` (§ reglas del visor). Se van
+arreglando uno a uno en `fix/handoff_bugs` (✅ = arreglado; su notebook ya está reescrito). Por
+gravedad:
 
-* **`CODAReader.extract_inputs`: `Conec` mal** (`readers/coda.py:895-917`). Usa
-  `get_unified_connectivity(mesh)[mask]`, que agrupa celdas por tipo, con una máscara en orden
-  original; además los índices son del `.vtu` entero, no de `NodeCoord`. Consecuencias:
-  `crop_bounding_box` da `IndexError` en superficies (`sets/coda.py:853`).
-  `SAM.Backpack.cell_connectivity_in_order` sí es correcto.
+* ✅ **`CODAReader.extract_inputs`: `Conec` mal** — arreglado en `fix/handoff_bugs`: usa
+  `cell_connectivity_in_order(celdas)` + `_reindex_connectivity` (subido de CODA_SINGLE a
+  `CODAReader`), y `eltype` sigue el orden de `Coord`. `crop_bounding_box` ya funciona en
+  superficies y conserva el `-1` de relleno. Tests en `test_coda_single.py`.
 * **`CODASets.create_pylom_mesh` falla siempre** (`sets/coda.py:343-355`): indexa
   `eltype[0,:]`, `cellOrder[0,:]`, `Conec[0,:,:]` sin eje de caso.
 * **`CODASets.save_to_npy`** guarda `eltype`/`cellOrder` por caso y no guarda `NodeCoord`,

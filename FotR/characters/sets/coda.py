@@ -855,7 +855,7 @@ class CODASets(BaseSets):
         new_group: dict = {
             'Coord':     coord[idx_cells],
             'NodeCoord': nodecoord[used_nodes],
-            'Conec':     node_map[conec],
+            'Conec':     np.where(conec >= 0, node_map[conec], -1),
             'FlCc':      group['FlCc'],
         }
         for attr in ('eltype', 'cellOrder'):

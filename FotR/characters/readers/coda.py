@@ -810,6 +810,9 @@ class CODAReader(BaseReader):
         self.data_dict[key] with:
         'Coord', 'NodeCoord', 'FlCc', 'Conec',
         'idx_sort', 'idx_sort_nodes', 'eltype', 'cellOrder', 'pointOrder'.
+        ``Conec`` row ``k`` and ``eltype[k]`` describe the cell at
+        ``Coord[k]``; ``Conec`` values index ``NodeCoord`` (``-1`` pads
+        cells with fewer nodes).
 
         Side-effects
         ------------
@@ -892,10 +895,6 @@ class CODAReader(BaseReader):
                             celdas.cell_centers().points, dtype=np.float64
                         )
                         nodes        = np.array(celdas.points, dtype=np.float64)
-                        connectivity = (
-                            SAM.Backpack.get_unified_connectivity(mesh)[mask]
-                        )
-
                         centroids_sorted, idx       = sort_fn(points=centroids)
                         nodes_sorted,     idx_nodes = sort_fn(points=nodes)
 
@@ -914,8 +913,15 @@ class CODAReader(BaseReader):
                             )
                             Coord_base     = centroids_sorted.copy()
                             NodeCoord_base = nodes_sorted.copy()
-                            Conec_base     = connectivity.copy()
-                            eltype_base    = celdas.celltypes.copy()
+                            # Rows follow Coord_base and values index
+                            # NodeCoord_base (both sorted, from this case).
+                            Conec_base     = self._reindex_connectivity(
+                                SAM.Backpack.cell_connectivity_in_order(
+                                    celdas
+                                ),
+                                idx, idx_nodes,
+                            )
+                            eltype_base    = celdas.celltypes.copy()[idx]
                             cellOrder_base = np.arange(
                                 celdas.n_cells, dtype=np.float64
                             )
@@ -1480,6 +1486,62 @@ class CODAReader(BaseReader):
             plt.show()
 
     # ── Private helpers ───────────────────────────────────────────────────────
+
+    @staticmethod
+    def _reindex_connectivity(
+        conec: np.ndarray,
+        idx_cells: np.ndarray,
+        idx_nodes: np.ndarray,
+    ) -> np.ndarray:
+        """
+        Rewrite a connectivity array into the sorted cell/node numbering.
+
+        ``extract_inputs`` (CODA and CODA_SINGLE) stores ``Coord`` and
+        ``NodeCoord`` **sorted** by ``method_to_sort``. The connectivity read from the extracted mesh
+        is in the mesh's own order and refers to unsorted node indices, so
+        it needs both a row permutation (cells) and a value remap (nodes)
+        to stay consistent with what is stored.
+
+        Parameters
+        ----------
+        conec : np.ndarray, shape (n_cells, max_nodes)
+            Padded connectivity in original cell order, indexing the
+            unsorted node array. ``-1`` marks padding.
+        idx_cells : array-like of int, shape (n_cells,)
+            Permutation with ``centroids[idx_cells] == centroids_sorted``.
+        idx_nodes : array-like of int, shape (n_nodes,)
+            Permutation with ``nodes[idx_nodes] == nodes_sorted``.
+
+        Returns
+        -------
+        np.ndarray
+            Same shape as *conec*, rows in sorted-cell order and values
+            indexing the sorted node array. Padding stays ``-1``.
+
+        Examples
+        --------
+        ::
+
+            conec = SAM.Backpack.cell_connectivity_in_order(celdas)
+            conec = CODAReader._reindex_connectivity(
+                conec, idx, idx_nodes
+            )
+            # conec[k] now indexes NodeCoord (sorted) for Coord row k
+        """
+        conec = np.asarray(conec)
+        if conec.size == 0:
+            return conec
+
+        out = conec[np.asarray(idx_cells, dtype=np.int64)]
+
+        idx_nodes = np.asarray(idx_nodes, dtype=np.int64)
+        inverse = np.empty(idx_nodes.shape[0], dtype=np.int64)
+        inverse[idx_nodes] = np.arange(idx_nodes.shape[0], dtype=np.int64)
+
+        padding = out < 0
+        out = inverse[np.where(padding, 0, out)]
+        out[padding] = -1
+        return out
 
     @staticmethod
     def _parse_group_id(group_id: Union[int, tuple]) -> tuple:

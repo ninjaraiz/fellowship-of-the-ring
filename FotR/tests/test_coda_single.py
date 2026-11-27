@@ -642,5 +642,65 @@ def test_connectivity_is_consistent_with_the_stored_geometry(mixed_cell_root):
     assert np.array_equal(n_nodes_per_cell, expected)
 
 
+def _centroids_from_conec(conec, nodes):
+    padding = conec < 0
+    gathered = nodes[np.where(padding, 0, conec)]
+    weights = (~padding).astype(float)[:, :, None]
+    return (gathered * weights).sum(axis=1) / weights.sum(axis=1)
+
+
+def test_coda_connectivity_is_consistent_with_the_stored_geometry(
+    mixed_cell_root,
+):
+    """Same contract for ``format='CODA'``, which stores one geometry.
+
+    CODAReader used ``get_unified_connectivity(mesh)[mask]``: rows grouped
+    by element type and node ids into the full mesh, so Conec did not
+    describe Coord and could index past NodeCoord.
+    """
+    db = FRODO(root_dir=mixed_cell_root, format="CODA", initial_parse=True)
+    db.extract_inputs(id_groups=(3,), cases_idx="all")
+    grp = db.data_dict["CADGroup_3"]
+
+    conec, nodes, coord = grp["Conec"], grp["NodeCoord"], grp["Coord"]
+    assert conec.shape[0] == coord.shape[0] == 4
+    assert conec.max() < nodes.shape[0]
+    assert np.allclose(_centroids_from_conec(conec, nodes), coord, atol=1e-12)
+
+    n_nodes_per_cell = (conec >= 0).sum(axis=1)
+    expected = np.where(grp["eltype"] == int(pyvista.CellType.QUAD), 4, 3)
+    assert np.array_equal(n_nodes_per_cell, expected)
+
+
+def test_coda_crop_bounding_box_keeps_padding_and_geometry(mixed_cell_root):
+    """The cropped group must stay self-consistent, padding included.
+
+    ``node_map[conec]`` turned the ``-1`` padding into ``node_map[-1]``,
+    i.e. a real node id whenever the last node survived the crop.
+    """
+    db = FRODO(root_dir=mixed_cell_root, format="CODA", initial_parse=True)
+    db.extract_inputs(id_groups=(3,), cases_idx="all")
+    db.sets.crop_bounding_box(
+        id_group="3", bbox=[[0.0, 2.0], [0.0, 2.0], [-1.0, 1.0]],
+        new_group_suffix="_all",
+    )
+    db.sets.crop_bounding_box(
+        id_group="3", bbox=[[0.6, 2.0], [0.0, 2.0], [-1.0, 1.0]],
+        new_group_suffix="_right",
+    )
+    for suffix, n_cells in (("_all", 4), ("_right", 2)):
+        grp = db.data_dict[f"CADGroup_3{suffix}"]
+        conec, nodes = grp["Conec"], grp["NodeCoord"]
+        assert conec.shape[0] == n_cells
+        assert conec.min() >= -1 and conec.max() < nodes.shape[0]
+        assert np.allclose(
+            _centroids_from_conec(conec, nodes), grp["Coord"], atol=1e-12
+        )
+        assert np.array_equal(
+            (conec >= 0).sum(axis=1),
+            np.where(grp["eltype"] == int(pyvista.CellType.QUAD), 4, 3),
+        )
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-v"]))

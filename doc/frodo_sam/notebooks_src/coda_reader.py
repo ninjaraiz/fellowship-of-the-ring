@@ -227,23 +227,20 @@ CELLS = [
         "print('y únicos:', np.unique(xyz[:, 1]))\n"
         "print('x crece:', bool(np.all(np.diff(xyz[:, 0]) >= 0)), '| x de', xyz[0, 0].round(4), 'a', xyz[-1, 0].round(4))"},
     {'t': 'md', 'x': {
-        'es': "**Ojo con `Conec`.** Se toma de `get_unified_connectivity(mesh)[mask]`, que agrupa "
-              "las celdas por tipo (primero triángulos, después cuadriláteros), mientras que la "
-              "máscara va en el orden original del `.vtu`. Como esta superficie mezcla tipos, las "
-              "filas no son las del grupo: el perfil es todo cuadriláteros (`eltype` = 9) y aun así "
-              "casi todas las filas de `Conec` tienen un `-1` de relleno, el de un triángulo. "
-              "Además los índices son del `.vtu` completo, no de `NodeCoord`.",
-        'en': "**Careful with `Conec`.** It comes from `get_unified_connectivity(mesh)[mask]`, which "
-              "groups cells by type (triangles first, then quads), while the mask is in the "
-              "original `.vtu` order. Since this surface mixes types, the rows are not those of the "
-              "group: the aerofoil is all quads (`eltype` = 9) and still almost every `Conec` row "
-              "has a `-1` padding, that of a triangle. Also, the indices refer to the full `.vtu`, "
-              "not to `NodeCoord`."}},
+        'es': "**`Conec` va alineado con `Coord`.** La fila `k` de `Conec` y `eltype[k]` describen "
+              "la celda cuyo centroide es `Coord[k]`, y sus valores son índices de `NodeCoord` (los "
+              "dos ordenados). Las celdas con menos nodos que la más grande se rellenan con `-1`. "
+              "Se comprueba rehaciendo los centroides a partir de los nodos de cada fila:",
+        'en': "**`Conec` is aligned with `Coord`.** Row `k` of `Conec` and `eltype[k]` describe the "
+              "cell whose centroid is `Coord[k]`, and their values are indices into `NodeCoord` "
+              "(both sorted). Cells with fewer nodes than the largest one are padded with `-1`. "
+              "Rebuilding the centroids from the nodes of every row checks it:"}},
     {'t': 'code', 'ds': 'rans5', 'x':
-        "C = grp['Conec']\n"
-        "print('eltype:', np.unique(grp['eltype']))\n"
-        "print('filas con -1:', int((C == -1).any(axis=1).sum()), 'de', len(C))\n"
-        "print('índice máximo:', C.max(), '| nodos en NodeCoord:', len(grp['NodeCoord']))"},
+        "C, N = grp['Conec'], grp['NodeCoord']\n"
+        "print('eltype:', np.unique(grp['eltype']), '| Conec', C.shape, '| índice máximo', C.max(), '<', len(N))\n"
+        "w = (C >= 0)[:, :, None]\n"
+        "centroides = (N[np.where(C >= 0, C, 0)] * w).sum(axis=1) / w.sum(axis=1)\n"
+        "print('max |centroide(Conec) - Coord| =', np.abs(centroides - grp['Coord']).max())"},
     {'t': 'md', 'x': {
         'es': "`id_groups` tiene que ser iterable. Un entero suelto falla, aunque la firma lo admita:",
         'en': "`id_groups` must be iterable. A bare integer fails, although the signature allows it:"}},

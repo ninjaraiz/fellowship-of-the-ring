@@ -490,15 +490,13 @@ CELLS = [
         "fig.tight_layout()"},
     {'t': 'note', 'x': {
         'es': "La tabla agrupada por tipo, filtrada con la máscara del perfil, coge celdas de "
-              "otras zonas de la malla. Así lo hace todavía `CODAReader` "
-              "(`readers/coda.py`, `get_unified_connectivity(mesh)[mask]`), que además deja los "
-              "índices referidos a la malla completa y no a `extract_cells`. "
-              "`CODASingleReader` ya usa `cell_connectivity_in_order`.",
+              "otras zonas de la malla. Por eso los readers de CODA y CODA_SINGLE usan "
+              "`cell_connectivity_in_order` sobre `extract_cells` y después renumeran las filas y "
+              "los nodos al orden de `Coord` y `NodeCoord`.",
         'en': "The type-grouped table, filtered with the aerofoil mask, picks cells from other "
-              "parts of the mesh. `CODAReader` still does it that way (`readers/coda.py`, "
-              "`get_unified_connectivity(mesh)[mask]`), and its indices also refer to the full "
-              "mesh, not to `extract_cells`. `CODASingleReader` already uses "
-              "`cell_connectivity_in_order`."}},
+              "parts of the mesh. That is why the CODA and CODA_SINGLE readers use "
+              "`cell_connectivity_in_order` on `extract_cells` and then renumber rows and nodes "
+              "to the order of `Coord` and `NodeCoord`."}},
 
     # ── ensure_cell_data ──────────────────────────────────────────────────
     {'t': 'method', 'name': 'ensure_cell_data', 'x': {

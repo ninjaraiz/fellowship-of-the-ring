@@ -202,20 +202,17 @@ CELLS = [
         "fig.colorbar(sc, label='p (stage 1)')\n"
         "ax.set(aspect='equal', xlabel='x [m]', ylabel='z [m]', title='CADGroup_4_cerca, M = 0.92 (negro: _borde)')"},
     {'t': 'md', 'x': {
-        'es': "En la superficie, en cambio, falla. El reader guarda en `Conec` los índices de "
-              "nodo de la malla **completa** del `.vtu` (hasta ~597 600), mientras `NodeCoord` "
-              "solo tiene los 16 362 nodos del grupo; al renumerar, el índice se sale del array. "
-              "En el volumen no pasa porque su `NodeCoord` tiene todos los nodos de la malla.",
-        'en': "On the surface, instead, it fails. The reader stores in `Conec` the node indices "
-              "of the **whole** `.vtu` mesh (up to ~597,600), while `NodeCoord` only has the "
-              "group's 16,362 nodes; when renumbering, the index runs off the array. On the "
-              "volume it does not happen because its `NodeCoord` has every node of the mesh."}},
+        'es': "En la superficie funciona igual. Aquí se recorta el borde de ataque del perfil: "
+              "el grupo nuevo se queda solo con los nodos que usan sus celdas, y `Conec` se "
+              "renumera a esos nodos (el `-1` de relleno, si lo hay, se conserva).",
+        'en': "On the surface it works the same. Here the leading edge of the aerofoil is cropped: "
+              "the new group keeps only the nodes its cells use, and `Conec` is renumbered to "
+              "those nodes (the `-1` padding, if any, is kept)."}},
     {'t': 'code', 'ds': 'rans5', 'x':
-        "print('Conec máx:', g3['Conec'].max(), '| nodos en NodeCoord:', len(g3['NodeCoord']))\n"
-        "try:\n"
-        "    db.sets.crop_bounding_box('3', bbox=[[-0.18, -0.12], [0, 1], [-0.02, 0.02]], new_group_suffix='_ba')\n"
-        "except IndexError as err:\n"
-        "    print('IndexError:', err)"},
+        "db.sets.crop_bounding_box('3', bbox=[[-0.18, -0.12], [0, 1], [-0.02, 0.02]], new_group_suffix='_ba')\n"
+        "ba = db.data_dict['CADGroup_3_ba']\n"
+        "for k, g in (('CADGroup_3', g3), ('CADGroup_3_ba', ba)):\n"
+        "    print(f\"{k:14s} celdas {len(g['Coord']):5d} | nodos {len(g['NodeCoord']):5d} | Conec máx {g['Conec'].max()}\")"},
 
     # ── interpolate_vol2surf ──────────────────────────────────────────────
     {'t': 'method', 'name': 'interpolate_vol2surf', 'x': {
