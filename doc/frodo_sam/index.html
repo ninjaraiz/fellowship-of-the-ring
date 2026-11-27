@@ -92,6 +92,32 @@ details.meth[open]>summary::before{content:"▾"}
   margin:.6rem 0;font-size:.87rem;color:var(--muted)}
 .pre-ish{white-space:pre-wrap;font-size:.93rem;margin:.5rem 0}
 .ex-src{font-size:.78rem;color:var(--muted);margin-top:-.4rem}
+
+/* notebooks: explicación · esquema · celda · resultado */
+.nb-intro{font-size:.98rem;margin:.6rem 0 .4rem}
+.nb-data{display:grid;grid-template-columns:auto 1fr;gap:.25rem .6rem;font-size:.88rem;
+  margin:.4rem 0 1rem;padding:.6rem .8rem;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.nb-data .ds{justify-self:start;align-self:start;margin:.15rem 0 0}
+.nb-meth{margin:2.1rem 0 .3rem;padding-top:.9rem;border-top:1px solid var(--line)}
+.nb-meth h3{margin:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.02rem;color:var(--accent)}
+.nb-meth .msum{margin:.15rem 0 0}
+.nb-flow{margin:.6rem 0;overflow-x:auto}
+.nb-flow svg{max-width:100%;height:auto;display:block}
+.fl-io{fill:var(--card);stroke:var(--line2)}
+.fl-op{fill:var(--accent-soft);stroke:var(--accent)}
+.fl-t{fill:var(--fg);font:12px ui-monospace,Menlo,Consolas,monospace}
+.fl-a{stroke:var(--muted);fill:none}
+.fl-h{fill:var(--muted)}
+.nb-cell{display:grid;grid-template-columns:3.2rem 1fr;gap:.4rem;margin:.5rem 0}
+.nb-cell .lbl{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.75rem;
+  color:var(--muted);padding-top:.75rem;text-align:right}
+.nb-cell>div{min-width:0}
+.nb-cell pre{margin:0}
+.nb-cell.in .lbl{color:var(--accent)}
+.nb-cell.out pre{background:var(--bg);border-style:dashed}
+.ds{display:inline-block;font-size:.7rem;border-radius:999px;padding:.02rem .5rem;
+  background:var(--accent-soft);color:var(--accent);margin-bottom:.25rem}
+.nb-cell img{max-width:100%;border:1px solid var(--line);border-radius:6px;background:#fff}
 </style>
 </head>
 <body>
@@ -115,7 +141,7 @@ details.meth[open]>summary::before{content:"▾"}
 </main>
 
 <script>
-let LANG='es', I18N={}, GUIDES={}, EXAMPLES={}, DOCS=[], FORMATS={}, CLASSES={};
+let LANG='es', I18N={}, GUIDES={}, EXAMPLES={}, NOTEBOOKS={}, DOCS=[], FORMATS={}, CLASSES={};
 const EXT=['reader','sets','stats','residuals'];
 const PANES=['home','frodo','sam','dict','flows','search'];
 let VIEW={pane:'home', fmt:null, ext:null, sam:null};
@@ -135,13 +161,14 @@ const T=()=>I18N[LANG];
 
 /* ── carga ─────────────────────────────────────────────────────────────── */
 async function load(){
- const [i18n,guides,examples,docs]=await Promise.all([
+ const [i18n,guides,examples,docs,notebooks]=await Promise.all([
    fetch('i18n.json').then(r=>r.json()),
    fetch('guides.json').then(r=>r.json()),
    fetch('examples.json').then(r=>r.json()),
    fetch('docs.json').then(r=>r.json()),
+   fetch('notebooks.json').then(r=>r.ok?r.json():{}).catch(()=>({})),
  ]);
- I18N=i18n; GUIDES=guides; EXAMPLES=examples;
+ I18N=i18n; GUIDES=guides; EXAMPLES=examples; NOTEBOOKS=notebooks||{};
  DOCS=docs.modules; FORMATS=docs.formats;
  DOCS.forEach(m=>m.classes.forEach(c=>{CLASSES[c.id]=c;}));
  readHash(); render();
@@ -194,6 +221,83 @@ function examplesBlock(list){
   const pre=el('pre');pre.textContent=x.code;c.appendChild(pre);
   if(x.note)c.appendChild(el('div','note',inline(x.note[LANG])));
   box.appendChild(c);
+ });
+ return box;
+}
+
+/* ── notebooks: por método, explicación, esquema, celda y resultado ─────── */
+const tr=x=>x==null?'':(typeof x==='string'?x:(x[LANG]||x.es||''));
+const SVGNS='http://www.w3.org/2000/svg';
+function svgEl(tag,attrs,text){const e=document.createElementNS(SVGNS,tag);
+ for(const k in attrs)e.setAttribute(k,attrs[k]); if(text!=null)e.textContent=text; return e;}
+/* Esquema: entradas → operación → salidas, en cajas, con los colores del tema. */
+function flowSvg(c){
+ const ins=(c.in||[]).map(tr), outs=(c.out||[]).map(tr), op=tr(c.op);
+ const CW=7.25, BH=26, GAP=9, PAD=10, ARR=44;
+ const w=list=>Math.max(4,...list.map(s=>s.length))*CW+2*PAD;
+ const wIn=ins.length?w(ins):0, wOut=outs.length?w(outs):0, wOp=op.length*CW+2*PAD+8;
+ const col=n=>n*(BH+GAP)-GAP;
+ const H=Math.max(col(ins.length),col(outs.length),BH+12)+8;
+ const xOp=wIn?wIn+ARR:0, xOut=xOp+wOp+(wOut?ARR:0), W=xOut+wOut+2;
+ const svg=svgEl('svg',{viewBox:`0 0 ${W} ${H}`,width:W,height:H,role:'img'});
+ const defs=svgEl('defs',{});const mk=svgEl('marker',{id:'arr',viewBox:'0 0 8 8',refX:7,refY:4,
+  markerWidth:7,markerHeight:7,orient:'auto-start-reverse'});
+ mk.appendChild(svgEl('path',{d:'M0,0 L8,4 L0,8 z',class:'fl-h'}));defs.appendChild(mk);svg.appendChild(defs);
+ const yMid=H/2;
+ const box=(x,y,wd,label,cls)=>{
+  svg.appendChild(svgEl('rect',{x:x+.5,y:y+.5,width:wd-1,height:BH,rx:6,class:cls}));
+  svg.appendChild(svgEl('text',{x:x+wd/2,y:y+BH/2+4,'text-anchor':'middle',class:'fl-t'},label));
+ };
+ const stack=(list,x,wd,side)=>{const y0=yMid-col(list.length)/2;
+  list.forEach((s,i)=>{const y=y0+i*(BH+GAP);box(x,y,wd,s,'fl-io');
+   const yc=y+BH/2;
+   const d=side==='in'?`M${x+wd},${yc} C${x+wd+ARR/2},${yc} ${xOp-ARR/2},${yMid} ${xOp-2},${yMid}`
+                     :`M${xOp+wOp},${yMid} C${xOp+wOp+ARR/2},${yMid} ${x-ARR/2},${yc} ${x-2},${yc}`;
+   svg.appendChild(svgEl('path',{d,class:'fl-a','marker-end':'url(#arr)'}));});};
+ if(ins.length)stack(ins,0,wIn,'in');
+ if(outs.length)stack(outs,xOut,wOut,'out');
+ box(xOp,yMid-BH/2,wOp,op,'fl-op');
+ const wrap=el('div','nb-flow');wrap.appendChild(svg);return wrap;
+}
+function notebookBlock(nb){
+ const t=T(), box=el('div');
+ if(!nb)return box;
+ if(nb.intro)box.appendChild(el('p','nb-intro',inline(tr(nb.intro))));
+ const dsTitle={};
+ if(nb.datasets&&nb.datasets.length){
+  const d=el('div','nb-data');
+  d.appendChild(el('div',null,`<b>${esc(t.nb_data)}</b>`));d.appendChild(el('div'));
+  nb.datasets.forEach(x=>{dsTitle[x.id]=tr(x.x);
+   d.appendChild(el('span','ds',esc(x.id)));d.appendChild(el('div',null,inline(tr(x.x))));});
+  box.appendChild(d);
+ }
+ let n=0;
+ (nb.cells||[]).forEach(c=>{
+  if(c.t==='method'){
+   const m=el('div','nb-meth');
+   m.appendChild(el('h3',null,esc(c.name)+'()'));
+   if(c.x)m.appendChild(el('span','msum',inline(tr(c.x))));
+   box.appendChild(m);
+  }
+  else if(c.t==='md')box.appendChild(el('p',null,inline(tr(c.x))));
+  else if(c.t==='note')box.appendChild(el('div','note',inline(tr(c.x))));
+  else if(c.t==='flow')box.appendChild(flowSvg(c));
+  else if(c.t==='code'||c.t==='out'||c.t==='img'){
+   const cell=el('div','nb-cell '+(c.t==='code'?'in':'out'));
+   if(c.t==='code')n++;
+   cell.appendChild(el('div','lbl',c.t==='code'?`In [${n}]`:`Out [${n}]`));
+   const body=el('div');
+   if(c.t==='code'&&c.ds){const chip=el('span','ds',esc(c.ds));
+     if(dsTitle[c.ds])chip.title=dsTitle[c.ds].replace(/[`*]/g,'');body.appendChild(chip);}
+   if(c.t==='img'){const im=el('img');im.src=c.src;im.alt=tr(c.alt)||'';im.loading='lazy';body.appendChild(im);}
+   else{const pre=el('pre');pre.textContent=c.x;body.appendChild(pre);}
+   cell.appendChild(body);box.appendChild(cell);
+  }
+  else if(c.t==='table'){
+   box.appendChild(el('table',null,
+    '<thead><tr>'+c.head.map(h=>`<th>${inline(tr(h))}</th>`).join('')+'</tr></thead><tbody>'
+    +c.rows.map(r=>'<tr>'+r.map(x=>`<td>${inline(tr(x))}</td>`).join('')+'</tr>').join('')+'</tbody>'));
+  }
  });
  return box;
 }
@@ -355,7 +459,8 @@ function renderFrodo(){
   +EXT.map(k=>`<span class="chip ${row[k]?'on':'off'}">${k}</span>`).join('');
  body.appendChild(chips);
 
- body.appendChild(examplesBlock((EXAMPLES.formats||{})[VIEW.fmt]));
+ const fmtNb=(NOTEBOOKS.formats||{})[VIEW.fmt];
+ if(!fmtNb)body.appendChild(examplesBlock((EXAMPLES.formats||{})[VIEW.fmt]));
 
  const extItems=EXT.map(k=>({key:k,label:t.ext[k],disabled:!row[k],
    title:row[k]?t.ext_sub[k]:t.ext_none}));
@@ -366,6 +471,11 @@ function renderFrodo(){
 
  if(!VIEW.ext){body.appendChild(el('div','note',esc(t.ext_none)));return;}
  body.appendChild(el('p','lead',esc(t.ext_sub[VIEW.ext])));
+ const nb=fmtNb&&fmtNb[VIEW.ext];
+ if(nb){
+  body.appendChild(notebookBlock(nb));
+  body.appendChild(el('h2',null,esc(t.nb_reference)));
+ }
  body.appendChild(privToggle());
  body.appendChild(classCard(row[VIEW.ext]));
 }
@@ -385,7 +495,11 @@ function renderSam(){
  if(VIEW.sam==='_guide'){body.appendChild(guideBlocks('sam'));return;}
 
  const short=VIEW.sam.replace('SAM.','');
- body.appendChild(examplesBlock((EXAMPLES.sam||{})[short]));
+ const samNb=(NOTEBOOKS.sam||{})[short];
+ if(samNb){
+  body.appendChild(notebookBlock(samNb));
+  body.appendChild(el('h2',null,esc(t.nb_reference)));
+ } else body.appendChild(examplesBlock((EXAMPLES.sam||{})[short]));
  body.appendChild(privToggle());
  body.appendChild(classCard(VIEW.sam,{heading:VIEW.sam}));
 

@@ -8,3 +8,5 @@ pictures/
 *.log
 # three.js de terceros, minificado: no es nuestro código (doc/PLAN_LEGOLAS.md, L2).
 FotR/characters/legolas/static/
+# Celdas de los notebooks de la documentación: texto, no código del paquete.
+doc/frodo_sam/notebooks_src/

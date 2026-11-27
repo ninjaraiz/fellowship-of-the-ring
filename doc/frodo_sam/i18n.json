@@ -64,7 +64,9 @@
    "obsolete": "obsoleto"
   },
   "ref_note": "Generada desde los docstrings del código, en inglés. Pulsa un método para ver parámetros, retorno, excepciones y ejemplos.",
-  "fellowship_title": "Quién es quién"
+  "fellowship_title": "Quién es quién",
+  "nb_data": "Datos de los ejemplos",
+  "nb_reference": "Referencia de la API"
  },
  "en": {
   "tagline": "One ring to rule them all… and a gardener carrying the pack.",
@@ -131,6 +133,8 @@
    "obsolete": "obsolete"
   },
   "ref_note": "Generated from the docstrings in the code, in English. Click a method for parameters, return value, exceptions and examples.",
-  "fellowship_title": "Who is who"
+  "fellowship_title": "Who is who",
+  "nb_data": "Example data",
+  "nb_reference": "API reference"
  }
 }

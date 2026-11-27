@@ -54,3 +54,6 @@ xfoil_out/
 graphify-out/cache/
 graphify-out/graph.html
 graphify-out/.graphify_python
+
+# Figuras de los notebooks de la documentación (doc/frodo_sam/notebooks.json)
+!doc/frodo_sam/img/**/*.png
