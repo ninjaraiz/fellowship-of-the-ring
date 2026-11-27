@@ -1047,15 +1047,15 @@
             "t": "method",
             "name": "save_to_npy",
             "x": {
-              "es": "Guarda un grupo y un stage, para unos casos, en un `.npy`.",
-              "en": "Saves one group and one stage, for some cases, to a `.npy`."
+              "es": "Guarda un grupo, uno o varios stages y unos casos en un `.npy` que lee el formato NUMPY.",
+              "en": "Saves one group, one or more stages and some cases to a `.npy` the NUMPY format reads."
             }
           },
           {
             "t": "md",
             "x": {
-              "es": "`case_idx` son posiciones **locales** en el `FlCc` del grupo (0 = primer caso extraído), no índices de `df_cases`. Todas las estructuras (`FlCc`, `idx_sort`, `eltype`, `cellOrder`, `Vars`, `Aux`) salen con esos casos y en ese orden. Los escalares se guardan traspuestos, (casos, puntos). Se lee con `np.load(..., allow_pickle=True).item()`.",
-              "en": "`case_idx` are **local** positions in the group's `FlCc` (0 = first extracted case), not `df_cases` indices. Every structure (`FlCc`, `idx_sort`, `eltype`, `cellOrder`, `Vars`, `Aux`) comes out with those cases and in that order. Scalars are saved transposed, (cases, points). It is read with `np.load(..., allow_pickle=True).item()`."
+              "es": "`case_idx` son posiciones **locales** en el `FlCc` del grupo (0 = primer caso extraído), no índices de `df_cases`. `FlCc`, `idx_sort`, `idx_sort_nodes`, `Vars` y `Aux` salen con esos casos y en ese orden; la geometría (`Coord`, `NodeCoord`, `Conec`, `eltype`…) va tal cual, porque es la misma en todos. `stage` admite una lista o `'all'`. Los escalares se guardan traspuestos, (casos, puntos). Se abre con `FRODO(format='NUMPY', file=…)` o con `np.load(..., allow_pickle=True).item()`.",
+              "en": "`case_idx` are **local** positions in the group's `FlCc` (0 = first extracted case), not `df_cases` indices. `FlCc`, `idx_sort`, `idx_sort_nodes`, `Vars` and `Aux` come out with those cases and in that order; the geometry (`Coord`, `NodeCoord`, `Conec`, `eltype`…) goes as is, since it is the same for all of them. `stage` takes a list or `'all'`. Scalars are saved transposed, (cases, points). It is opened with `FRODO(format='NUMPY', file=…)` or with `np.load(..., allow_pickle=True).item()`."
             }
           },
           {
@@ -1072,11 +1072,11 @@
           {
             "t": "code",
             "ds": "rans5",
-            "x": "f = os.path.join(tmp, 'g3_stage1')\ndb.sets.save_to_npy(stage=1, id_group='3', filepath=f, case_idx=[0, 2], ignore_vars=['GlobalNumber', 'CADGroupID'])\ng = np.load(f + '.npy', allow_pickle=True).item()['CADGroup_3']\nprint('FlCc', g['FlCc'].round(3).tolist())\nfor k in ('Coord', 'idx_sort', 'eltype', 'cellOrder'):\n    print(f'{k:10s}', g[k].shape)\nprint('Vars', {k: v.shape for k, v in g['Vars']['1'].items()})\nprint('Aux ', {k: v.shape for k, v in g['Aux'].items()})"
+            "x": "f = os.path.join(tmp, 'g3_stage1')\ndb.sets.save_to_npy(stage=1, id_group='3', filepath=f, case_idx=[0, 2], ignore_vars=['GlobalNumber', 'CADGroupID'])\ng = np.load(f + '.npy', allow_pickle=True).item()['CADGroup_3']\nprint('FlCc', g['FlCc'].round(3).tolist())\nfor k in ('Coord', 'NodeCoord', 'Conec', 'eltype', 'idx_sort'):\n    print(f'{k:10s}', g[k].shape)\nprint('Vars', {k: v.shape for k, v in g['Vars']['1'].items()})\nprint('Aux ', {k: v.shape for k, v in g['Aux'].items()})"
           },
           {
             "t": "out",
-            "x": "FlCc [[0.022, 1.386], [0.1, 0.923]]\nCoord      (8181, 3)\nidx_sort   (1, 2, 8181)\neltype     (2, 8181)\ncellOrder  (2, 8181)\nVars {'BoundaryValues_CoefPressure': (2, 8181), 'BoundaryValues_CoefSkinFrictionTangential': (2, 8181), 'BoundaryValues_YPlusFirstCell': (2, 8181), 'AugState_PressureEffective_interp': (2, 8181), 'State_Momentum_interp': (3, 8181, 2)}\nAux  {'x_c': (8181, 2)}"
+            "x": "FlCc [[0.022, 1.386], [0.1, 0.923]]\nCoord      (8181, 3)\nNodeCoord  (16362, 3)\nConec      (8181, 4)\neltype     (8181,)\nidx_sort   (2, 2, 8181)\nVars {'BoundaryValues_CoefPressure': (2, 8181), 'BoundaryValues_CoefSkinFrictionTangential': (2, 8181), 'BoundaryValues_YPlusFirstCell': (2, 8181), 'AugState_PressureEffective_interp': (2, 8181), 'State_Momentum_interp': (3, 8181, 2)}\nAux  {'x_c': (8181, 2)}"
           },
           {
             "t": "method",
@@ -3920,13 +3920,13 @@
           },
           {
             "t": "out",
-            "x": "['rans5_g3.npy'] 6.3 MB\ngrupos: ['CADGroup_3']\n  Coord      (8181, 3)\n  FlCc       (12, 2)\n  idx_sort   (1, 12, 8181)\n  Conec      (8181, 4)\n  eltype     (12, 8181)\n  cellOrder  (12, 8181)\n  Vars       {'1': 6}"
+            "x": "['rans5_g3.npy'] 8.1 MB\ngrupos: ['CADGroup_3']\n  FlCc       (12, 2)\n  Coord      (8181, 3)\n  NodeCoord  (16362, 3)\n  Conec      (8181, 4)\n  eltype     (8181,)\n  cellOrder  (8181,)\n  pointOrder (16362,)\n  idx_sort   (2, 12, 8181)\n  idx_sort_nodes (2, 12, 16362)\n  Vars       {'1': 6}"
           },
           {
             "t": "md",
             "x": {
-              "es": "Un grupo, `CADGroup_3`, con una sola etapa (`Vars` tiene la clave `'1'` y 6 variables). Dos detalles del fichero que importan más adelante: los campos escalares se guardan **traspuestos**, `(n_casos, n_puntos)`, y `save_to_npy` no escribe `NodeCoord`, `idx_sort_nodes` ni `pointOrder` (los nodos de la malla no viajan). Además `idx_sort`, `eltype` y `cellOrder` quedan con un eje por caso.",
-              "en": "One group, `CADGroup_3`, with a single stage (`Vars` has key `'1'` and 6 variables). Two details of the file that matter later: scalar fields are stored **transposed**, `(n_cases, n_points)`, and `save_to_npy` does not write `NodeCoord`, `idx_sort_nodes` or `pointOrder` (the mesh nodes do not travel). Also `idx_sort`, `eltype` and `cellOrder` end up with one axis per case."
+              "es": "Un grupo, `CADGroup_3`, con una sola etapa (`Vars` tiene la clave `'1'` y 6 variables). Dos detalles del fichero: los campos escalares se guardan **traspuestos**, `(n_casos, n_puntos)` (el reader los da la vuelta), y la geometría viaja entera: celdas (`Coord`, `eltype`, `cellOrder`), nodos (`NodeCoord`, `pointOrder`) y `Conec`. `idx_sort` e `idx_sort_nodes` conservan un eje por etapa de la base original (aquí dos), aunque solo se guardara la 1.",
+              "en": "One group, `CADGroup_3`, with a single stage (`Vars` has key `'1'` and 6 variables). Two details of the file: scalar fields are stored **transposed**, `(n_cases, n_points)` (the reader turns them back), and the whole geometry travels: cells (`Coord`, `eltype`, `cellOrder`), nodes (`NodeCoord`, `pointOrder`) and `Conec`. `idx_sort` and `idx_sort_nodes` keep one axis per stage of the original base (two here), although only stage 1 was saved."
             }
           },
           {
@@ -3980,7 +3980,7 @@
           },
           {
             "t": "out",
-            "x": "NUMPYReader | CODASets | CODAStats | residuals: None\n{'CADGroup_3': 'rans5_g3.npy'}\n{'file': 'rans5_g3.npy', 'n_points': 8181, 'n_nodes': 0, 'n_cases': 12, 'design_vars': ['dv_0', 'dv_1'], 'stages': ['1'], 'has_conec': True}\n  dv_0   dv_1  stage      group  case_idx\n0.0222 1.3858      1 CADGroup_3         0\n0.5690 0.5266      1 CADGroup_3         1\n1.1670 0.9192      1 CADGroup_3         2\n1.6097 1.1917      1 CADGroup_3         3\n2.0534 0.6747      1 CADGroup_3         4\n2.4973 0.9054      1 CADGroup_3         5\n2.9128 0.8011      1 CADGroup_3         6\n3.3815 1.0789      1 CADGroup_3         7\n3.7722 0.9858      1 CADGroup_3         8\n4.1403 0.4137      1 CADGroup_3         9\n4.5534 0.9603      1 CADGroup_3        10\n4.8525 1.2180      1 CADGroup_3        11"
+            "x": "NUMPYReader | CODASets | CODAStats | residuals: None\n{'CADGroup_3': 'rans5_g3.npy'}\n{'file': 'rans5_g3.npy', 'n_points': 8181, 'n_nodes': 16362, 'n_cases': 12, 'design_vars': ['dv_0', 'dv_1'], 'stages': ['1'], 'has_conec': True}\n  dv_0   dv_1  stage      group  case_idx\n0.0222 1.3858      1 CADGroup_3         0\n0.5690 0.5266      1 CADGroup_3         1\n1.1670 0.9192      1 CADGroup_3         2\n1.6097 1.1917      1 CADGroup_3         3\n2.0534 0.6747      1 CADGroup_3         4\n2.4973 0.9054      1 CADGroup_3         5\n2.9128 0.8011      1 CADGroup_3         6\n3.3815 1.0789      1 CADGroup_3         7\n3.7722 0.9858      1 CADGroup_3         8\n4.1403 0.4137      1 CADGroup_3         9\n4.5534 0.9603      1 CADGroup_3        10\n4.8525 1.2180      1 CADGroup_3        11"
           },
           {
             "t": "md",
@@ -4103,8 +4103,8 @@
           {
             "t": "md",
             "x": {
-              "es": "No reordena ni filtra celdas: el `.npy` ya está listo. Lo único que hace es elegir casos (con `cases_idx` **o** con `subset`, nunca los dos) y recortar con esa elección `FlCc` e `idx_sort`. Las claves que el fichero no trae quedan a `None`.",
-              "en": "It neither reorders nor filters cells: the `.npy` is already ready. The only thing it does is pick cases (with `cases_idx` **or** with `subset`, never both) and cut `FlCc` and `idx_sort` with that choice. Keys missing from the file are set to `None`."
+              "es": "No reordena ni filtra celdas: el `.npy` ya está listo. Lo único que hace es elegir casos (con `cases_idx` **o** con `subset`, nunca los dos) y recortar con esa elección `FlCc`, `idx_sort` e `idx_sort_nodes`. Las claves que el fichero no trae quedan a `None`.",
+              "en": "It neither reorders nor filters cells: the `.npy` is already ready. The only thing it does is pick cases (with `cases_idx` **or** with `subset`, never both) and cut `FlCc`, `idx_sort` and `idx_sort_nodes` with that choice. Keys missing from the file are set to `None`."
             }
           },
           {
@@ -4126,13 +4126,13 @@
           },
           {
             "t": "out",
-            "x": "Coord           (8181, 3)\nNodeCoord       None\nFlCc            (4, 2)\nConec           (8181, 4)\nidx_sort        (1, 4, 8181)\nidx_sort_nodes  None\neltype          (12, 8181)\ncellOrder       (12, 8181)\npointOrder      None\n[[0.0222, 1.3858], [1.6097, 1.1917], [3.3815, 1.0789], [4.8525, 1.218]]"
+            "x": "Coord           (8181, 3)\nNodeCoord       (16362, 3)\nFlCc            (4, 2)\nConec           (8181, 4)\nidx_sort        (2, 4, 8181)\nidx_sort_nodes  (2, 4, 16362)\neltype          (8181,)\ncellOrder       (8181,)\npointOrder      (16362,)\n[[0.0222, 1.3858], [1.6097, 1.1917], [3.3815, 1.0789], [4.8525, 1.218]]"
           },
           {
             "t": "md",
             "x": {
-              "es": "`FlCc` e `idx_sort` tienen ya 4 casos, pero `eltype` y `cellOrder` siguen con los 12 del fichero: el reader no los recorta porque espera que no tengan eje de casos, y `save_to_npy` se lo añade. Mezclar `subset` y `cases_idx` es un error explícito:",
-              "en": "`FlCc` and `idx_sort` already have 4 cases, but `eltype` and `cellOrder` keep the file's 12: the reader does not cut them because it expects them to have no case axis, and `save_to_npy` adds one. Mixing `subset` and `cases_idx` is an explicit error:"
+              "es": "`FlCc`, `idx_sort` e `idx_sort_nodes` tienen ya 4 casos; la geometría es la misma para todos y no cambia. Mezclar `subset` y `cases_idx` es un error explícito:",
+              "en": "`FlCc`, `idx_sort` and `idx_sort_nodes` already have 4 cases; the geometry is the same for all of them and does not change. Mixing `subset` and `cases_idx` is an explicit error:"
             }
           },
           {
@@ -4259,8 +4259,8 @@
       },
       "sets": {
         "intro": {
-          "es": "Una base NUMPY usa **la misma clase de sets que CODA**, `CODASets`: el reader deja `data_dict` con el esquema de CODA y los métodos no distinguen de dónde vino. Aquí solo se ve qué hace cada método **sobre un `.npy` escrito por `save_to_npy`**; la explicación completa de cada uno está en la pestaña CODA. Ese `.npy` no lleva los nodos de la malla (`NodeCoord`, `pointOrder`) y guarda una sola etapa, así que varios métodos fallan sobre él: se muestra el error real y por qué.",
-          "en": "A NUMPY base uses **the same sets class as CODA**, `CODASets`: the reader leaves `data_dict` with CODA's layout and the methods do not tell where it came from. Here we only see what each method does **on a `.npy` written by `save_to_npy`**; the full explanation of each one is in the CODA tab. That `.npy` does not carry the mesh nodes (`NodeCoord`, `pointOrder`) and stores a single stage, so several methods fail on it: the real error and its reason are shown."
+          "es": "Una base NUMPY usa **la misma clase de sets que CODA**, `CODASets`: el reader deja `data_dict` con el esquema de CODA y los métodos no distinguen de dónde vino. Aquí se ve qué hace cada método **sobre un `.npy` escrito por `save_to_npy`**; la explicación completa de cada uno está en la pestaña CODA. Ese `.npy` lleva la geometría completa (celdas, nodos y conectividad), así que los métodos que trabajan con la malla funcionan igual que en CODA. Solo quedan fuera los que necesitan algo que un `.npy` no guarda: un grupo de volumen o las carpetas de los casos.",
+          "en": "A NUMPY base uses **the same sets class as CODA**, `CODASets`: the reader leaves `data_dict` with CODA's layout and the methods do not tell where it came from. Here we see what each method does **on a `.npy` written by `save_to_npy`**; the full explanation of each one is in the CODA tab. That `.npy` carries the whole geometry (cells, nodes and connectivity), so the methods that work on the mesh behave as in CODA. Only those that need something a `.npy` does not keep are left out: a volume group or the case folders."
         },
         "datasets": [
           {
@@ -4305,7 +4305,7 @@
           },
           {
             "t": "out",
-            "x": "CODASets True\nrans5     None (12, 2)\ntransonic ['aoa', 'mach'] (8, 2)"
+            "x": "CODASets True\nrans5     ['dv_0', 'dv_1'] (12, 2)\ntransonic ['aoa', 'mach'] (8, 2)"
           },
           {
             "t": "method",
@@ -4352,18 +4352,18 @@
           {
             "t": "md",
             "x": {
-              "es": "`sol=[0, 5]` elige las variables por posición dentro de `Vars['1']` (Cp e y+). En `rans5` no hay JSON y `metadata['design_vars']` es `None`: el tensor se construye, pero al poner nombres a las columnas falla. Basta con darle los nombres:",
-              "en": "`sol=[0, 5]` picks the variables by position inside `Vars['1']` (Cp and y+). In `rans5` there is no JSON and `metadata['design_vars']` is `None`: the tensor is built, but naming the columns fails. Giving it the names is enough:"
+              "es": "`sol=[0, 5]` elige las variables por posición dentro de `Vars['1']` (Cp e y+). En `rans5` no hay JSON: el reader llama a las variables de diseño `dv_0`, `dv_1`, y esos son los nombres de las columnas. Con un `metadata/cases_metadata.json` junto al `.npy` (como en `transonic`) salen los nombres de verdad:",
+              "en": "`sol=[0, 5]` picks the variables by position inside `Vars['1']` (Cp and y+). In `rans5` there is no JSON: the reader calls the design variables `dv_0`, `dv_1`, and those are the column names. With a `metadata/cases_metadata.json` next to the `.npy` (as in `transonic`) the real names come out:"
             }
           },
           {
             "t": "code",
             "ds": "rans5",
-            "x": "try:\n    npy.sets.create_jset(stage='1', id_group='3')\nexcept TypeError as err:\n    print('TypeError:', err)\n\nnpy.metadata['design_vars'] = ['aoa', 'mach']\nres = npy.sets.create_jset(stage='1', id_group='3', idx_flcc=[0, 3])\nprint(tuple(res['tensor'].shape), list(npy.df_data.columns))"
+            "x": "res = npy.sets.create_jset(stage='1', id_group='3', idx_flcc=[0, 3])\nprint(tuple(res['tensor'].shape), list(npy.df_data.columns))"
           },
           {
             "t": "out",
-            "x": "TypeError: can only concatenate list (not \"NoneType\") to list\n(16362, 11) ['x', 'y', 'z', 'aoa', 'mach', 'BoundaryValues_CoefPressure', 'BoundaryValues_CoefSkinFrictionTangential', 'BoundaryValues_CoefSkinFrictionX', 'BoundaryValues_CoefSkinFrictionY', 'BoundaryValues_CoefSkinFrictionZ', 'BoundaryValues_YPlusFirstCell']"
+            "x": "(16362, 11) ['x', 'y', 'z', 'dv_0', 'dv_1', 'BoundaryValues_CoefPressure', 'BoundaryValues_CoefSkinFrictionTangential', 'BoundaryValues_CoefSkinFrictionX', 'BoundaryValues_CoefSkinFrictionY', 'BoundaryValues_CoefSkinFrictionZ', 'BoundaryValues_YPlusFirstCell']"
           },
           {
             "t": "method",
@@ -4421,49 +4421,56 @@
             "t": "method",
             "name": "change_order_coord",
             "x": {
-              "es": "Reordena celdas y nodos de un grupo. Sobre este `.npy`, no funciona.",
-              "en": "Reorders the cells and nodes of a group. On this `.npy`, it does not work."
+              "es": "Reordena celdas y nodos de un grupo, con todo lo que va alineado con ellos.",
+              "en": "Reorders the cells and nodes of a group, with everything aligned to them."
             }
           },
           {
             "t": "md",
             "x": {
-              "es": "Ordena a la vez `Coord` y `NodeCoord`, y reindexa `eltype`, `cellOrder`, `pointOrder` e `idx_sort_nodes`. El `.npy` de `save_to_npy` no trae `NodeCoord` (queda `None`), así que el primer paso ya falla:",
-              "en": "It sorts `Coord` and `NodeCoord` together, and reindexes `eltype`, `cellOrder`, `pointOrder` and `idx_sort_nodes`. The `save_to_npy` `.npy` carries no `NodeCoord` (it stays `None`), so the first step already fails:"
+              "es": "El `.npy` trae `NodeCoord`, `Conec`, `pointOrder` e `idx_sort_nodes`, así que se reordena igual que en CODA. Después del cambio, cada fila de `Conec` sigue apuntando a los nodos de su celda: rehacer los centroides desde los nodos devuelve `Coord`.",
+              "en": "The `.npy` carries `NodeCoord`, `Conec`, `pointOrder` and `idx_sort_nodes`, so it is reordered as in CODA. After the change, every `Conec` row still points to the nodes of its cell: rebuilding the centroids from the nodes gives back `Coord`."
             }
           },
           {
             "t": "code",
             "ds": "rans5",
-            "x": "print('NodeCoord:', npy.data_dict['CADGroup_3']['NodeCoord'])\ntry:\n    npy.sets.change_order_coord(id_group='3', new_order='lexsort')\nexcept AttributeError as err:\n    print('AttributeError:', err)"
+            "x": "def centroides(g):\n    C, N = g['Conec'], g['NodeCoord']\n    w = (C >= 0)[:, :, None]\n    return (N[np.where(C >= 0, C, 0)] * w).sum(axis=1) / w.sum(axis=1)\n\ng = npy.data_dict['CADGroup_3']\nprint({k: g[k].shape for k in ('Coord', 'NodeCoord', 'Conec', 'idx_sort_nodes')})\nnpy.sets.change_order_coord(id_group='3', new_order='centroid')\nprint('max |centroide(Conec) - Coord| =', np.abs(centroides(g) - g['Coord']).max())"
           },
           {
             "t": "out",
-            "x": "NodeCoord: None\nAttributeError: 'NoneType' object has no attribute 'shape'"
+            "x": "{'Coord': (8181, 3), 'NodeCoord': (16362, 3), 'Conec': (8181, 4), 'idx_sort_nodes': (2, 12, 16362)}\nmax |centroide(Conec) - Coord| = 0.0"
           },
           {
             "t": "method",
             "name": "crop_bounding_box",
             "x": {
-              "es": "Crea un grupo nuevo con las celdas dentro de una caja o una esfera. Necesita los nodos.",
-              "en": "Creates a new group with the cells inside a box or a sphere. Needs the nodes."
+              "es": "Crea un grupo nuevo con las celdas dentro de una caja o una esfera.",
+              "en": "Creates a new group with the cells inside a box or a sphere."
             }
           },
           {
             "t": "md",
             "x": {
-              "es": "Selecciona las celdas por `Coord`, pero después renumera la conectividad con `NodeCoord`, que aquí no existe:",
-              "en": "It selects the cells by `Coord`, but then renumbers the connectivity with `NodeCoord`, which does not exist here:"
+              "es": "Elige las celdas por `Coord`, se queda con los nodos que usan y renumera `Conec`. Aquí, el borde de ataque:",
+              "en": "It picks the cells by `Coord`, keeps the nodes they use and renumbers `Conec`. Here, the leading edge:"
             }
           },
           {
             "t": "code",
             "ds": "rans5",
-            "x": "try:\n    npy.sets.crop_bounding_box(id_group='3', bbox=[[-0.2, 0.0], [0, 1], [-0.01, 0.01]])\nexcept AttributeError as err:\n    print('AttributeError:', err)\nprint(list(npy.data_dict))"
+            "x": "npy.sets.crop_bounding_box(id_group='3', bbox=[[-0.2, -0.12], [0, 1], [-0.02, 0.02]],\n                           new_group_suffix='_ba')\nba = npy.data_dict['CADGroup_3_ba']\nprint(len(ba['Coord']), 'celdas,', len(ba['NodeCoord']), 'nodos | Cp', ba['Vars']['1']['BoundaryValues_CoefPressure'].shape)\nprint('max |centroide(Conec) - Coord| =', np.abs(centroides(ba) - ba['Coord']).max())"
           },
           {
             "t": "out",
-            "x": "AttributeError: 'NoneType' object has no attribute 'shape'\n['CADGroup_3']"
+            "x": "1217 celdas, 2436 nodos | Cp (1217, 12)\nmax |centroide(Conec) - Coord| = 0.0"
+          },
+          {
+            "t": "note",
+            "x": {
+              "es": "Los `.npy` escritos por `save_to_npy` antes del 27/11/2026 no traen los nodos. El reader los sigue leyendo: `change_order_coord` y `crop_bounding_box` trabajan entonces solo con las celdas, y `create_pylom_mesh` no está disponible.",
+              "en": "`.npy` files written by `save_to_npy` before 27/11/2026 carry no nodes. The reader still reads them: `change_order_coord` and `crop_bounding_box` then work on the cells only, and `create_pylom_mesh` is not available."
+            }
           },
           {
             "t": "method",
@@ -4493,91 +4500,85 @@
             "t": "method",
             "name": "save_to_npy",
             "x": {
-              "es": "Escribe un grupo y una etapa a `.npy`. Desde una base NUMPY, falla.",
-              "en": "Writes one group and one stage to `.npy`. From a NUMPY base, it fails."
+              "es": "Escribe un grupo, una o varias etapas y unos casos a `.npy`.",
+              "en": "Writes one group, one or more stages and some cases to `.npy`."
             }
           },
           {
             "t": "md",
             "x": {
-              "es": "La ida (CODA → `.npy`) es la que se usa en la preparación. La vuelta a escribir una base que ya es NUMPY no funciona: `save_to_npy` usa la etapa como posición en el primer eje de `idx_sort`, y el fichero guardó la etapa `'1'` con un `idx_sort` de **una** sola posición (la 0).",
-              "en": "The way there (CODA → `.npy`) is the one used in the setup. Writing again a base that is already NUMPY does not work: `save_to_npy` uses the stage as a position on the first axis of `idx_sort`, and the file kept stage `'1'` with an `idx_sort` of **one** single position (0)."
+              "es": "Una base NUMPY se puede volver a guardar, por ejemplo con menos casos. `idx_sort` conserva todas sus etapas, así que la clave `'1'` de `Vars` sigue siendo una posición válida. `stage` acepta también una lista o `'all'`.",
+              "en": "A NUMPY base can be saved again, for instance with fewer cases. `idx_sort` keeps every stage, so the `'1'` key of `Vars` is still a valid position. `stage` also accepts a list or `'all'`."
             }
           },
           {
             "t": "flow",
             "in": [
-              "Vars['1']",
-              "idx_sort (1, n_casos, n_pt)"
+              "base NUMPY (12 casos)"
             ],
-            "op": "save_to_npy(stage=1, …)",
+            "op": "save_to_npy(stage=1, case_idx=[0, 5, 11])",
             "out": [
-              "IndexError: etapa 1 fuera de rango"
+              "<tmp>/tres.npy",
+              "FRODO(format='NUMPY') de 3 casos"
             ]
           },
           {
             "t": "code",
             "ds": "rans5",
-            "x": "print(list(npy.data_dict['CADGroup_3']['Vars']), npy.data_dict['CADGroup_3']['idx_sort'].shape)\ntry:\n    npy.sets.save_to_npy(stage=1, id_group='3', filepath=os.path.join(tmp, 'otra_vez'))\nexcept IndexError as err:\n    print('IndexError:', err)"
+            "x": "npy.sets.save_to_npy(stage=1, id_group='3', filepath=os.path.join(tmp, 'tres'), case_idx=[0, 5, 11])\ntres = FRODO(root_dir=tmp, format='NUMPY', file='tres.npy')\ntres.extract_inputs(id_groups='3'); tres.extract_outputs(stage=1, id_groups='3')\ng3 = tres.data_dict['CADGroup_3']\nprint('FlCc', g3['FlCc'].shape, '| idx_sort', g3['idx_sort'].shape, '| Cp', g3['Vars']['1']['BoundaryValues_CoefPressure'].shape)"
           },
           {
             "t": "out",
-            "x": "['1'] (1, 12, 8181)\nIndexError: stage 1 is out of bounds for idx_sort with 1 stage(s) available."
-          },
-          {
-            "t": "md",
-            "x": {
-              "es": "Y aunque la etapa fuera la 0, `eltype` tiene ya forma `(n_casos, n_puntos)` y `save_to_npy` lo indexa como si fuera `(n_puntos,)`: también fallaría (se comprueba en la pestaña `stats`, con una base de dos etapas).",
-              "en": "And even if the stage were 0, `eltype` already has shape `(n_cases, n_points)` and `save_to_npy` indexes it as if it were `(n_points,)`: it would fail too (checked in the `stats` tab, with a two-stage base)."
-            }
+            "x": "FlCc (3, 2) | idx_sort (2, 3, 8181) | Cp (8181, 3)"
           },
           {
             "t": "method",
             "name": "save_to_h5",
             "x": {
-              "es": "Guarda todo `data_dict` en un HDF5 comprimido. Necesita `NodeCoord`.",
-              "en": "Saves the whole `data_dict` to a compressed HDF5. Needs `NodeCoord`."
+              "es": "Guarda todo `data_dict` en un HDF5 comprimido.",
+              "en": "Saves the whole `data_dict` to a compressed HDF5."
             }
           },
           {
             "t": "code",
             "ds": "transonic",
-            "x": "try:\n    npy2.sets.save_to_h5(os.path.join(tmp2, 'transonic.h5'), verbose=False)\nexcept TypeError as err:\n    print('TypeError:', err)\nprint(sorted(os.listdir(tmp2)))"
+            "x": "import h5py\nruta = os.path.join(tmp2, 'transonic.h5')\nnpy2.sets.save_to_h5(ruta, verbose=False)\nwith h5py.File(ruta) as f:\n    print(list(f), list(f['CADGroup_3']))"
           },
           {
             "t": "out",
-            "x": "TypeError: One of data, shape or dtype must be specified\n['metadata', 'transonic.h5', 'transonic_g3.npy']"
+            "x": "['CADGroup_3'] ['Conec', 'Coord', 'FlCc', 'NodeCoord', 'Vars', 'cellOrder', 'eltype', 'pointOrder']"
           },
           {
-            "t": "md",
+            "t": "method",
+            "name": "create_pylom_mesh",
             "x": {
-              "es": "Escribe `Coord` y luego `NodeCoord` sin comprobar si existe; h5py no acepta `None`. El fichero queda creado, a medias, en la carpeta temporal.",
-              "en": "It writes `Coord` and then `NodeCoord` without checking whether it exists; h5py does not accept `None`. The file is left created, half-written, in the temporary folder."
+              "es": "Convierte la geometría del grupo en un `Mesh` de pyLOM.",
+              "en": "Turns the group geometry into a pyLOM `Mesh`."
             }
           },
           {
             "t": "method",
             "name": "create_NN_pylom",
             "x": {
-              "es": "Exporta un grupo a `pyLOM.Dataset`. Necesita pyLOM y, en NUMPY, falla.",
-              "en": "Exports a group to `pyLOM.Dataset`. Needs pyLOM and, in NUMPY, fails."
+              "es": "Exporta un grupo y una etapa a `pyLOM.Dataset`.",
+              "en": "Exports a group and a stage to `pyLOM.Dataset`."
             }
           },
           {
             "t": "md",
             "x": {
-              "es": "Usa `metadata['design_vars']` como variables del dataset (en `rans5` ya se las dimos) y guarda `eltype` como dato por punto. El `eltype` de este `.npy` tiene un eje de casos, y pyLOM no lo puede escribir. `create_pylom_mesh` también espera otra forma de `Conec`. El uso normal de ambos, desde CODA, está en la pestaña CODA.",
-              "en": "It uses `metadata['design_vars']` as the dataset variables (already given in `rans5`) and stores `eltype` as per-point data. This `.npy`'s `eltype` has a case axis, and pyLOM cannot write it. `create_pylom_mesh` also expects another `Conec` shape. The normal use of both, from CODA, is in the CODA tab."
+              "es": "Los dos necesitan pyLOM (aquí, desde `~/repos/pyLowOrder` en el `PYTHONPATH`). Funcionan igual que desde CODA; sin `cases_metadata.json`, las variables del dataset se llaman `dv_0`, `dv_1`.",
+              "en": "Both need pyLOM (here, from `~/repos/pyLowOrder` on the `PYTHONPATH`). They work as from CODA; without `cases_metadata.json`, the dataset variables are called `dv_0`, `dv_1`."
             }
           },
           {
             "t": "code",
             "ds": "rans5",
-            "x": "for metodo, kw in (('create_NN_pylom', dict(id_groups=3, stage=1, save_path=tmp)),\n                   ('create_pylom_mesh', dict(id_groups=3))):\n    try:\n        getattr(npy.sets, metodo)(**kw)\n    except Exception as err:\n        print(f'{metodo}: {type(err).__name__}: {err}')"
+            "x": "(malla,) = npy.sets.create_pylom_mesh('3')\nprint('Mesh:', malla.npoints, 'nodos,', malla.ncells, 'celdas')\n(ds,) = npy.sets.create_NN_pylom('3', stage=1, save_path=tmp)\nprint('Dataset:', sorted(ds.fieldnames), '| variables:', sorted(ds.varnames))\nprint(sorted(f for f in os.listdir(tmp) if f.endswith('.h5')))"
           },
           {
             "t": "out",
-            "x": "create_NN_pylom: TypeError: Can't broadcast (12, 8181) -> (8181,)\ncreate_pylom_mesh: IndexError: too many indices for array: array is 2-dimensional, but 3 were indexed"
+            "x": "Mesh: 16362 nodos, 8181 celdas\nDataset: ['BoundaryValues_CoefPressure', 'BoundaryValues_CoefSkinFrictionTangential', 'BoundaryValues_CoefSkinFrictionX', 'BoundaryValues_CoefSkinFrictionY', 'BoundaryValues_CoefSkinFrictionZ', 'BoundaryValues_YPlusFirstCell'] | variables: ['dv_0', 'dv_1']\n['CADGroup_3_stage_1.h5']"
           },
           {
             "t": "method",
@@ -4659,22 +4660,22 @@
       },
       "stats": {
         "intro": {
-          "es": "Las estadísticas de una base NUMPY son las de CODA: la clase es `CODAStats` y solo lee `Coord`, `FlCc` y `Vars` de `data_dict`, que el `.npy` sí trae. Por eso aquí todo funciona igual que en CODA; la explicación completa de cada método está en la pestaña CODA. Lo único propio de NUMPY es que `save_to_npy` guarda **una** etapa por fichero: para comparar etapas hay que montar un `.npy` con dos.",
-          "en": "The statistics of a NUMPY base are CODA's: the class is `CODAStats` and it only reads `Coord`, `FlCc` and `Vars` from `data_dict`, which the `.npy` does carry. So everything here works as in CODA; the full explanation of each method is in the CODA tab. The only NUMPY-specific point is that `save_to_npy` stores **one** stage per file: comparing stages needs a `.npy` with two."
+          "es": "Las estadísticas de una base NUMPY son las de CODA: la clase es `CODAStats` y solo lee `Coord`, `FlCc` y `Vars` de `data_dict`, que el `.npy` sí trae. Por eso aquí todo funciona igual que en CODA; la explicación completa de cada método está en la pestaña CODA. Para comparar etapas, el `.npy` tiene que llevar las dos: `save_to_npy(stage='all')` las escribe en un solo fichero.",
+          "en": "The statistics of a NUMPY base are CODA's: the class is `CODAStats` and it only reads `Coord`, `FlCc` and `Vars` from `data_dict`, which the `.npy` does carry. So everything here works as in CODA; the full explanation of each method is in the CODA tab. To compare stages, the `.npy` must carry both: `save_to_npy(stage='all')` writes them into one file."
         },
         "datasets": [
           {
             "id": "rans5",
             "x": {
-              "es": "`data_TIFON/rans5`, grupo 3, 20 casos (uno de cada 14), etapas 0 y 1 unidas en un solo `.npy` (con `metadata/cases_metadata.json`), en una carpeta temporal.",
-              "en": "`data_TIFON/rans5`, group 3, 20 cases (one every 14), stages 0 and 1 joined in a single `.npy` (with `metadata/cases_metadata.json`), in a temporary folder."
+              "es": "`data_TIFON/rans5`, grupo 3, 20 casos (uno de cada 14), etapas 0 y 1 en un solo `.npy` (con `metadata/cases_metadata.json`), en una carpeta temporal.",
+              "en": "`data_TIFON/rans5`, group 3, 20 cases (one every 14), stages 0 and 1 in a single `.npy` (with `metadata/cases_metadata.json`), in a temporary folder."
             }
           },
           {
             "id": "transonic",
             "x": {
-              "es": "`data_TIFON/rans3_transonic_1`, grupo 3, 8 casos (uno de cada 10), solo la etapa 1, tal como la escribe `save_to_npy`.",
-              "en": "`data_TIFON/rans3_transonic_1`, group 3, 8 cases (one every 10), stage 1 only, as `save_to_npy` writes it."
+              "es": "`data_TIFON/rans3_transonic_1`, grupo 3, 8 casos (uno de cada 10), solo la etapa 1, (`save_to_npy(stage=1)`).",
+              "en": "`data_TIFON/rans3_transonic_1`, group 3, 8 cases (one every 10), stage 1 only, as (`save_to_npy(stage=1)`)."
             }
           }
         ],
@@ -4682,17 +4683,16 @@
           {
             "t": "md",
             "x": {
-              "es": "**Preparación: un `.npy` con dos etapas.** `save_to_npy` se llama una vez por etapa. Los dos ficheros tienen la misma geometría y los mismos casos, así que basta juntar sus `Vars` y apilar sus `idx_sort` (un eje por etapa) en un solo diccionario. El formato NUMPY admite varias etapas en `Vars`; es `save_to_npy` el que escribe una.",
-              "en": "**Setup: a `.npy` with two stages.** `save_to_npy` is called once per stage. Both files have the same geometry and cases, so it is enough to join their `Vars` and stack their `idx_sort` (one axis per stage) in a single dict. The NUMPY format allows several stages in `Vars`; it is `save_to_npy` that writes one."
+              "es": "**Preparación: un `.npy` con dos etapas.** Se extraen las dos etapas en CODA y `save_to_npy(stage='all')` las guarda juntas: `Vars` con las claves `'0'` y `'1'` e `idx_sort` con un eje por etapa.",
+              "en": "**Setup: a `.npy` with two stages.** Both stages are extracted in CODA and `save_to_npy(stage='all')` stores them together: `Vars` with keys `'0'` and `'1'` and `idx_sort` with one axis per stage."
             }
           },
           {
             "t": "flow",
             "in": [
-              "save_to_npy(stage=0) → s0.npy",
-              "save_to_npy(stage=1) → s1.npy"
+              "Vars['0'] · Vars['1'] en CODA"
             ],
-            "op": "np.save({'CADGroup_3': {…, 'Vars': {'0': …, '1': …}}})",
+            "op": "save_to_npy(stage='all', id_group='3', …)",
             "out": [
               "rans5_g3_s01.npy",
               "FRODO(format='NUMPY')  con dos etapas"
@@ -4701,7 +4701,7 @@
           {
             "t": "code",
             "ds": "rans5",
-            "x": "import os, json, tempfile\nimport numpy as np\nimport matplotlib.pyplot as plt\nfrom FotR import FRODO\n\ntmp = tempfile.mkdtemp()\ncoda = FRODO(root_dir='/home/m.jaraiz/Documentos/DATASETS/data_TIFON/rans5', format='CODA')\ncasos = list(range(0, 280, 14))                 # 20 casos\ncoda.extract_inputs(id_groups=(3,), cases_idx=casos, vtu_type='surface')\nfor etapa in (0, 1):\n    coda.extract_outputs(stage=etapa, id_groups=(3,), cases_idx=casos, vtu_type='surface',\n                         var_name_excluded=['GlobalNumber', 'CADGroupID'])\n    coda.sets.save_to_npy(stage=etapa, id_group='3', filepath=os.path.join(tmp, f's{etapa}'))\n\ns0, s1 = (np.load(os.path.join(tmp, f's{e}.npy'), allow_pickle=True).item()['CADGroup_3']\n          for e in (0, 1))\njuntos = dict(s1, Vars={'0': s0['Vars']['0'], '1': s1['Vars']['1']},\n              idx_sort=np.concatenate([s0['idx_sort'], s1['idx_sort']]))\nnp.save(os.path.join(tmp, 'rans5_g3_s01.npy'), {'CADGroup_3': juntos}, allow_pickle=True)\nos.makedirs(os.path.join(tmp, 'metadata'))\nwith open(os.path.join(tmp, 'metadata', 'cases_metadata.json'), 'w') as fh:\n    json.dump({'design_vars': ['aoa', 'mach']}, fh)\n\nnpy = FRODO(root_dir=tmp, format='NUMPY', file='rans5_g3_s01.npy')\nnpy.extract_inputs(id_groups='3')\nfor etapa in (0, 1):\n    npy.extract_outputs(stage=etapa, id_groups='3')\nprint(type(npy.stats).__name__, '|', npy.sim_metadata['CADGroup_3']['stages'],\n      '|', juntos['idx_sort'].shape)"
+            "x": "import os, json, tempfile\nimport numpy as np\nimport matplotlib.pyplot as plt\nfrom FotR import FRODO\n\ntmp = tempfile.mkdtemp()\ncoda = FRODO(root_dir='/home/m.jaraiz/Documentos/DATASETS/data_TIFON/rans5', format='CODA')\ncasos = list(range(0, 280, 14))                 # 20 casos\ncoda.extract_inputs(id_groups=(3,), cases_idx=casos, vtu_type='surface')\nfor etapa in (0, 1):\n    coda.extract_outputs(stage=etapa, id_groups=(3,), vtu_type='surface',\n                         var_name_excluded=['GlobalNumber', 'CADGroupID'])\ncoda.sets.save_to_npy(stage='all', id_group='3', filepath=os.path.join(tmp, 'rans5_g3_s01'))\nos.makedirs(os.path.join(tmp, 'metadata'))\nwith open(os.path.join(tmp, 'metadata', 'cases_metadata.json'), 'w') as fh:\n    json.dump({'design_vars': ['aoa', 'mach']}, fh)\n\nnpy = FRODO(root_dir=tmp, format='NUMPY', file='rans5_g3_s01.npy')\nnpy.extract_inputs(id_groups='3')\nfor etapa in (0, 1):\n    npy.extract_outputs(stage=etapa, id_groups='3')\nprint(type(npy.stats).__name__, '|', npy.sim_metadata['CADGroup_3']['stages'],\n      '|', npy.data_dict['CADGroup_3']['idx_sort'].shape)"
           },
           {
             "t": "out",
@@ -4715,22 +4715,6 @@
           {
             "t": "out",
             "x": "['1'] (8, 2)"
-          },
-          {
-            "t": "md",
-            "x": {
-              "es": "Esta base de dos etapas sirve también para comprobar lo que dice la pestaña `sets`: aunque `idx_sort` tenga ya las dos etapas, volver a escribirla con `save_to_npy` falla, porque `eltype` llega con forma `(n_casos, n_puntos)` y se indexa como `(n_puntos,)`.",
-              "en": "This two-stage base also serves to check what the `sets` tab says: although `idx_sort` now has both stages, writing it again with `save_to_npy` fails, because `eltype` arrives with shape `(n_cases, n_points)` and is indexed as `(n_points,)`."
-            }
-          },
-          {
-            "t": "code",
-            "ds": "rans5",
-            "x": "print('eltype', npy.data_dict['CADGroup_3']['eltype'].shape)\ntry:\n    npy.sets.save_to_npy(stage=0, id_group='3', filepath=os.path.join(tmp, 'otra_vez'))\nexcept IndexError as err:\n    print('IndexError:', err)"
-          },
-          {
-            "t": "out",
-            "x": "eltype (20, 8181)\nIndexError: index 3178 is out of bounds for axis 0 with size 20"
           },
           {
             "t": "method",
@@ -4826,8 +4810,8 @@
           {
             "t": "md",
             "x": {
-              "es": "Con una sola etapa en el fichero (el `.npy` de `save_to_npy`) no hay pareja que comparar:",
-              "en": "With a single stage in the file (the `save_to_npy` `.npy`) there is no pair to compare:"
+              "es": "Con una sola etapa en el fichero (`transonic`, `save_to_npy(stage=1)`) no hay pareja que comparar:",
+              "en": "With a single stage in the file (`transonic`, `save_to_npy(stage=1)`) there is no pair to compare:"
             }
           },
           {

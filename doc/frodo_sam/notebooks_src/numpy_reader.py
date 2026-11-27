@@ -68,15 +68,17 @@ CELLS = [
         "    print(f'  {k:<10}', v.shape if hasattr(v, 'shape') else {s: len(d) for s, d in v.items()})"},
     {'t': 'md', 'x': {
         'es': "Un grupo, `CADGroup_3`, con una sola etapa (`Vars` tiene la clave `'1'` y 6 "
-              "variables). Dos detalles del fichero que importan más adelante: los campos escalares "
-              "se guardan **traspuestos**, `(n_casos, n_puntos)`, y `save_to_npy` no escribe "
-              "`NodeCoord`, `idx_sort_nodes` ni `pointOrder` (los nodos de la malla no viajan). "
-              "Además `idx_sort`, `eltype` y `cellOrder` quedan con un eje por caso.",
+              "variables). Dos detalles del fichero: los campos escalares "
+              "se guardan **traspuestos**, `(n_casos, n_puntos)` (el reader los da la vuelta), y "
+              "la geometría viaja entera: celdas (`Coord`, `eltype`, `cellOrder`), nodos "
+              "(`NodeCoord`, `pointOrder`) y `Conec`. `idx_sort` e `idx_sort_nodes` conservan un "
+              "eje por etapa de la base original (aquí dos), aunque solo se guardara la 1.",
         'en': "One group, `CADGroup_3`, with a single stage (`Vars` has key `'1'` and 6 variables). "
-              "Two details of the file that matter later: scalar fields are stored **transposed**, "
-              "`(n_cases, n_points)`, and `save_to_npy` does not write `NodeCoord`, "
-              "`idx_sort_nodes` or `pointOrder` (the mesh nodes do not travel). Also `idx_sort`, "
-              "`eltype` and `cellOrder` end up with one axis per case."}},
+              "Two details of the file: scalar fields are stored **transposed**, "
+              "`(n_cases, n_points)` (the reader turns them back), and the whole geometry "
+              "travels: cells (`Coord`, `eltype`, `cellOrder`), nodes (`NodeCoord`, `pointOrder`) "
+              "and `Conec`. `idx_sort` and `idx_sort_nodes` keep one axis per stage of the original "
+              "base (two here), although only stage 1 was saved."}},
     {'t': 'md', 'x': {
         'es': "El segundo ejemplo hace lo mismo con otra base y, además, deja junto al `.npy` un "
               "`metadata/cases_metadata.json` con `design_vars`. El reader lo busca en `root_dir` "
@@ -194,10 +196,10 @@ CELLS = [
     {'t': 'md', 'x': {
         'es': "No reordena ni filtra celdas: el `.npy` ya está listo. Lo único que hace es elegir "
               "casos (con `cases_idx` **o** con `subset`, nunca los dos) y recortar con esa "
-              "elección `FlCc` e `idx_sort`. Las claves que el fichero no trae quedan a `None`.",
+              "elección `FlCc`, `idx_sort` e `idx_sort_nodes`. Las claves que el fichero no trae quedan a `None`.",
         'en': "It neither reorders nor filters cells: the `.npy` is already ready. The only thing it "
               "does is pick cases (with `cases_idx` **or** with `subset`, never both) and cut "
-              "`FlCc` and `idx_sort` with that choice. Keys missing from the file are set to `None`."}},
+              "`FlCc`, `idx_sort` and `idx_sort_nodes` with that choice. Keys missing from the file are set to `None`."}},
     {'t': 'flow', 'in': ["npy_dict[fichero]['CADGroup_<id>']", 'cases_idx  o  subset'],
      'op': 'extract_inputs(id_groups, …)',
      'out': ["data_dict['CADGroup_<id>']  Coord · FlCc · Conec · idx_sort …",
@@ -209,12 +211,11 @@ CELLS = [
         "    print(f'{k:<15}', None if v is None else v.shape)\n"
         "print(g['FlCc'].round(4).tolist())"},
     {'t': 'md', 'x': {
-        'es': "`FlCc` e `idx_sort` tienen ya 4 casos, pero `eltype` y `cellOrder` siguen con los 12 "
-              "del fichero: el reader no los recorta porque espera que no tengan eje de casos, y "
-              "`save_to_npy` se lo añade. Mezclar `subset` y `cases_idx` es un error explícito:",
-        'en': "`FlCc` and `idx_sort` already have 4 cases, but `eltype` and `cellOrder` keep the "
-              "file's 12: the reader does not cut them because it expects them to have no case axis, "
-              "and `save_to_npy` adds one. Mixing `subset` and `cases_idx` is an explicit error:"}},
+        'es': "`FlCc`, `idx_sort` e `idx_sort_nodes` tienen ya 4 casos; la geometría es la misma "
+              "para todos y no cambia. Mezclar `subset` y `cases_idx` es un error explícito:",
+        'en': "`FlCc`, `idx_sort` and `idx_sort_nodes` already have 4 cases; the geometry is the "
+              "same for all of them and does not change. Mixing `subset` and `cases_idx` is an "
+              "explicit error:"}},
     {'t': 'code', 'ds': 'rans5', 'x':
         "try:\n"
         "    npy.extract_inputs(id_groups='3', subset='supersonicos', cases_idx=[0, 1])\n"

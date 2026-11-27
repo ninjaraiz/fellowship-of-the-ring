@@ -48,9 +48,9 @@
     "semantic_hash": "75d278b2f553d917fd1caf2e1eda51d0"
   },
   "FotR/characters/readers/coda.py": {
-    "mtime": 1795781125.4546223,
-    "seen": 1795781318.2952478,
-    "ast_hash": "526ff8ade1abbec30a094501a0e30fa5",
+    "mtime": 1795783483.5750477,
+    "seen": 1795783843.978542,
+    "ast_hash": "6bc7824cda14495b26d16c425a3cc603",
     "semantic_hash": ""
   },
   "FotR/characters/readers/coda_single.py": {
@@ -66,10 +66,10 @@
     "semantic_hash": ""
   },
   "FotR/characters/readers/numpy.py": {
-    "mtime": 1789741735.3822968,
-    "seen": 1794326686.3796074,
-    "ast_hash": "51ebcd59af0c556f9eca8c05d0d5f713",
-    "semantic_hash": "51ebcd59af0c556f9eca8c05d0d5f713"
+    "mtime": 1795783180.572789,
+    "seen": 1795783843.9785469,
+    "ast_hash": "80b7e4e92fd4cb0da60841cc088096f5",
+    "semantic_hash": ""
   },
   "FotR/characters/readers/numpy_file.py": {
     "mtime": 1789741735.4082966,
@@ -150,9 +150,9 @@
     "semantic_hash": "b0d153bfba031d11da730efe0622b83f"
   },
   "FotR/characters/sets/coda.py": {
-    "mtime": 1795781511.2713985,
-    "seen": 1795781768.828221,
-    "ast_hash": "065953bbe61d6ec54fb3033dd1ae40bf",
+    "mtime": 1795783147.221981,
+    "seen": 1795783843.978567,
+    "ast_hash": "74e4a6fda2226f4cc0d2f7b261cf760b",
     "semantic_hash": ""
   },
   "FotR/characters/sets/coda_single.py": {
@@ -264,9 +264,9 @@
     "semantic_hash": "6cce0c0de58bb7b792893a89c4ad3606"
   },
   "FotR/tests/test_coda_single.py": {
-    "mtime": 1795781544.164209,
-    "seen": 1795781768.8282526,
-    "ast_hash": "80addc449029f0a1aae8aaebe4bc1437",
+    "mtime": 1795783475.9310918,
+    "seen": 1795783843.9785955,
+    "ast_hash": "275c910490ac2ea68b3e8eb44bc6c754",
     "semantic_hash": ""
   },
   "FotR/tests/test_coda_single_sets.py": {
@@ -324,10 +324,10 @@
     "semantic_hash": "288178349e6dd8c7510f0d6c9c63eacb"
   },
   "FotR/tests/test_save_to_npy.py": {
-    "mtime": 1792268149.7052796,
-    "seen": 1794326686.37966,
-    "ast_hash": "24843bd061cac1235c733df078e2b7c9",
-    "semantic_hash": "24843bd061cac1235c733df078e2b7c9"
+    "mtime": 1795783113.0201778,
+    "seen": 1795783843.9786234,
+    "ast_hash": "78e6d8b4c1838122f8d2437f66d67a89",
+    "semantic_hash": ""
   },
   "doc/frodo_sam/flows/flow_coda.py": {
     "mtime": 1789741735.7382941,
@@ -444,9 +444,9 @@
     "semantic_hash": ""
   },
   "doc/HANDOFF.md": {
-    "mtime": 1795781636.0736792,
-    "seen": 1795781768.8283107,
-    "ast_hash": "487ef09f1a690d7a744ae4abe39335fe",
+    "mtime": 1795783700.6588004,
+    "seen": 1795783843.9786525,
+    "ast_hash": "a7c7357fa7147200e37eeeefe23ec595",
     "semantic_hash": ""
   },
   "doc/frodo_sam/ANALISIS.md": {
@@ -882,32 +882,32 @@
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/CODA_sets/01.png": {
-    "mtime": 1795781609.3608332,
-    "seen": 1795781768.8283598,
+    "mtime": 1795783675.0189478,
+    "seen": 1795783843.978703,
     "ast_hash": "ba03382bb8c771313a473875a2076ca2",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/CODA_sets/02.png": {
-    "mtime": 1795781611.2308223,
-    "seen": 1795781768.8283613,
+    "mtime": 1795783676.7669377,
+    "seen": 1795783843.9787045,
     "ast_hash": "97985a04a4ab66b79cbd8f3d346bdd43",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/CODA_sets/03.png": {
-    "mtime": 1795781615.601797,
-    "seen": 1795781768.8283625,
+    "mtime": 1795783681.1309125,
+    "seen": 1795783843.978706,
     "ast_hash": "4d7e73dfb50be94f6269449e1411ec04",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/CODA_sets/04.png": {
-    "mtime": 1795781616.0277946,
-    "seen": 1795781768.8283641,
+    "mtime": 1795783681.58691,
+    "seen": 1795783843.9787076,
     "ast_hash": "586d1710c2df3200233edf7ec79725d1",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/CODA_sets/05.png": {
-    "mtime": 1795781616.4387922,
-    "seen": 1795781768.828365,
+    "mtime": 1795783682.0079076,
+    "seen": 1795783843.9787085,
     "ast_hash": "dda403f0283a42407eb628027600a38a",
     "semantic_hash": ""
   },
@@ -1014,38 +1014,38 @@
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/NUMPY_reader/01.png": {
-    "mtime": 1795774718.7108045,
-    "seen": 1795781318.2954307,
+    "mtime": 1795783628.1932168,
+    "seen": 1795783843.978732,
     "ast_hash": "9ebde430eddb03597ff4ad642154b620",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/NUMPY_reader/02.png": {
-    "mtime": 1795774718.9298031,
-    "seen": 1795781318.2954316,
+    "mtime": 1795783628.4332154,
+    "seen": 1795783843.9787333,
     "ast_hash": "128a0474fa044cb7763c61e22b70adf3",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/NUMPY_sets/01.png": {
-    "mtime": 1795774832.4041185,
-    "seen": 1795781318.2954361,
+    "mtime": 1795783572.9355342,
+    "seen": 1795783843.9787345,
     "ast_hash": "5a49ef6e3a07e53aa90ab5fca68a0cf9",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/NUMPY_stats/01.png": {
-    "mtime": 1795779821.358808,
-    "seen": 1795781318.295437,
+    "mtime": 1795783644.8991208,
+    "seen": 1795783843.978736,
     "ast_hash": "3a7a9f64006ea08ffba29fd9bae877c4",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/NUMPY_stats/02.png": {
-    "mtime": 1795779823.3757963,
-    "seen": 1795781318.295438,
+    "mtime": 1795783651.5590825,
+    "seen": 1795783843.978737,
     "ast_hash": "a12414bd7fdc03bb717ec32cd41fdf3e",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/NUMPY_stats/03.png": {
-    "mtime": 1795779823.5077956,
-    "seen": 1795781318.2954392,
+    "mtime": 1795783651.678082,
+    "seen": 1795783843.9787385,
     "ast_hash": "82e2000946323c64a727b39b5e8240ad",
     "semantic_hash": ""
   },

@@ -28,8 +28,8 @@ themselves dicts with the following keys::
             'Conec':          np.ndarray (n_cells,  max_nodes),  # optional
             'idx_sort':       np.ndarray (n_stages, n_cases, n_points),  # optional
             'idx_sort_nodes': np.ndarray (n_stages, n_cases, n_nodes),   # optional
-            'eltype':         np.ndarray (n_points,),           # optional
-            'cellOrder':      np.ndarray (n_points,),           # optional
+            'eltype':         np.ndarray (n_points,),           # optional (*)
+            'cellOrder':      np.ndarray (n_points,),           # optional (*)
             'pointOrder':     np.ndarray (n_nodes,),            # optional
             'Vars': {
                 '0': {
@@ -49,6 +49,12 @@ themselves dicts with the following keys::
         # a single .npy file MAY contain more than one CADGroup key
         'CADGroup_5': {...},
     }
+
+(*) Files written by ``CODASets.save_to_npy`` before 27/11/2026 store
+``eltype`` and ``cellOrder`` per case, ``(n_cases, n_points)``, and no
+node geometry. They are still read: ``eltype`` becomes its first row and
+``cellOrder`` the identity; methods that need nodes (``crop_bounding_box``
+renumbering, ``create_pylom_mesh``) are not available for them.
 
 This is exactly the in-memory structure of
 ``FRODO.data_dict['CADGroup_<id>']`` for the CODA format (see
@@ -354,6 +360,14 @@ class NUMPYReader(BaseReader):
                     row['group']    = group_key
                     row['case_idx'] = case_idx
                     state_rows.append(row)
+
+        # Without cases_metadata.json the design variables are the generic
+        # names used in df_state; expose them in metadata too, since sets
+        # and stats read metadata['design_vars'].
+        if self.metadata.get('design_vars') is None:
+            names = {tuple(m['design_vars']) for m in self.sim_metadata.values()}
+            if len(names) == 1:
+                self.metadata['design_vars'] = list(names.pop())
 
         log.info(
             "%s CADGroup(s) found across %s file(s).",
@@ -822,6 +836,33 @@ class NUMPYReader(BaseReader):
                 val = gd.get(name)
                 return np.asarray(val).copy() if val is not None else None
 
+            # Files written by save_to_npy before 27/11/2026 store eltype and
+            # cellOrder per case, (n_cases, n_points). The geometry is the
+            # same in every case, so eltype is any row (already in Coord
+            # order) and cellOrder the identity, as extract_inputs keeps it.
+            eltype, cell_order = _copy('eltype'), _copy('cellOrder')
+            n_points = np.asarray(gd['Coord']).shape[0]
+            if eltype is not None and eltype.ndim == 2:
+                if not (eltype == eltype[:1]).all():
+                    warnings.warn(
+                        f"'eltype' of group '{key}' differs between cases; "
+                        "the first case is used.",
+                        UserWarning,
+                    )
+                eltype = eltype[0]
+            if cell_order is not None and cell_order.ndim == 2:
+                cell_order = np.arange(n_points, dtype=np.float64)
+
+            # Those files also keep a single idx_sort stage under a stage key
+            # that may be > 0 (e.g. Vars['1']); repeat it so every stage key
+            # of Vars is a valid position, as in files written now.
+            stage_keys = [int(k) for k in gd.get('Vars', {}) if str(k).isdigit()]
+            n_stages = max(stage_keys) + 1 if stage_keys else 1
+            if idx_sort is not None and idx_sort.shape[0] == 1 < n_stages:
+                idx_sort = np.repeat(idx_sort, n_stages, axis=0)
+            if idx_sort_nodes is not None and idx_sort_nodes.shape[0] == 1 < n_stages:
+                idx_sort_nodes = np.repeat(idx_sort_nodes, n_stages, axis=0)
+
             self.data_dict.setdefault(key, {}).update({
                 'Coord':          _copy('Coord'),
                 'NodeCoord':      _copy('NodeCoord'),
@@ -829,8 +870,8 @@ class NUMPYReader(BaseReader):
                 'Conec':          _copy('Conec'),
                 'idx_sort':       idx_sort,
                 'idx_sort_nodes': idx_sort_nodes,
-                'eltype':         _copy('eltype'),
-                'cellOrder':      _copy('cellOrder'),
+                'eltype':         eltype,
+                'cellOrder':      cell_order,
                 'pointOrder':     _copy('pointOrder'),
             })
 

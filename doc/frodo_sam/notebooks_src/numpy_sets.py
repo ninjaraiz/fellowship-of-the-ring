@@ -2,17 +2,19 @@ KEY = ('formats', 'NUMPY', 'sets')
 
 INTRO = {
     'es': "Una base NUMPY usa **la misma clase de sets que CODA**, `CODASets`: el reader deja "
-          "`data_dict` con el esquema de CODA y los métodos no distinguen de dónde vino. Aquí solo "
-          "se ve qué hace cada método **sobre un `.npy` escrito por `save_to_npy`**; la explicación "
-          "completa de cada uno está en la pestaña CODA. Ese `.npy` no lleva los nodos de la malla "
-          "(`NodeCoord`, `pointOrder`) y guarda una sola etapa, así que varios métodos fallan sobre "
-          "él: se muestra el error real y por qué.",
+          "`data_dict` con el esquema de CODA y los métodos no distinguen de dónde vino. Aquí se ve "
+          "qué hace cada método **sobre un `.npy` escrito por `save_to_npy`**; la explicación "
+          "completa de cada uno está en la pestaña CODA. Ese `.npy` lleva la geometría completa "
+          "(celdas, nodos y conectividad), así que los métodos que trabajan con la malla funcionan "
+          "igual que en CODA. Solo quedan fuera los que necesitan algo que un `.npy` no guarda: un "
+          "grupo de volumen o las carpetas de los casos.",
     'en': "A NUMPY base uses **the same sets class as CODA**, `CODASets`: the reader leaves "
           "`data_dict` with CODA's layout and the methods do not tell where it came from. Here we "
-          "only see what each method does **on a `.npy` written by `save_to_npy`**; the full "
-          "explanation of each one is in the CODA tab. That `.npy` does not carry the mesh nodes "
-          "(`NodeCoord`, `pointOrder`) and stores a single stage, so several methods fail on it: "
-          "the real error and its reason are shown.",
+          "see what each method does **on a `.npy` written by `save_to_npy`**; the full "
+          "explanation of each one is in the CODA tab. That `.npy` carries the whole geometry "
+          "(cells, nodes and connectivity), so the methods that work on the mesh behave as in "
+          "CODA. Only those that need something a `.npy` does not keep are left out: a volume "
+          "group or the case folders.",
 }
 
 DATASETS = [
@@ -96,17 +98,14 @@ CELLS = [
         "ax.set(xlabel='x (columna del tensor)', ylabel='Cp', title=f'df_data: {len(df)} filas = 7999 puntos × 8 casos')"},
     {'t': 'md', 'x': {
         'es': "`sol=[0, 5]` elige las variables por posición dentro de `Vars['1']` (Cp e y+). En "
-              "`rans5` no hay JSON y `metadata['design_vars']` es `None`: el tensor se construye, pero "
-              "al poner nombres a las columnas falla. Basta con darle los nombres:",
+              "`rans5` no hay JSON: el reader llama a las variables de diseño `dv_0`, `dv_1`, y "
+              "esos son los nombres de las columnas. Con un `metadata/cases_metadata.json` junto "
+              "al `.npy` (como en `transonic`) salen los nombres de verdad:",
         'en': "`sol=[0, 5]` picks the variables by position inside `Vars['1']` (Cp and y+). In "
-              "`rans5` there is no JSON and `metadata['design_vars']` is `None`: the tensor is built, "
-              "but naming the columns fails. Giving it the names is enough:"}},
+              "`rans5` there is no JSON: the reader calls the design variables `dv_0`, `dv_1`, and "
+              "those are the column names. With a `metadata/cases_metadata.json` next to the "
+              "`.npy` (as in `transonic`) the real names come out:"}},
     {'t': 'code', 'ds': 'rans5', 'x':
-        "try:\n"
-        "    npy.sets.create_jset(stage='1', id_group='3')\n"
-        "except TypeError as err:\n"
-        "    print('TypeError:', err)\n\n"
-        "npy.metadata['design_vars'] = ['aoa', 'mach']\n"
         "res = npy.sets.create_jset(stage='1', id_group='3', idx_flcc=[0, 3])\n"
         "print(tuple(res['tensor'].shape), list(npy.df_data.columns))"},
 
@@ -144,38 +143,49 @@ CELLS = [
         "    print('IndexError:', err)\n"
         "del g2['Aux']"},
 
-    # ── métodos que necesitan la malla ────────────────────────────────────
+    # ── métodos de la malla ───────────────────────────────────────────────
     {'t': 'method', 'name': 'change_order_coord', 'x': {
-        'es': "Reordena celdas y nodos de un grupo. Sobre este `.npy`, no funciona.",
-        'en': "Reorders the cells and nodes of a group. On this `.npy`, it does not work."}},
+        'es': "Reordena celdas y nodos de un grupo, con todo lo que va alineado con ellos.",
+        'en': "Reorders the cells and nodes of a group, with everything aligned to them."}},
     {'t': 'md', 'x': {
-        'es': "Ordena a la vez `Coord` y `NodeCoord`, y reindexa `eltype`, `cellOrder`, `pointOrder` "
-              "e `idx_sort_nodes`. El `.npy` de `save_to_npy` no trae `NodeCoord` (queda `None`), "
-              "así que el primer paso ya falla:",
-        'en': "It sorts `Coord` and `NodeCoord` together, and reindexes `eltype`, `cellOrder`, "
-              "`pointOrder` and `idx_sort_nodes`. The `save_to_npy` `.npy` carries no `NodeCoord` "
-              "(it stays `None`), so the first step already fails:"}},
+        'es': "El `.npy` trae `NodeCoord`, `Conec`, `pointOrder` e `idx_sort_nodes`, así que se "
+              "reordena igual que en CODA. Después del cambio, cada fila de `Conec` sigue "
+              "apuntando a los nodos de su celda: rehacer los centroides desde los nodos devuelve "
+              "`Coord`.",
+        'en': "The `.npy` carries `NodeCoord`, `Conec`, `pointOrder` and `idx_sort_nodes`, so it is "
+              "reordered as in CODA. After the change, every `Conec` row still points to the nodes "
+              "of its cell: rebuilding the centroids from the nodes gives back `Coord`."}},
     {'t': 'code', 'ds': 'rans5', 'x':
-        "print('NodeCoord:', npy.data_dict['CADGroup_3']['NodeCoord'])\n"
-        "try:\n"
-        "    npy.sets.change_order_coord(id_group='3', new_order='lexsort')\n"
-        "except AttributeError as err:\n"
-        "    print('AttributeError:', err)"},
+        "def centroides(g):\n"
+        "    C, N = g['Conec'], g['NodeCoord']\n"
+        "    w = (C >= 0)[:, :, None]\n"
+        "    return (N[np.where(C >= 0, C, 0)] * w).sum(axis=1) / w.sum(axis=1)\n\n"
+        "g = npy.data_dict['CADGroup_3']\n"
+        "print({k: g[k].shape for k in ('Coord', 'NodeCoord', 'Conec', 'idx_sort_nodes')})\n"
+        "npy.sets.change_order_coord(id_group='3', new_order='centroid')\n"
+        "print('max |centroide(Conec) - Coord| =', np.abs(centroides(g) - g['Coord']).max())"},
 
     {'t': 'method', 'name': 'crop_bounding_box', 'x': {
-        'es': "Crea un grupo nuevo con las celdas dentro de una caja o una esfera. Necesita los nodos.",
-        'en': "Creates a new group with the cells inside a box or a sphere. Needs the nodes."}},
+        'es': "Crea un grupo nuevo con las celdas dentro de una caja o una esfera.",
+        'en': "Creates a new group with the cells inside a box or a sphere."}},
     {'t': 'md', 'x': {
-        'es': "Selecciona las celdas por `Coord`, pero después renumera la conectividad con "
-              "`NodeCoord`, que aquí no existe:",
-        'en': "It selects the cells by `Coord`, but then renumbers the connectivity with "
-              "`NodeCoord`, which does not exist here:"}},
+        'es': "Elige las celdas por `Coord`, se queda con los nodos que usan y renumera `Conec`. "
+              "Aquí, el borde de ataque:",
+        'en': "It picks the cells by `Coord`, keeps the nodes they use and renumbers `Conec`. "
+              "Here, the leading edge:"}},
     {'t': 'code', 'ds': 'rans5', 'x':
-        "try:\n"
-        "    npy.sets.crop_bounding_box(id_group='3', bbox=[[-0.2, 0.0], [0, 1], [-0.01, 0.01]])\n"
-        "except AttributeError as err:\n"
-        "    print('AttributeError:', err)\n"
-        "print(list(npy.data_dict))"},
+        "npy.sets.crop_bounding_box(id_group='3', bbox=[[-0.2, -0.12], [0, 1], [-0.02, 0.02]],\n"
+        "                           new_group_suffix='_ba')\n"
+        "ba = npy.data_dict['CADGroup_3_ba']\n"
+        "print(len(ba['Coord']), 'celdas,', len(ba['NodeCoord']), 'nodos | Cp', ba['Vars']['1']['BoundaryValues_CoefPressure'].shape)\n"
+        "print('max |centroide(Conec) - Coord| =', np.abs(centroides(ba) - ba['Coord']).max())"},
+    {'t': 'note', 'x': {
+        'es': "Los `.npy` escritos por `save_to_npy` antes del 27/11/2026 no traen los nodos. El "
+              "reader los sigue leyendo: `change_order_coord` y `crop_bounding_box` trabajan "
+              "entonces solo con las celdas, y `create_pylom_mesh` no está disponible.",
+        'en': "`.npy` files written by `save_to_npy` before 27/11/2026 carry no nodes. The reader "
+              "still reads them: `change_order_coord` and `crop_bounding_box` then work on the "
+              "cells only, and `create_pylom_mesh` is not available."}},
 
     {'t': 'method', 'name': 'interpolate_vol2surf', 'x': {
         'es': "Pasa variables de un grupo de volumen a uno de superficie. Aquí no hay volumen.",
@@ -195,67 +205,53 @@ CELLS = [
 
     # ── exportar ──────────────────────────────────────────────────────────
     {'t': 'method', 'name': 'save_to_npy', 'x': {
-        'es': "Escribe un grupo y una etapa a `.npy`. Desde una base NUMPY, falla.",
-        'en': "Writes one group and one stage to `.npy`. From a NUMPY base, it fails."}},
+        'es': "Escribe un grupo, una o varias etapas y unos casos a `.npy`.",
+        'en': "Writes one group, one or more stages and some cases to `.npy`."}},
     {'t': 'md', 'x': {
-        'es': "La ida (CODA → `.npy`) es la que se usa en la preparación. La vuelta a escribir una "
-              "base que ya es NUMPY no funciona: `save_to_npy` usa la etapa como posición en el "
-              "primer eje de `idx_sort`, y el fichero guardó la etapa `'1'` con un `idx_sort` de "
-              "**una** sola posición (la 0).",
-        'en': "The way there (CODA → `.npy`) is the one used in the setup. Writing again a base "
-              "that is already NUMPY does not work: `save_to_npy` uses the stage as a position on "
-              "the first axis of `idx_sort`, and the file kept stage `'1'` with an `idx_sort` of "
-              "**one** single position (0)."}},
-    {'t': 'flow', 'in': ["Vars['1']", 'idx_sort (1, n_casos, n_pt)'],
-     'op': "save_to_npy(stage=1, …)", 'out': ['IndexError: etapa 1 fuera de rango']},
+        'es': "Una base NUMPY se puede volver a guardar, por ejemplo con menos casos. "
+              "`idx_sort` conserva todas sus etapas, así que la clave `'1'` de `Vars` sigue siendo "
+              "una posición válida. `stage` acepta también una lista o `'all'`.",
+        'en': "A NUMPY base can be saved again, for instance with fewer cases. `idx_sort` keeps "
+              "every stage, so the `'1'` key of `Vars` is still a valid position. `stage` also "
+              "accepts a list or `'all'`."}},
+    {'t': 'flow', 'in': ['base NUMPY (12 casos)'], 'op': "save_to_npy(stage=1, case_idx=[0, 5, 11])",
+     'out': ['<tmp>/tres.npy', "FRODO(format='NUMPY') de 3 casos"]},
     {'t': 'code', 'ds': 'rans5', 'x':
-        "print(list(npy.data_dict['CADGroup_3']['Vars']), npy.data_dict['CADGroup_3']['idx_sort'].shape)\n"
-        "try:\n"
-        "    npy.sets.save_to_npy(stage=1, id_group='3', filepath=os.path.join(tmp, 'otra_vez'))\n"
-        "except IndexError as err:\n"
-        "    print('IndexError:', err)"},
-    {'t': 'md', 'x': {
-        'es': "Y aunque la etapa fuera la 0, `eltype` tiene ya forma `(n_casos, n_puntos)` y "
-              "`save_to_npy` lo indexa como si fuera `(n_puntos,)`: también fallaría (se comprueba "
-              "en la pestaña `stats`, con una base de dos etapas).",
-        'en': "And even if the stage were 0, `eltype` already has shape `(n_cases, n_points)` and "
-              "`save_to_npy` indexes it as if it were `(n_points,)`: it would fail too (checked in "
-              "the `stats` tab, with a two-stage base)."}},
+        "npy.sets.save_to_npy(stage=1, id_group='3', filepath=os.path.join(tmp, 'tres'), case_idx=[0, 5, 11])\n"
+        "tres = FRODO(root_dir=tmp, format='NUMPY', file='tres.npy')\n"
+        "tres.extract_inputs(id_groups='3'); tres.extract_outputs(stage=1, id_groups='3')\n"
+        "g3 = tres.data_dict['CADGroup_3']\n"
+        "print('FlCc', g3['FlCc'].shape, '| idx_sort', g3['idx_sort'].shape, '| Cp', g3['Vars']['1']['BoundaryValues_CoefPressure'].shape)"},
 
     {'t': 'method', 'name': 'save_to_h5', 'x': {
-        'es': "Guarda todo `data_dict` en un HDF5 comprimido. Necesita `NodeCoord`.",
-        'en': "Saves the whole `data_dict` to a compressed HDF5. Needs `NodeCoord`."}},
+        'es': "Guarda todo `data_dict` en un HDF5 comprimido.",
+        'en': "Saves the whole `data_dict` to a compressed HDF5."}},
     {'t': 'code', 'ds': 'transonic', 'x':
-        "try:\n"
-        "    npy2.sets.save_to_h5(os.path.join(tmp2, 'transonic.h5'), verbose=False)\n"
-        "except TypeError as err:\n"
-        "    print('TypeError:', err)\n"
-        "print(sorted(os.listdir(tmp2)))"},
-    {'t': 'md', 'x': {
-        'es': "Escribe `Coord` y luego `NodeCoord` sin comprobar si existe; h5py no acepta `None`. "
-              "El fichero queda creado, a medias, en la carpeta temporal.",
-        'en': "It writes `Coord` and then `NodeCoord` without checking whether it exists; h5py does "
-              "not accept `None`. The file is left created, half-written, in the temporary folder."}},
+        "import h5py\n"
+        "ruta = os.path.join(tmp2, 'transonic.h5')\n"
+        "npy2.sets.save_to_h5(ruta, verbose=False)\n"
+        "with h5py.File(ruta) as f:\n"
+        "    print(list(f), list(f['CADGroup_3']))"},
 
+    {'t': 'method', 'name': 'create_pylom_mesh', 'x': {
+        'es': "Convierte la geometría del grupo en un `Mesh` de pyLOM.",
+        'en': "Turns the group geometry into a pyLOM `Mesh`."}},
     {'t': 'method', 'name': 'create_NN_pylom', 'x': {
-        'es': "Exporta un grupo a `pyLOM.Dataset`. Necesita pyLOM y, en NUMPY, falla.",
-        'en': "Exports a group to `pyLOM.Dataset`. Needs pyLOM and, in NUMPY, fails."}},
+        'es': "Exporta un grupo y una etapa a `pyLOM.Dataset`.",
+        'en': "Exports a group and a stage to `pyLOM.Dataset`."}},
     {'t': 'md', 'x': {
-        'es': "Usa `metadata['design_vars']` como variables del dataset (en `rans5` ya se las "
-              "dimos) y pasa `cellOrder` a pyLOM como orden de los puntos, `(n_puntos,)`. El `cellOrder` "
-              "de este `.npy` tiene un eje de casos y pyLOM no lo puede escribir. `create_pylom_mesh` también espera otra forma "
-              "de `Conec`. El uso normal de ambos, desde CODA, está en la pestaña CODA.",
-        'en': "It uses `metadata['design_vars']` as the dataset variables (already given in "
-              "`rans5`) and hands `cellOrder` to pyLOM as the point order, `(n_points,)`. This "
-              "`.npy`'s `cellOrder` has a case axis and pyLOM cannot write it. `create_pylom_mesh` also expects another `Conec` "
-              "shape. The normal use of both, from CODA, is in the CODA tab."}},
+        'es': "Los dos necesitan pyLOM (aquí, desde `~/repos/pyLowOrder` en el `PYTHONPATH`). "
+              "Funcionan igual que desde CODA; sin `cases_metadata.json`, las variables del "
+              "dataset se llaman `dv_0`, `dv_1`.",
+        'en': "Both need pyLOM (here, from `~/repos/pyLowOrder` on the `PYTHONPATH`). They work as "
+              "from CODA; without `cases_metadata.json`, the dataset variables are called `dv_0`, "
+              "`dv_1`."}},
     {'t': 'code', 'ds': 'rans5', 'x':
-        "for metodo, kw in (('create_NN_pylom', dict(id_groups=3, stage=1, save_path=tmp)),\n"
-        "                   ('create_pylom_mesh', dict(id_groups=3))):\n"
-        "    try:\n"
-        "        getattr(npy.sets, metodo)(**kw)\n"
-        "    except Exception as err:\n"
-        "        print(f'{metodo}: {type(err).__name__}: {err}')"},
+        "(malla,) = npy.sets.create_pylom_mesh('3')\n"
+        "print('Mesh:', malla.npoints, 'nodos,', malla.ncells, 'celdas')\n"
+        "(ds,) = npy.sets.create_NN_pylom('3', stage=1, save_path=tmp)\n"
+        "print('Dataset:', sorted(ds.fieldnames), '| variables:', sorted(ds.varnames))\n"
+        "print(sorted(f for f in os.listdir(tmp) if f.endswith('.h5')))"},
 
     {'t': 'method', 'name': 'plot_wall_integrals', 'x': {
         'es': "Dibuja los monitores de integrales de pared. NUMPY no tiene monitores.",

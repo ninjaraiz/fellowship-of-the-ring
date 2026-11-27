@@ -996,16 +996,14 @@ class CODAReader(BaseReader):
         vtu_type : str
             Type of .vtu file. Default 'surface'.
         cases_idx : list, tuple, int or 'all'
-            Subset of cases. Default 'all'. Ignored (and must be left at
-            its default) when ``subset`` is given.
+            Cases to read. Default 'all', which means **the cases
+            ``extract_inputs`` used for each group** (not every case of
+            ``df_cases``). An explicit selection must name the same cases
+            (any order); outputs are always stored in the order of
+            ``extract_inputs``, next to ``FlCc`` and ``idx_sort``.
         subset : str or None
-            Name of a subset previously defined via :meth:`define_subset`.
-            Same semantics as in :meth:`extract_inputs`. **Must match**
-            whatever selection (``cases_idx`` or ``subset``) was used in
-            the matching ``extract_inputs`` call for the same
-            ``id_groups``, since this method reuses the ``idx_sort``
-            array built there and indexes it positionally by case order.
-            Default None.
+            Name of a subset previously defined via :meth:`define_subset`,
+            with the same rule as ``cases_idx``. Default None.
         var_name_excluded : list, tuple or None
             Variable names to skip during extraction.
         verbose : bool
@@ -1021,7 +1019,9 @@ class CODAReader(BaseReader):
         KeyError
             If ``subset`` is given but not a defined subset name.
         ValueError
-            If both ``subset`` and a non-default ``cases_idx`` are given.
+            If both ``subset`` and a non-default ``cases_idx`` are given,
+            or if the selection is not the set of cases ``extract_inputs``
+            used for a group.
         IndexError
             If ``cases_idx`` contains out-of-range positions.
         RuntimeError
@@ -1036,8 +1036,11 @@ class CODAReader(BaseReader):
             db.extract_outputs(stage=0, id_groups=(3,), subset='mach_07')
         """
         df_cases = self.metadata.get("df_cases", pd.DataFrame())
-        cases_idx = self._resolve_cases_idx(cases_idx, subset)
-        sim_keys  = df_cases.loc[cases_idx, "folder"].tolist()
+        default_cases = (
+            subset is None and isinstance(cases_idx, str)
+            and cases_idx.lower() == 'all'
+        )
+        requested = self._resolve_cases_idx(cases_idx, subset)
 
         for group_id in id_groups:
             ids_to_combine, key_suffix = self._parse_group_id(group_id)
@@ -1049,6 +1052,21 @@ class CODAReader(BaseReader):
                     f"No idx_sort found for {key}. "
                     "Run extract_inputs first."
                 )
+
+            # Outputs are stored column by column next to FlCc/idx_sort,
+            # so they must cover the cases extract_inputs used, in its
+            # order: idx_sort[stage, k] is the sorter of the k-th of them.
+            active = self.active_cases_idx.get(key, list(requested))
+            if not default_cases and set(requested) != set(active):
+                raise ValueError(
+                    f"{key} was extracted by extract_inputs for cases "
+                    f"{list(active)}, but extract_outputs got "
+                    f"{list(requested)}. Use the same cases (or leave "
+                    "cases_idx/subset out to take them), or call "
+                    "extract_inputs again with the new ones."
+                )
+            cases_idx = list(active)
+            sim_keys  = df_cases.loc[cases_idx, "folder"].tolist()
 
             idx_sort_all = self.data_dict[key]['idx_sort']
             if stage >= idx_sort_all.shape[0]:

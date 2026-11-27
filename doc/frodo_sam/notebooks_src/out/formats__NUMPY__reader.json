@@ -51,13 +51,13 @@
    },
    {
     "t": "out",
-    "x": "['rans5_g3.npy'] 6.3 MB\ngrupos: ['CADGroup_3']\n  Coord      (8181, 3)\n  FlCc       (12, 2)\n  idx_sort   (1, 12, 8181)\n  Conec      (8181, 4)\n  eltype     (12, 8181)\n  cellOrder  (12, 8181)\n  Vars       {'1': 6}"
+    "x": "['rans5_g3.npy'] 8.1 MB\ngrupos: ['CADGroup_3']\n  FlCc       (12, 2)\n  Coord      (8181, 3)\n  NodeCoord  (16362, 3)\n  Conec      (8181, 4)\n  eltype     (8181,)\n  cellOrder  (8181,)\n  pointOrder (16362,)\n  idx_sort   (2, 12, 8181)\n  idx_sort_nodes (2, 12, 16362)\n  Vars       {'1': 6}"
    },
    {
     "t": "md",
     "x": {
-     "es": "Un grupo, `CADGroup_3`, con una sola etapa (`Vars` tiene la clave `'1'` y 6 variables). Dos detalles del fichero que importan más adelante: los campos escalares se guardan **traspuestos**, `(n_casos, n_puntos)`, y `save_to_npy` no escribe `NodeCoord`, `idx_sort_nodes` ni `pointOrder` (los nodos de la malla no viajan). Además `idx_sort`, `eltype` y `cellOrder` quedan con un eje por caso.",
-     "en": "One group, `CADGroup_3`, with a single stage (`Vars` has key `'1'` and 6 variables). Two details of the file that matter later: scalar fields are stored **transposed**, `(n_cases, n_points)`, and `save_to_npy` does not write `NodeCoord`, `idx_sort_nodes` or `pointOrder` (the mesh nodes do not travel). Also `idx_sort`, `eltype` and `cellOrder` end up with one axis per case."
+     "es": "Un grupo, `CADGroup_3`, con una sola etapa (`Vars` tiene la clave `'1'` y 6 variables). Dos detalles del fichero: los campos escalares se guardan **traspuestos**, `(n_casos, n_puntos)` (el reader los da la vuelta), y la geometría viaja entera: celdas (`Coord`, `eltype`, `cellOrder`), nodos (`NodeCoord`, `pointOrder`) y `Conec`. `idx_sort` e `idx_sort_nodes` conservan un eje por etapa de la base original (aquí dos), aunque solo se guardara la 1.",
+     "en": "One group, `CADGroup_3`, with a single stage (`Vars` has key `'1'` and 6 variables). Two details of the file: scalar fields are stored **transposed**, `(n_cases, n_points)` (the reader turns them back), and the whole geometry travels: cells (`Coord`, `eltype`, `cellOrder`), nodes (`NodeCoord`, `pointOrder`) and `Conec`. `idx_sort` and `idx_sort_nodes` keep one axis per stage of the original base (two here), although only stage 1 was saved."
     }
    },
    {
@@ -111,7 +111,7 @@
    },
    {
     "t": "out",
-    "x": "NUMPYReader | CODASets | CODAStats | residuals: None\n{'CADGroup_3': 'rans5_g3.npy'}\n{'file': 'rans5_g3.npy', 'n_points': 8181, 'n_nodes': 0, 'n_cases': 12, 'design_vars': ['dv_0', 'dv_1'], 'stages': ['1'], 'has_conec': True}\n  dv_0   dv_1  stage      group  case_idx\n0.0222 1.3858      1 CADGroup_3         0\n0.5690 0.5266      1 CADGroup_3         1\n1.1670 0.9192      1 CADGroup_3         2\n1.6097 1.1917      1 CADGroup_3         3\n2.0534 0.6747      1 CADGroup_3         4\n2.4973 0.9054      1 CADGroup_3         5\n2.9128 0.8011      1 CADGroup_3         6\n3.3815 1.0789      1 CADGroup_3         7\n3.7722 0.9858      1 CADGroup_3         8\n4.1403 0.4137      1 CADGroup_3         9\n4.5534 0.9603      1 CADGroup_3        10\n4.8525 1.2180      1 CADGroup_3        11"
+    "x": "NUMPYReader | CODASets | CODAStats | residuals: None\n{'CADGroup_3': 'rans5_g3.npy'}\n{'file': 'rans5_g3.npy', 'n_points': 8181, 'n_nodes': 16362, 'n_cases': 12, 'design_vars': ['dv_0', 'dv_1'], 'stages': ['1'], 'has_conec': True}\n  dv_0   dv_1  stage      group  case_idx\n0.0222 1.3858      1 CADGroup_3         0\n0.5690 0.5266      1 CADGroup_3         1\n1.1670 0.9192      1 CADGroup_3         2\n1.6097 1.1917      1 CADGroup_3         3\n2.0534 0.6747      1 CADGroup_3         4\n2.4973 0.9054      1 CADGroup_3         5\n2.9128 0.8011      1 CADGroup_3         6\n3.3815 1.0789      1 CADGroup_3         7\n3.7722 0.9858      1 CADGroup_3         8\n4.1403 0.4137      1 CADGroup_3         9\n4.5534 0.9603      1 CADGroup_3        10\n4.8525 1.2180      1 CADGroup_3        11"
    },
    {
     "t": "md",
@@ -234,8 +234,8 @@
    {
     "t": "md",
     "x": {
-     "es": "No reordena ni filtra celdas: el `.npy` ya está listo. Lo único que hace es elegir casos (con `cases_idx` **o** con `subset`, nunca los dos) y recortar con esa elección `FlCc` e `idx_sort`. Las claves que el fichero no trae quedan a `None`.",
-     "en": "It neither reorders nor filters cells: the `.npy` is already ready. The only thing it does is pick cases (with `cases_idx` **or** with `subset`, never both) and cut `FlCc` and `idx_sort` with that choice. Keys missing from the file are set to `None`."
+     "es": "No reordena ni filtra celdas: el `.npy` ya está listo. Lo único que hace es elegir casos (con `cases_idx` **o** con `subset`, nunca los dos) y recortar con esa elección `FlCc`, `idx_sort` e `idx_sort_nodes`. Las claves que el fichero no trae quedan a `None`.",
+     "en": "It neither reorders nor filters cells: the `.npy` is already ready. The only thing it does is pick cases (with `cases_idx` **or** with `subset`, never both) and cut `FlCc`, `idx_sort` and `idx_sort_nodes` with that choice. Keys missing from the file are set to `None`."
     }
    },
    {
@@ -257,13 +257,13 @@
    },
    {
     "t": "out",
-    "x": "Coord           (8181, 3)\nNodeCoord       None\nFlCc            (4, 2)\nConec           (8181, 4)\nidx_sort        (1, 4, 8181)\nidx_sort_nodes  None\neltype          (12, 8181)\ncellOrder       (12, 8181)\npointOrder      None\n[[0.0222, 1.3858], [1.6097, 1.1917], [3.3815, 1.0789], [4.8525, 1.218]]"
+    "x": "Coord           (8181, 3)\nNodeCoord       (16362, 3)\nFlCc            (4, 2)\nConec           (8181, 4)\nidx_sort        (2, 4, 8181)\nidx_sort_nodes  (2, 4, 16362)\neltype          (8181,)\ncellOrder       (8181,)\npointOrder      (16362,)\n[[0.0222, 1.3858], [1.6097, 1.1917], [3.3815, 1.0789], [4.8525, 1.218]]"
    },
    {
     "t": "md",
     "x": {
-     "es": "`FlCc` e `idx_sort` tienen ya 4 casos, pero `eltype` y `cellOrder` siguen con los 12 del fichero: el reader no los recorta porque espera que no tengan eje de casos, y `save_to_npy` se lo añade. Mezclar `subset` y `cases_idx` es un error explícito:",
-     "en": "`FlCc` and `idx_sort` already have 4 cases, but `eltype` and `cellOrder` keep the file's 12: the reader does not cut them because it expects them to have no case axis, and `save_to_npy` adds one. Mixing `subset` and `cases_idx` is an explicit error:"
+     "es": "`FlCc`, `idx_sort` e `idx_sort_nodes` tienen ya 4 casos; la geometría es la misma para todos y no cambia. Mezclar `subset` y `cases_idx` es un error explícito:",
+     "en": "`FlCc`, `idx_sort` and `idx_sort_nodes` already have 4 cases; the geometry is the same for all of them and does not change. Mixing `subset` and `cases_idx` is an explicit error:"
     }
    },
    {

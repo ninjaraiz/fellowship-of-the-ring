@@ -393,19 +393,21 @@ CELLS = [
 
     # ── save_to_npy ───────────────────────────────────────────────────────
     {'t': 'method', 'name': 'save_to_npy', 'x': {
-        'es': "Guarda un grupo y un stage, para unos casos, en un `.npy`.",
-        'en': "Saves one group and one stage, for some cases, to a `.npy`."}},
+        'es': "Guarda un grupo, uno o varios stages y unos casos en un `.npy` que lee el formato NUMPY.",
+        'en': "Saves one group, one or more stages and some cases to a `.npy` the NUMPY format reads."}},
     {'t': 'md', 'x': {
         'es': "`case_idx` son posiciones **locales** en el `FlCc` del grupo (0 = primer caso "
-              "extraído), no índices de `df_cases`. Todas las estructuras (`FlCc`, `idx_sort`, "
-              "`eltype`, `cellOrder`, `Vars`, `Aux`) salen con esos casos y en ese orden. Los "
-              "escalares se guardan traspuestos, (casos, puntos). Se lee con "
-              "`np.load(..., allow_pickle=True).item()`.",
+              "extraído), no índices de `df_cases`. `FlCc`, `idx_sort`, `idx_sort_nodes`, `Vars` y "
+              "`Aux` salen con esos casos y en ese orden; la geometría (`Coord`, `NodeCoord`, "
+              "`Conec`, `eltype`…) va tal cual, porque es la misma en todos. `stage` admite una "
+              "lista o `'all'`. Los escalares se guardan traspuestos, (casos, puntos). Se abre con "
+              "`FRODO(format='NUMPY', file=…)` o con `np.load(..., allow_pickle=True).item()`.",
         'en': "`case_idx` are **local** positions in the group's `FlCc` (0 = first extracted "
-              "case), not `df_cases` indices. Every structure (`FlCc`, `idx_sort`, `eltype`, "
-              "`cellOrder`, `Vars`, `Aux`) comes out with those cases and in that order. Scalars "
-              "are saved transposed, (cases, points). It is read with "
-              "`np.load(..., allow_pickle=True).item()`."}},
+              "case), not `df_cases` indices. `FlCc`, `idx_sort`, `idx_sort_nodes`, `Vars` and `Aux` "
+              "come out with those cases and in that order; the geometry (`Coord`, `NodeCoord`, "
+              "`Conec`, `eltype`…) goes as is, since it is the same for all of them. `stage` takes "
+              "a list or `'all'`. Scalars are saved transposed, (cases, points). It is opened with "
+              "`FRODO(format='NUMPY', file=…)` or with `np.load(..., allow_pickle=True).item()`."}},
     {'t': 'flow', 'in': ["CADGroup_3, stage 1", 'case_idx (locales)'],
      'op': 'save_to_npy(stage, id_group, filepath, case_idx, ignore_vars)',
      'out': ["<filepath>.npy  →  {'CADGroup_3': {...}}"]},
@@ -414,7 +416,7 @@ CELLS = [
         "db.sets.save_to_npy(stage=1, id_group='3', filepath=f, case_idx=[0, 2], ignore_vars=['GlobalNumber', 'CADGroupID'])\n"
         "g = np.load(f + '.npy', allow_pickle=True).item()['CADGroup_3']\n"
         "print('FlCc', g['FlCc'].round(3).tolist())\n"
-        "for k in ('Coord', 'idx_sort', 'eltype', 'cellOrder'):\n"
+        "for k in ('Coord', 'NodeCoord', 'Conec', 'eltype', 'idx_sort'):\n"
         "    print(f'{k:10s}', g[k].shape)\n"
         "print('Vars', {k: v.shape for k, v in g['Vars']['1'].items()})\n"
         "print('Aux ', {k: v.shape for k, v in g['Aux'].items()})"},

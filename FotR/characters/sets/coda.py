@@ -909,7 +909,7 @@ class CODASets(BaseSets):
         key_new   = f'{key_old}{new_group_suffix}'
         group     = self.db.data_dict[key_old]
         coord     = group['Coord']
-        nodecoord = group['NodeCoord']
+        nodecoord = group.get('NodeCoord')
 
         if bbox is not None and radius_center is not None:
             raise ValueError(
@@ -930,29 +930,32 @@ class CODASets(BaseSets):
         else:
             raise ValueError("Provide either bbox or radius_center.")
 
-        idx_cells  = np.where(mask)[0]
-        conec      = group['Conec'][idx_cells]
-        used_nodes = np.unique(conec[conec >= 0])
-        node_map   = np.full(nodecoord.shape[0], -1, dtype=np.int64)
-        node_map[used_nodes] = np.arange(len(used_nodes))
-
+        idx_cells = np.where(mask)[0]
         new_group: dict = {
-            'Coord':     coord[idx_cells],
-            'NodeCoord': nodecoord[used_nodes],
-            'Conec':     np.where(conec >= 0, node_map[conec], -1),
-            'FlCc':      group['FlCc'],
+            'Coord': coord[idx_cells],
+            'FlCc':  group['FlCc'],
         }
         for attr in ('eltype', 'cellOrder'):
-            if attr in group:
-                new_group[attr] = group[attr][idx_cells]
-        if 'pointOrder' in group:
-            new_group['pointOrder'] = group['pointOrder'][used_nodes]
-        if 'idx_sort' in group:
+            if group.get(attr) is not None:
+                new_group[attr] = np.asarray(group[attr])[idx_cells]
+        if group.get('idx_sort') is not None:
             new_group['idx_sort'] = group['idx_sort'][:, :, idx_cells]
-        if 'idx_sort_nodes' in group:
-            new_group['idx_sort_nodes'] = (
-                group['idx_sort_nodes'][:, :, used_nodes]
-            )
+
+        # Nodes: keep only those the kept cells use, renumbered. Groups
+        # without node geometry (old .npy files) are cropped by cells only.
+        if nodecoord is not None and group.get('Conec') is not None:
+            conec      = np.asarray(group['Conec'])[idx_cells]
+            used_nodes = np.unique(conec[conec >= 0])
+            node_map   = np.full(nodecoord.shape[0], -1, dtype=np.int64)
+            node_map[used_nodes] = np.arange(len(used_nodes))
+            new_group['NodeCoord'] = nodecoord[used_nodes]
+            new_group['Conec'] = np.where(conec >= 0, node_map[conec], -1)
+            if group.get('pointOrder') is not None:
+                new_group['pointOrder'] = group['pointOrder'][used_nodes]
+            if group.get('idx_sort_nodes') is not None:
+                new_group['idx_sort_nodes'] = (
+                    group['idx_sort_nodes'][:, :, used_nodes]
+                )
 
         new_group['Vars'] = {}
         for stage in group.get('Vars', {}):
@@ -1253,7 +1256,7 @@ class CODASets(BaseSets):
 
     def save_to_npy(
         self,
-        stage: Union[int, str],
+        stage: Union[int, str, list, tuple],
         id_group: str,
         filepath: str,
         case_idx: Union[int, list, tuple, str] = 'all',
@@ -1261,157 +1264,73 @@ class CODASets(BaseSets):
         verbose: bool = False,
     ) -> None:
         """
-        Save a stage and group subset of ``data_dict`` to a ``.npy`` file.
+        Save one CADGroup, for some stages and cases, to a ``.npy`` file.
 
-        The saved dict contains ``'Coord'``, ``'FlCc'``, ``'idx_sort'``,
-        ``'Conec'``, ``'eltype'``, ``'cellOrder'``, every field variable of
-        the requested stage (transposed to ``(n_cases, n_points)`` for
-        scalars, exactly as before), and — when present — every auxiliary
-        array from ``'Aux'``. Every one of these structures is restricted
-        to, and ordered by, the exact same ``case_idx`` selection, so that
-        ``Vars``, ``Aux``, ``FlCc`` and the mesh-reordering arrays
-        (``idx_sort`` / ``eltype`` / ``cellOrder``) always describe the
-        same set of cases in the same order.
+        The file holds ``{'CADGroup_<id>': group}`` with the layout that
+        ``FRODO(format='NUMPY', file=...)`` reads, which is the in-memory
+        CODA layout:
 
-        Bugfixes with respect to the previous implementation
-        ------------------------------------------------------
-        This method used to have three related bugs, all stemming from the
-        same root cause: several structures were built from *different*
-        interpretations of "which cases to include", instead of sharing a
-        single, validated case selection.
-
-        1. **``Aux`` was effectively dropped, or could corrupt the output.**
-           The auxiliary arrays used to be merged with
-           ``out[group_key].update(aux_dict)`` — i.e. spliced directly into
-           the *top level* of the saved CADGroup dict (next to
-           ``'Coord'``, ``'FlCc'``, ...) instead of nested under an
-           ``'Aux'`` key. This meant ``out[group_key]['Aux']`` never
-           existed after loading the file (matching the reported "Aux
-           doesn't appear" symptom exactly), and, worse, an auxiliary
-           array whose name collided with an existing top-level key (e.g.
-           an aux array literally named ``'Coord'``) would silently
-           overwrite it. ``Aux`` is now nested under ``'Aux'``, mirroring
-           the in-memory ``data_dict`` layout used everywhere else in
-           ``CODASets`` (``add_to_data_dict``, ``create_jset``, the module
-           docstring's own layout description). In addition, every
-           auxiliary array whose trailing axis size matches the group's
-           total case count is now sliced by ``case_idx`` exactly like
-           ``Vars`` (auxiliary arrays with no case axis at all — e.g. a
-           purely geometric feature of shape ``(n_points,)`` — are kept
-           unfiltered, since they are shared across every case).
-        2. **``IndexError`` when ``case_idx='all'`` (and, in general,
-           whenever ``stage`` was passed as a string).** ``idx_sort``'s
-           leading axis is positionally indexed by an integer stage
-           number (``idx_sort_full[stage, c, :]``), while ``Vars`` is
-           keyed by the *string* form of the stage (``gd['Vars'][str(stage)]``).
-           The previous code used the raw, un-normalised ``stage``
-           argument directly as that positional index; if a caller passed
-           ``stage='0'`` (a perfectly reasonable thing to do — CODA
-           conventions elsewhere, e.g. ``CODASets.create_jset``, accept a
-           string stage), NumPy raised
-           ``IndexError: only integers, slices (:), ...`` because a raw
-           Python ``str`` is not a valid positional index — the case
-           position ``c`` itself was never the problem. ``stage`` is now
-           normalised once, up front, into both an ``int`` (for positional
-           indexing into ``idx_sort``) and its canonical ``str`` form (for
-           the ``Vars`` dict key), and both forms are validated with clear
-           errors before use.
-        3. **``FlCc`` in the saved file ignored ``case_idx`` entirely.**
-           Even when a genuine subset of cases was requested, the previous
-           implementation always wrote the *full*, unfiltered ``FlCc``
-           array, while ``Vars`` / ``idx_sort`` / ``eltype`` / ``cellOrder``
-           were correctly restricted to ``case_idx`` — leaving
-           ``FlCc.shape[0]`` inconsistent with every other structure's case
-           count. ``FlCc`` is now sliced by the same, single ``case_idx``
-           selection as everything else.
-
-        Case selection now also goes through a single, reusable helper —
-        :meth:`_normalise_cases_idx` — instead of the ad hoc, unvalidated
-        handling used previously (which silently accepted out-of-range
-        indices instead of failing clearly). This mirrors, on purpose, the
-        exact same "local, already-extracted case axis" contract used by
-        ``CODAStats._normalise_cases_idx`` (as opposed to
-        ``CODAReader._normalise_cases_idx`` / ``CODAReader._resolve_cases_idx``,
-        which operate on the *global* ``df_cases`` position space,
-        including named subsets). Named subsets are therefore
-        intentionally **not** accepted here: a subset is defined in terms
-        of global ``df_cases`` row positions, while ``save_to_npy``'s
-        ``case_idx`` — like every other CODASets/CODAStats case selector —
-        indexes the *local*, already-extracted case axis of this
-        particular CADGroup (0..``FlCc.shape[0]``-1); translating between
-        the two would require walking through
-        ``CODAReader.active_cases_idx``, which is a larger design change
-        than this bugfix warrants and is deliberately left out.
+        * geometry exactly as stored — ``Coord``, ``eltype``, ``cellOrder``
+          (cell-aligned), ``NodeCoord``, ``pointOrder`` (node-aligned) and
+          ``Conec`` (rows follow ``Coord``, values index ``NodeCoord``),
+          each one only if the group has it;
+        * ``FlCc``, ``idx_sort`` and ``idx_sort_nodes`` restricted to
+          ``case_idx``; the sort indices keep **every** stage axis, so the
+          stage keys of ``Vars`` stay valid positions and the file can be
+          read and saved again for any stage it holds;
+        * ``Vars[str(stage)]`` for each requested stage. Scalars are
+          written as ``(n_cases, n_points)`` (the historical orientation,
+          which the NUMPY reader transposes back); vectors stay
+          ``(n_dim, n_points, n_cases)``;
+        * ``Aux``, nested under ``'Aux'``; arrays whose last axis is the
+          case axis are restricted to ``case_idx``, the rest are copied.
 
         Parameters
         ----------
-        stage : int or str
-            Stage number to export (e.g. ``0`` or ``'0'`` — both are
-            accepted and treated identically).
+        stage : int, str, list, tuple or 'all'
+            Stage(s) whose ``Vars`` are written (``0`` and ``'0'`` are the
+            same). ``'all'`` writes every stage present in ``Vars``.
         id_group : str
             CADGroup identifier string (e.g. ``'3'``).
         filepath : str
             Destination path.  The extension ``.npy`` is appended if absent.
         case_idx : int, list, tuple or 'all'
             Cases to include, as *local* positions into this CADGroup's
-            already-extracted ``FlCc`` (i.e. ``0`` is the first extracted
-            case, not necessarily the first case defined in ``df_cases``).
-            Default ``'all'``.
+            already-extracted ``FlCc`` (``0`` is the first extracted case,
+            not necessarily the first row of ``df_cases``). Named subsets
+            are not accepted: they live in ``df_cases`` positions. Default
+            ``'all'``.
         ignore_vars : list, tuple or None
-            Variable names to exclude from the output. Default None.
+            Variable names to leave out. Default None.
         verbose : bool
-            Print a confirmation message after saving, and, for every
-            ``Aux`` array, the shape actually written.
+            Log what was saved, and the stored shape of every ``Aux`` array.
 
         Raises
         ------
         ValueError
-            If ``id_group`` is not a string, if ``stage`` cannot be
-            interpreted as an integer, or if ``case_idx`` has an
-            unsupported type/string value.
+            If ``id_group`` is not a string, a stage is not an integer, or
+            ``case_idx`` has an unsupported type/value.
         KeyError
-            If ``group_key`` is not present in ``data_dict``, if any of
-            the mesh/case arrays required to build the export
-            (``'FlCc'``, ``'Coord'``, ``'idx_sort'``, ``'eltype'``,
-            ``'cellOrder'``, ``'Conec'``) is missing, or if the requested
-            ``stage`` is not present in ``Vars``.
+            If the group, its ``FlCc``/``Coord`` or a requested stage of
+            ``Vars`` is missing.
         IndexError
-            If ``stage`` is out of bounds for ``idx_sort``'s stage axis,
-            or if ``case_idx`` contains out-of-range positions.
+            If a stage is out of bounds for ``idx_sort`` or ``case_idx``
+            has out-of-range positions.
 
         Examples
         --------
-        Save all cases, all variables (``stage`` as an int)::
+        One stage, every case::
 
-            db.sets.save_to_npy(stage=0, id_group='3', filepath='/out/data')
+            db.sets.save_to_npy(stage=1, id_group='3', filepath='/out/data')
 
-        Save all cases, all variables (``stage`` as a string — this used
-        to raise ``IndexError``, now works identically to the int form)::
-
-            db.sets.save_to_npy(stage='0', id_group='3', filepath='/out/data')
-
-        Save first 50 cases, excluding 'GlobalNumber'::
+        Both stages, three cases, without one variable::
 
             db.sets.save_to_npy(
-                stage=0, id_group='3', filepath='/out/data_50',
-                case_idx=list(range(50)), ignore_vars=['GlobalNumber'],
-                verbose=True,
+                stage='all', id_group='3', filepath='/out/data_3',
+                case_idx=[2, 5, 9], ignore_vars=['GlobalNumber'],
             )
-
-        Every array in the resulting file now shares the same case count
-        and order, including ``Aux`` when present::
-
-            db.sets.save_to_npy(
-                stage=0, id_group='3', filepath='/out/data_subset',
-                case_idx=[2, 5, 9],
-            )
-            loaded = np.load('/out/data_subset.npy', allow_pickle=True).item()
-            g = loaded['CADGroup_3']
-            assert g['FlCc'].shape[0] == 3
-            assert g['idx_sort'].shape[1] == 3
-            if 'Aux' in g:
-                for arr in g['Aux'].values():
-                    assert arr.shape[-1] in (3, arr.shape[-1])  # 3 if case-indexed
+            npy = FRODO(root_dir='/out', format='NUMPY',
+                        file='/out/data_3.npy')
         """
         if not isinstance(id_group, str):
             raise ValueError("id_group must be a string.")
@@ -1423,109 +1342,81 @@ class CODASets(BaseSets):
                 "for this group first."
             )
         gd = self.db.data_dict[group_key]
-
-        for required in ('FlCc', 'Coord', 'idx_sort', 'eltype', 'cellOrder', 'Conec'):
+        for required in ('FlCc', 'Coord'):
             if gd.get(required) is None:
                 raise KeyError(
                     f"'{group_key}' is missing required key '{required}'. "
-                    "Run extract_inputs() (and extract_outputs()) for this "
-                    "group first."
+                    "Run extract_inputs() for this group first."
                 )
 
-        # ── Normalise 'stage' into its int and str forms ────────────────────
-        # idx_sort's leading axis is positionally indexed by an INT; Vars is
-        # keyed by the STR form. Using the raw, un-normalised argument for
-        # positional indexing (as the previous implementation did) is what
-        # produced `IndexError: only integers, slices (:), ...` whenever a
-        # caller passed e.g. stage='0'.
-        try:
-            stage_int = int(stage)
-        except (TypeError, ValueError):
-            raise ValueError(
-                f"stage={stage!r} could not be interpreted as an integer "
-                "stage index."
-            )
-        stage_str = str(stage_int)
-
-        idx_sort_full = gd['idx_sort']
-        if not (0 <= stage_int < idx_sort_full.shape[0]):
-            raise IndexError(
-                f"stage {stage_int} is out of bounds for idx_sort with "
-                f"{idx_sort_full.shape[0]} stage(s) available."
-            )
-
-        if 'Vars' not in gd or stage_str not in gd['Vars']:
+        # ── Stages: int positions for idx_sort, str keys for Vars ──────────
+        available = list(gd.get('Vars', {}))
+        if isinstance(stage, str) and stage.lower() == 'all':
+            stages = available
+        else:
+            stages = list(stage) if isinstance(stage, (list, tuple)) else [stage]
+        stage_strs = []
+        for s in stages:
+            try:
+                s_int = int(s)
+            except (TypeError, ValueError):
+                raise ValueError(
+                    f"stage={s!r} could not be interpreted as an integer "
+                    "stage index."
+                )
+            if gd.get('idx_sort') is not None and not (
+                0 <= s_int < np.asarray(gd['idx_sort']).shape[0]
+            ):
+                raise IndexError(
+                    f"stage {s_int} is out of bounds for idx_sort with "
+                    f"{np.asarray(gd['idx_sort']).shape[0]} stage(s)."
+                )
+            if str(s_int) not in available:
+                raise KeyError(
+                    f"Stage '{s_int}' not found in '{group_key}'['Vars']. "
+                    f"Available stages: {available}."
+                )
+            stage_strs.append(str(s_int))
+        if not stage_strs:
             raise KeyError(
-                f"Stage '{stage_str}' not found in '{group_key}'['Vars']. "
-                f"Available stages: {list(gd.get('Vars', {}))}."
+                f"'{group_key}' has no stage in 'Vars' to save. Run "
+                "extract_outputs() first."
             )
-        stage_vars = gd['Vars'][stage_str]
 
-        # ── Case selection: single, validated, reused for every structure ───
-        n_cases_total   = gd['FlCc'].shape[0]
-        case_idx_input  = case_idx
-        case_idx        = self._normalise_cases_idx(case_idx, n_cases_total)
-        all_cases       = (
-            isinstance(case_idx_input, str)
-            and case_idx_input.lower() == 'all'
-        )
-
-        ncases  = len(case_idx)
+        # ── One validated case selection, reused for every structure ───────
+        n_cases_total = gd['FlCc'].shape[0]
+        all_cases = isinstance(case_idx, str) and case_idx.lower() == 'all'
+        case_idx = self._normalise_cases_idx(case_idx, n_cases_total)
         npoints = gd['Coord'].shape[0]
 
-        # ── Mesh-reordering arrays (idx_sort / eltype / cellOrder) ──────────
-        idx_sort  = np.zeros((ncases, npoints), dtype=np.int32)
-        eltype    = np.zeros((ncases, npoints), dtype=np.int32)
-        cellOrder = np.zeros((ncases, npoints), dtype=np.int32)
-        for ci, c in enumerate(case_idx):
-            sorter        = idx_sort_full[stage_int, c, :]
-            idx_sort[ci]  = sorter
-            eltype[ci]    = gd['eltype'][sorter]
-            cellOrder[ci] = gd['cellOrder'][sorter]
+        group_out: dict = {'FlCc': np.asarray(gd['FlCc'])[case_idx]}
+        for k in ('Coord', 'NodeCoord', 'Conec', 'eltype', 'cellOrder',
+                  'pointOrder'):
+            if gd.get(k) is not None:
+                group_out[k] = np.asarray(gd[k]).copy()
+        for k in ('idx_sort', 'idx_sort_nodes'):
+            if gd.get(k) is not None:
+                group_out[k] = np.asarray(gd[k])[:, case_idx, :]
 
-        group_out: dict = {
-            'Coord':     gd['Coord'],
-            'FlCc':      gd['FlCc'][case_idx],
-            'idx_sort':  np.expand_dims(idx_sort, axis=0),
-            # ↑ keeps the (n_stages=1, n_cases, n_points) layout: only one
-            # stage is ever printed here, but that stage still occupies
-            # axis 0, mirroring the full idx_sort layout produced by
-            # CODAReader.extract_inputs.
-            'Conec':     gd['Conec'],
-            'eltype':    eltype,
-            'cellOrder': cellOrder,
-        }
+        group_out['Vars'] = {}
+        for s in stage_strs:
+            out_vars = group_out['Vars'][s] = {}
+            for var_name, var_data in gd['Vars'][s].items():
+                if ignore_vars and var_name in ignore_vars:
+                    continue
+                var_data = np.asarray(var_data)
+                if var_data.ndim == 2 and var_data.shape[0] == npoints:
+                    out_vars[var_name] = np.transpose(var_data[:, case_idx])
+                elif var_data.ndim == 3 and var_data.shape[1] == npoints:
+                    out_vars[var_name] = var_data[:, :, case_idx]
+                else:
+                    log.info(
+                        "[CODASets.save_to_npy] Skipping variable '%s': "
+                        "shape %s does not match (n_points, n_cases) / "
+                        "(n_dim, n_points, n_cases) for npoints=%s.",
+                        var_name, var_data.shape, npoints,
+                    )
 
-        # ── Vars: unchanged slicing/orientation, now built on the shared,
-        #    validated case_idx (previously already correct here — the bug
-        #    was elsewhere — but now explicitly guaranteed to be the same
-        #    selection as every other structure). ───────────────────────────
-        group_out['Vars'] = {stage_str: {}}
-        for var_name, var_data in stage_vars.items():
-            if ignore_vars and var_name in ignore_vars:
-                continue
-            if var_data.ndim == 2 and var_data.shape[0] == npoints:
-                group_out['Vars'][stage_str][var_name] = np.transpose(
-                    var_data[:, case_idx]
-                )
-            elif var_data.ndim == 3 and var_data.shape[1] == npoints:
-                group_out['Vars'][stage_str][var_name] = var_data[:, :, case_idx]
-            elif verbose:
-                log.info(
-                    "[CODASets.save_to_npy] Skipping variable '%s': "
-                    "shape %s does not match the expected "
-                    "(n_points, n_cases) / (n_dim, n_points, n_cases) layout "
-                    "for npoints=%s.",
-                    var_name, var_data.shape, npoints,
-                )
-
-        # ── Aux: nested under 'Aux' (not spliced into the top level), and
-        #    sliced by the same case_idx whenever the array actually has a
-        #    case axis (trailing axis size == n_cases_total). Auxiliary
-        #    arrays with no case axis (shared across every case, e.g. pure
-        #    geometry) are kept unfiltered, matching the "(n_points,) or
-        #    (n_points, n_cases)" contract documented in
-        #    CODASets.add_to_data_dict / BaseSets.add_aux. ────────────────
         aux_dict = gd.get('Aux', {})
         if aux_dict:
             group_out['Aux'] = {}
@@ -1541,15 +1432,13 @@ class CODASets(BaseSets):
                         aux_name, group_out['Aux'][aux_name].shape,
                     )
 
-        out = {group_key: group_out}
-
         if not filepath.endswith('.npy'):
             filepath += '.npy'
-        np.save(filepath, out, allow_pickle=True)
+        np.save(filepath, {group_key: group_out}, allow_pickle=True)
 
         if verbose:
             label = 'all cases' if all_cases else f'cases {case_idx}'
-            log.info("\nSaved %s to %s", label, filepath)
+            log.info("Saved %s, stages %s, to %s", label, stage_strs, filepath)
 
     def save_to_h5(
         self,

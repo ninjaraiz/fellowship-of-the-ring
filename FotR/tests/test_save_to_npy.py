@@ -75,12 +75,16 @@ def _install_stub_modules():
     sets_pkg = mk('FotR.characters.sets')
     sets_pkg.__path__ = [os.path.join(root, 'characters', 'sets')]
 
-    base_mod = mk('FotR.characters.sets.base')
-    if not hasattr(base_mod, 'BaseSets'):
-        class _BaseSets:
-            def __init__(self, db):
-                self.db = db
-        base_mod.BaseSets = _BaseSets
+    # The real BaseSets: save_to_npy relies on its shared helpers
+    # (_normalise_cases_idx); its own imports are light (SAM is stubbed).
+    base_name = 'FotR.characters.sets.base'
+    if not hasattr(sys.modules.get(base_name), 'BaseSets'):
+        spec = importlib.util.spec_from_file_location(
+            base_name, os.path.join(root, 'characters', 'sets', 'base.py')
+        )
+        base_mod = importlib.util.module_from_spec(spec)
+        sys.modules[base_name] = base_mod
+        spec.loader.exec_module(base_mod)
 
     # Trivial pyLOM stand-in: sets/coda.py binds `SMEAGOL = lazy_module('pyLOM')`,
     # used by create_pylom_mesh / create_NN_pylom and never by save_to_npy, so

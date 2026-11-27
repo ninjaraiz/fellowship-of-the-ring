@@ -4,26 +4,26 @@ INTRO = {
     'es': "Las estadísticas de una base NUMPY son las de CODA: la clase es `CODAStats` y solo lee "
           "`Coord`, `FlCc` y `Vars` de `data_dict`, que el `.npy` sí trae. Por eso aquí todo "
           "funciona igual que en CODA; la explicación completa de cada método está en la pestaña "
-          "CODA. Lo único propio de NUMPY es que `save_to_npy` guarda **una** etapa por fichero: "
-          "para comparar etapas hay que montar un `.npy` con dos.",
+          "CODA. Para comparar etapas, el `.npy` tiene que llevar las dos: `save_to_npy(stage='all')` "
+          "las escribe en un solo fichero.",
     'en': "The statistics of a NUMPY base are CODA's: the class is `CODAStats` and it only reads "
           "`Coord`, `FlCc` and `Vars` from `data_dict`, which the `.npy` does carry. So everything "
-          "here works as in CODA; the full explanation of each method is in the CODA tab. The only "
-          "NUMPY-specific point is that `save_to_npy` stores **one** stage per file: comparing "
-          "stages needs a `.npy` with two.",
+          "here works as in CODA; the full explanation of each method is in the CODA tab. To "
+          "compare stages, the `.npy` must carry both: `save_to_npy(stage='all')` writes them into "
+          "one file.",
 }
 
 DATASETS = [
     {'id': 'rans5', 'x': {
-        'es': "`data_TIFON/rans5`, grupo 3, 20 casos (uno de cada 14), etapas 0 y 1 unidas en un "
-              "solo `.npy` (con `metadata/cases_metadata.json`), en una carpeta temporal.",
-        'en': "`data_TIFON/rans5`, group 3, 20 cases (one every 14), stages 0 and 1 joined in a "
-              "single `.npy` (with `metadata/cases_metadata.json`), in a temporary folder."}},
+        'es': "`data_TIFON/rans5`, grupo 3, 20 casos (uno de cada 14), etapas 0 y 1 en un solo "
+              "`.npy` (con `metadata/cases_metadata.json`), en una carpeta temporal.",
+        'en': "`data_TIFON/rans5`, group 3, 20 cases (one every 14), stages 0 and 1 in a single "
+              "`.npy` (with `metadata/cases_metadata.json`), in a temporary folder."}},
     {'id': 'transonic', 'x': {
         'es': "`data_TIFON/rans3_transonic_1`, grupo 3, 8 casos (uno de cada 10), solo la etapa 1, "
-              "tal como la escribe `save_to_npy`.",
+              "(`save_to_npy(stage=1)`).",
         'en': "`data_TIFON/rans3_transonic_1`, group 3, 8 cases (one every 10), stage 1 only, as "
-              "`save_to_npy` writes it."}},
+              "(`save_to_npy(stage=1)`)."}},
 ]
 
 R5 = "'/home/m.jaraiz/Documentos/DATASETS/data_TIFON/rans5'"
@@ -31,16 +31,14 @@ T1 = "'/home/m.jaraiz/Documentos/DATASETS/data_TIFON/rans3_transonic_1'"
 
 CELLS = [
     {'t': 'md', 'x': {
-        'es': "**Preparación: un `.npy` con dos etapas.** `save_to_npy` se llama una vez por etapa. "
-              "Los dos ficheros tienen la misma geometría y los mismos casos, así que basta juntar "
-              "sus `Vars` y apilar sus `idx_sort` (un eje por etapa) en un solo diccionario. El "
-              "formato NUMPY admite varias etapas en `Vars`; es `save_to_npy` el que escribe una.",
-        'en': "**Setup: a `.npy` with two stages.** `save_to_npy` is called once per stage. Both "
-              "files have the same geometry and cases, so it is enough to join their `Vars` and "
-              "stack their `idx_sort` (one axis per stage) in a single dict. The NUMPY format allows "
-              "several stages in `Vars`; it is `save_to_npy` that writes one."}},
-    {'t': 'flow', 'in': ['save_to_npy(stage=0) → s0.npy', 'save_to_npy(stage=1) → s1.npy'],
-     'op': "np.save({'CADGroup_3': {…, 'Vars': {'0': …, '1': …}}})",
+        'es': "**Preparación: un `.npy` con dos etapas.** Se extraen las dos etapas en CODA y "
+              "`save_to_npy(stage='all')` las guarda juntas: `Vars` con las claves `'0'` y `'1'` e "
+              "`idx_sort` con un eje por etapa.",
+        'en': "**Setup: a `.npy` with two stages.** Both stages are extracted in CODA and "
+              "`save_to_npy(stage='all')` stores them together: `Vars` with keys `'0'` and `'1'` "
+              "and `idx_sort` with one axis per stage."}},
+    {'t': 'flow', 'in': ["Vars['0'] · Vars['1'] en CODA"],
+     'op': "save_to_npy(stage='all', id_group='3', …)",
      'out': ['rans5_g3_s01.npy', "FRODO(format='NUMPY')  con dos etapas"]},
     {'t': 'code', 'ds': 'rans5', 'x':
         "import os, json, tempfile\n"
@@ -52,14 +50,9 @@ CELLS = [
         "casos = list(range(0, 280, 14))                 # 20 casos\n"
         "coda.extract_inputs(id_groups=(3,), cases_idx=casos, vtu_type='surface')\n"
         "for etapa in (0, 1):\n"
-        "    coda.extract_outputs(stage=etapa, id_groups=(3,), cases_idx=casos, vtu_type='surface',\n"
+        "    coda.extract_outputs(stage=etapa, id_groups=(3,), vtu_type='surface',\n"
         "                         var_name_excluded=['GlobalNumber', 'CADGroupID'])\n"
-        "    coda.sets.save_to_npy(stage=etapa, id_group='3', filepath=os.path.join(tmp, f's{etapa}'))\n\n"
-        "s0, s1 = (np.load(os.path.join(tmp, f's{e}.npy'), allow_pickle=True).item()['CADGroup_3']\n"
-        "          for e in (0, 1))\n"
-        "juntos = dict(s1, Vars={'0': s0['Vars']['0'], '1': s1['Vars']['1']},\n"
-        "              idx_sort=np.concatenate([s0['idx_sort'], s1['idx_sort']]))\n"
-        "np.save(os.path.join(tmp, 'rans5_g3_s01.npy'), {'CADGroup_3': juntos}, allow_pickle=True)\n"
+        "coda.sets.save_to_npy(stage='all', id_group='3', filepath=os.path.join(tmp, 'rans5_g3_s01'))\n"
         "os.makedirs(os.path.join(tmp, 'metadata'))\n"
         "with open(os.path.join(tmp, 'metadata', 'cases_metadata.json'), 'w') as fh:\n"
         "    json.dump({'design_vars': ['aoa', 'mach']}, fh)\n\n"
@@ -68,7 +61,7 @@ CELLS = [
         "for etapa in (0, 1):\n"
         "    npy.extract_outputs(stage=etapa, id_groups='3')\n"
         "print(type(npy.stats).__name__, '|', npy.sim_metadata['CADGroup_3']['stages'],\n"
-        "      '|', juntos['idx_sort'].shape)"},
+        "      '|', npy.data_dict['CADGroup_3']['idx_sort'].shape)"},
     {'t': 'code', 'ds': 'transonic', 'x':
         "tmp2 = tempfile.mkdtemp()\n"
         f"coda2 = FRODO(root_dir={T1}, format='CODA')\n"
@@ -81,21 +74,6 @@ CELLS = [
         "npy2.extract_inputs(id_groups='3')\n"
         "npy2.extract_outputs(stage=1, id_groups='3')\n"
         "print(npy2.sim_metadata['CADGroup_3']['stages'], npy2.data_dict['CADGroup_3']['FlCc'].shape)"},
-
-    {'t': 'md', 'x': {
-        'es': "Esta base de dos etapas sirve también para comprobar lo que dice la pestaña `sets`: "
-              "aunque `idx_sort` tenga ya las dos etapas, volver a escribirla con `save_to_npy` "
-              "falla, porque `eltype` llega con forma `(n_casos, n_puntos)` y se indexa como "
-              "`(n_puntos,)`.",
-        'en': "This two-stage base also serves to check what the `sets` tab says: although "
-              "`idx_sort` now has both stages, writing it again with `save_to_npy` fails, because "
-              "`eltype` arrives with shape `(n_cases, n_points)` and is indexed as `(n_points,)`."}},
-    {'t': 'code', 'ds': 'rans5', 'x':
-        "print('eltype', npy.data_dict['CADGroup_3']['eltype'].shape)\n"
-        "try:\n"
-        "    npy.sets.save_to_npy(stage=0, id_group='3', filepath=os.path.join(tmp, 'otra_vez'))\n"
-        "except IndexError as err:\n"
-        "    print('IndexError:', err)"},
 
     # ── compute_stats ─────────────────────────────────────────────────────
     {'t': 'method', 'name': 'compute_stats', 'x': {
@@ -150,9 +128,9 @@ CELLS = [
         "print(r['global'][['mean', 'std', 'min', 'max', 'n_cases']].to_string(float_format='%.4f'))\n"
         "print(r['per_case'][['mean', 'max', 'test_pvalue']].head(5).to_string(float_format='%.3g'))"},
     {'t': 'md', 'x': {
-        'es': "Con una sola etapa en el fichero (el `.npy` de `save_to_npy`) no hay pareja que "
+        'es': "Con una sola etapa en el fichero (`transonic`, `save_to_npy(stage=1)`) no hay pareja que "
               "comparar:",
-        'en': "With a single stage in the file (the `save_to_npy` `.npy`) there is no pair to "
+        'en': "With a single stage in the file (`transonic`, `save_to_npy(stage=1)`) there is no pair to "
               "compare:"}},
     {'t': 'code', 'ds': 'transonic', 'x':
         "try:\n"

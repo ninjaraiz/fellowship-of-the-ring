@@ -740,6 +740,120 @@ def test_coda_change_order_coord_keeps_the_group_consistent(mixed_cell_root):
         db.sets.change_order_coord("3", [0, 0, 1, 2], new_nodes_order=perm_nodes)
 
 
+def test_save_to_npy_round_trip_keeps_geometry_and_can_be_saved_again(
+    mixed_cell_root, tmp_path,
+):
+    """CODA -> .npy -> NUMPY -> .npy -> NUMPY keeps one consistent group.
+
+    save_to_npy used to drop NodeCoord/idx_sort_nodes/pointOrder, write
+    eltype/cellOrder per case and keep a single idx_sort stage under the
+    original stage key, so a NUMPY base could not be saved again, cropped,
+    reordered or exported to pyLOM.
+    """
+    db = FRODO(root_dir=mixed_cell_root, format="CODA", initial_parse=True)
+    db.extract_inputs(id_groups=(3,), cases_idx="all")
+    db.extract_outputs(stage=0, id_groups=(3,))
+    src = db.data_dict["CADGroup_3"]
+    first = str(tmp_path / "first")
+    db.sets.save_to_npy(stage="all", id_group="3", filepath=first)
+
+    npy = FRODO(root_dir=str(tmp_path), format="NUMPY", file=first + ".npy")
+    assert npy.reader.metadata["design_vars"] == ["dv_0"]
+    npy.extract_inputs(id_groups="3")
+    npy.extract_outputs(stage=0, id_groups="3")
+    grp = npy.data_dict["CADGroup_3"]
+    for k in ("Coord", "NodeCoord", "Conec", "eltype", "cellOrder",
+              "pointOrder", "idx_sort", "idx_sort_nodes"):
+        assert np.array_equal(grp[k], src[k]), k
+    assert np.array_equal(
+        grp["Vars"]["0"]["Pressure"], src["Vars"]["0"]["Pressure"]
+    )
+
+    second = str(tmp_path / "second")
+    npy.sets.save_to_npy(stage=0, id_group="3", filepath=second)
+    again = FRODO(root_dir=str(tmp_path), format="NUMPY", file=second + ".npy")
+    again.extract_inputs(id_groups="3")
+    g2 = again.data_dict["CADGroup_3"]
+    assert np.array_equal(g2["Conec"], src["Conec"])
+
+    npy.sets.change_order_coord("3", "centroid")
+    npy.sets.crop_bounding_box(
+        id_group="3", bbox=[[0.6, 2.0], [0.0, 2.0], [-1.0, 1.0]],
+        new_group_suffix="_right",
+    )
+    for key in ("CADGroup_3", "CADGroup_3_right"):
+        g = npy.data_dict[key]
+        assert np.allclose(
+            _centroids_from_conec(g["Conec"], g["NodeCoord"]), g["Coord"]
+        )
+
+
+def test_numpy_reader_reads_the_old_save_to_npy_layout(tmp_path):
+    """Old files: eltype/cellOrder per case and no node geometry."""
+    n_cases, n_points = 3, 4
+    old = {"CADGroup_3": {
+        "Coord": np.arange(12, dtype=float).reshape(n_points, 3),
+        "FlCc": np.arange(n_cases, dtype=float)[:, None],
+        "idx_sort": np.tile(np.arange(n_points), (1, n_cases, 1)),
+        "Conec": np.zeros((n_points, 4), dtype=int),
+        "eltype": np.full((n_cases, n_points), 9),
+        "cellOrder": np.tile(np.arange(n_points)[::-1], (n_cases, 1)),
+        "Vars": {"1": {"Pressure": np.ones((n_cases, n_points))}},
+    }}
+    path = str(tmp_path / "old.npy")
+    np.save(path, old, allow_pickle=True)
+
+    npy = FRODO(root_dir=str(tmp_path), format="NUMPY", file=path)
+    npy.extract_inputs(id_groups="3", cases_idx=[0, 2])
+    grp = npy.data_dict["CADGroup_3"]
+    assert grp["eltype"].tolist() == [9] * n_points
+    assert grp["cellOrder"].tolist() == list(range(n_points))
+    npy.extract_outputs(stage=1, id_groups="3")
+    npy.sets.crop_bounding_box(
+        id_group="3", bbox=[[0.0, 4.0], [0.0, 20.0], [0.0, 20.0]],
+        new_group_suffix="_c",
+    )
+    assert npy.data_dict["CADGroup_3_c"]["Coord"].shape[0] == 2
+    npy.sets.save_to_npy(stage=1, id_group="3", filepath=str(tmp_path / "new"))
+
+
+def test_coda_extract_outputs_follows_the_cases_of_extract_inputs(tmp_path):
+    """extract_outputs reads the cases extract_inputs used, in its order.
+
+    It used to read every case of df_cases by default and to index idx_sort
+    by the position in its own case list, so another selection gave
+    IndexError or, silently, the sorter of a different case.
+    """
+    root = tmp_path / "two"
+    (root / "metadata").mkdir(parents=True)
+    xx, yy = np.meshgrid(np.arange(3.0), np.arange(2.0))
+    points = np.column_stack([xx.ravel(), yy.ravel(), np.zeros(6)])
+    cells = [4, 0, 1, 4, 3, 4, 1, 2, 5, 4]
+    for k, folder in enumerate(("k0", "k1")):
+        (root / "outputs" / folder).mkdir(parents=True)
+        grid = pyvista.UnstructuredGrid(
+            np.array(cells), np.array([pyvista.CellType.QUAD] * 2), points
+        )
+        grid.cell_data["CADGroupID"] = np.array([3, 3])
+        grid.cell_data["Pressure"] = np.array([0.0, 1.0]) + 10 * k
+        _write_stage(str(root / "outputs" / folder), 0, grid)
+    with open(root / "metadata" / "cases_metadata.json", "w") as fh:
+        json.dump({
+            "eq_type": "rans", "folder_fmt": "k{k:g}",
+            "design_vars": ["k"], "num_stages": 1,
+            "df_cases": {"k": [0.0, 1.0], "folder": ["k0", "k1"]},
+        }, fh)
+
+    db = FRODO(root_dir=str(root), format="CODA", initial_parse=True)
+    db.extract_inputs(id_groups=(3,), cases_idx=[1])
+    db.extract_outputs(stage=0, id_groups=(3,))
+    p = db.data_dict["CADGroup_3"]["Vars"]["0"]["Pressure"]
+    assert p.shape == (2, 1) and sorted(p[:, 0]) == [10.0, 11.0]
+
+    with pytest.raises(ValueError, match="extract_inputs"):
+        db.extract_outputs(stage=0, id_groups=(3,), cases_idx=[0, 1])
+
+
 def test_vtk_to_pylom_eltype_map():
     from FotR.characters.sets.coda import _vtk_to_pylom_eltype
 
@@ -757,7 +871,9 @@ def test_coda_create_pylom_mesh_matches_the_stored_geometry(mixed_cell_root):
     as mesh points.
     """
     pylom = pytest.importorskip("pyLOM")
-    if not hasattr(pylom, "PartitionTable"):   # empty namespace package
+    # Skip an empty namespace package and the stand-in that
+    # test_save_to_npy.py registers in sys.modules (neither has a __file__).
+    if getattr(pylom, "__file__", None) is None:
         pytest.skip("pyLOM is not installed")
     db = FRODO(root_dir=mixed_cell_root, format="CODA", initial_parse=True)
     db.extract_inputs(id_groups=(3,), cases_idx="all")

@@ -461,11 +461,17 @@ gravedad:
   (antes pasaba los centroides), sin eje de caso, órdenes identidad y tabla VTK→pyLOM completa
   (`_vtk_to_pylom_eltype`, también en `create_NN_pylom`). Probado en superficie y volumen
   (hexaedros + prismas) de `rans5`.
-* **`CODASets.save_to_npy`** guarda `eltype`/`cellOrder` por caso y no guarda `NodeCoord`,
-  `idx_sort_nodes` ni `pointOrder`: sobre una base NUMPY fallan `save_to_npy`,
-  `change_order_coord`, `crop_bounding_box`, `save_to_h5` (deja un `.h5` a medias) y
-  `create_NN_pylom`. `NUMPYReader.extract_inputs` no recorta `eltype`/`cellOrder` por casos;
-  sin `cases_metadata.json`, `design_vars=None` rompe `create_jset`.
+* ✅ **`CODASets.save_to_npy`** — arreglado: escribe el layout que documenta `NUMPYReader` (geometría
+  tal cual, con `NodeCoord`/`Conec`/`pointOrder`; `idx_sort`/`idx_sort_nodes` con todos los stages y
+  los casos recortados; `stage` admite lista o `'all'`). `NUMPYReader` expone `design_vars`
+  (`dv_0`…) sin `cases_metadata.json` y sigue leyendo los `.npy` antiguos (`eltype` por caso →
+  primera fila, `cellOrder` → identidad, `idx_sort` de un stage → repetido). Sobre una base NUMPY ya
+  funcionan `save_to_npy`, `change_order_coord`, `crop_bounding_box` (también sin nodos),
+  `save_to_h5`, `create_jset`, `create_pylom_mesh` y `create_NN_pylom`.
+* ✅ **`CODAReader.extract_outputs` no seguía los casos de `extract_inputs`** (salió al probar lo
+  anterior): por defecto leía todos los de `df_cases` e indexaba `idx_sort` por la posición en su
+  propia lista (`IndexError`, o el ordenador de otro caso en silencio). Ahora `'all'` = los casos de
+  `extract_inputs` y otra selección distinta da `ValueError`.
 * **`SAM.Weapons.compute_3dgrad_greengauss` da gradientes erróneos** (normal con el sentido
   cambiado, l. ~3394; longitud de cara multiplicada dos veces, l. ~3418).
 * **`id_groups` entero** (`extract_inputs`/`extract_outputs` de CODA y CODA_SINGLE): `TypeError`

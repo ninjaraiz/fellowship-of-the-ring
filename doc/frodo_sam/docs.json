@@ -5304,12 +5304,12 @@
                   {
                     "name": "cases_idx",
                     "type": "list, tuple, int or 'all'",
-                    "desc": "Subset of cases. Default 'all'. Ignored (and must be left at its default) when ``subset`` is given."
+                    "desc": "Cases to read. Default 'all', which means **the cases ``extract_inputs`` used for each group** (not every case of ``df_cases``). An explicit selection must name the same cases (any order); outputs are always stored in the order of ``extract_inputs``, next to ``FlCc`` and ``idx_sort``."
                   },
                   {
                     "name": "subset",
                     "type": "str or None",
-                    "desc": "Name of a subset previously defined via :meth:`define_subset`. Same semantics as in :meth:`extract_inputs`. **Must match** whatever selection (``cases_idx`` or ``subset``) was used in the matching ``extract_inputs`` call for the same ``id_groups``, since this method reuses the ``idx_sort`` array built there and indexes it positionally by case order. Default None."
+                    "desc": "Name of a subset previously defined via :meth:`define_subset`, with the same rule as ``cases_idx``. Default None."
                   },
                   {
                     "name": "var_name_excluded",
@@ -5332,7 +5332,7 @@
                   {
                     "name": "",
                     "type": "ValueError",
-                    "desc": "If both ``subset`` and a non-default ``cases_idx`` are given."
+                    "desc": "If both ``subset`` and a non-default ``cases_idx`` are given, or if the selection is not the set of cases ``extract_inputs`` used for a group."
                   },
                   {
                     "name": "",
@@ -9076,18 +9076,18 @@
               "id": "CODASets.save_to_npy",
               "class": "CODASets",
               "name": "save_to_npy",
-              "signature": "save_to_npy(stage: Union[int, str], id_group: str, filepath: str, case_idx: Union[int, list, tuple, str] = 'all', ignore_vars: Union[list, tuple, None] = None, verbose: bool = False)",
+              "signature": "save_to_npy(stage: Union[int, str, list, tuple], id_group: str, filepath: str, case_idx: Union[int, list, tuple, str] = 'all', ignore_vars: Union[list, tuple, None] = None, verbose: bool = False)",
               "returns": "None",
               "kind": "method",
               "is_private": false,
               "doc": {
-                "summary": "Save a stage and group subset of ``data_dict`` to a ``.npy`` file.",
-                "description": "The saved dict contains ``'Coord'``, ``'FlCc'``, ``'idx_sort'``,\n``'Conec'``, ``'eltype'``, ``'cellOrder'``, every field variable of\nthe requested stage (transposed to ``(n_cases, n_points)`` for\nscalars, exactly as before), and — when present — every auxiliary\narray from ``'Aux'``. Every one of these structures is restricted\nto, and ordered by, the exact same ``case_idx`` selection, so that\n``Vars``, ``Aux``, ``FlCc`` and the mesh-reordering arrays\n(``idx_sort`` / ``eltype`` / ``cellOrder``) always describe the\nsame set of cases in the same order.",
+                "summary": "Save one CADGroup, for some stages and cases, to a ``.npy`` file.",
+                "description": "The file holds ``{'CADGroup_<id>': group}`` with the layout that\n``FRODO(format='NUMPY', file=...)`` reads, which is the in-memory\nCODA layout:\n\n* geometry exactly as stored — ``Coord``, ``eltype``, ``cellOrder``\n  (cell-aligned), ``NodeCoord``, ``pointOrder`` (node-aligned) and\n  ``Conec`` (rows follow ``Coord``, values index ``NodeCoord``),\n  each one only if the group has it;\n* ``FlCc``, ``idx_sort`` and ``idx_sort_nodes`` restricted to\n  ``case_idx``; the sort indices keep **every** stage axis, so the\n  stage keys of ``Vars`` stay valid positions and the file can be\n  read and saved again for any stage it holds;\n* ``Vars[str(stage)]`` for each requested stage. Scalars are\n  written as ``(n_cases, n_points)`` (the historical orientation,\n  which the NUMPY reader transposes back); vectors stay\n  ``(n_dim, n_points, n_cases)``;\n* ``Aux``, nested under ``'Aux'``; arrays whose last axis is the\n  case axis are restricted to ``case_idx``, the rest are copied.",
                 "params": [
                   {
                     "name": "stage",
-                    "type": "int or str",
-                    "desc": "Stage number to export (e.g. ``0`` or ``'0'`` — both are accepted and treated identically)."
+                    "type": "int, str, list, tuple or 'all'",
+                    "desc": "Stage(s) whose ``Vars`` are written (``0`` and ``'0'`` are the same). ``'all'`` writes every stage present in ``Vars``."
                   },
                   {
                     "name": "id_group",
@@ -9102,17 +9102,17 @@
                   {
                     "name": "case_idx",
                     "type": "int, list, tuple or 'all'",
-                    "desc": "Cases to include, as *local* positions into this CADGroup's already-extracted ``FlCc`` (i.e. ``0`` is the first extracted case, not necessarily the first case defined in ``df_cases``). Default ``'all'``."
+                    "desc": "Cases to include, as *local* positions into this CADGroup's already-extracted ``FlCc`` (``0`` is the first extracted case, not necessarily the first row of ``df_cases``). Named subsets are not accepted: they live in ``df_cases`` positions. Default ``'all'``."
                   },
                   {
                     "name": "ignore_vars",
                     "type": "list, tuple or None",
-                    "desc": "Variable names to exclude from the output. Default None."
+                    "desc": "Variable names to leave out. Default None."
                   },
                   {
                     "name": "verbose",
                     "type": "bool",
-                    "desc": "Print a confirmation message after saving, and, for every ``Aux`` array, the shape actually written."
+                    "desc": "Log what was saved, and the stored shape of every ``Aux`` array."
                   }
                 ],
                 "returns": [],
@@ -9120,29 +9120,25 @@
                   {
                     "name": "",
                     "type": "ValueError",
-                    "desc": "If ``id_group`` is not a string, if ``stage`` cannot be interpreted as an integer, or if ``case_idx`` has an unsupported type/string value."
+                    "desc": "If ``id_group`` is not a string, a stage is not an integer, or ``case_idx`` has an unsupported type/value."
                   },
                   {
                     "name": "",
                     "type": "KeyError",
-                    "desc": "If ``group_key`` is not present in ``data_dict``, if any of the mesh/case arrays required to build the export (``'FlCc'``, ``'Coord'``, ``'idx_sort'``, ``'eltype'``, ``'cellOrder'``, ``'Conec'``) is missing, or if the requested ``stage`` is not present in ``Vars``."
+                    "desc": "If the group, its ``FlCc``/``Coord`` or a requested stage of ``Vars`` is missing."
                   },
                   {
                     "name": "",
                     "type": "IndexError",
-                    "desc": "If ``stage`` is out of bounds for ``idx_sort``'s stage axis, or if ``case_idx`` contains out-of-range positions."
+                    "desc": "If a stage is out of bounds for ``idx_sort`` or ``case_idx`` has out-of-range positions."
                   }
                 ],
                 "attributes": [],
                 "methods": [],
                 "text_sections": [
                   {
-                    "title": "Bugfixes with respect to the previous implementation",
-                    "text": "This method used to have three related bugs, all stemming from the\nsame root cause: several structures were built from *different*\ninterpretations of \"which cases to include\", instead of sharing a\nsingle, validated case selection.\n\n1. **``Aux`` was effectively dropped, or could corrupt the output.**\n   The auxiliary arrays used to be merged with\n   ``out[group_key].update(aux_dict)`` — i.e. spliced directly into\n   the *top level* of the saved CADGroup dict (next to\n   ``'Coord'``, ``'FlCc'``, ...) instead of nested under an\n   ``'Aux'`` key. This meant ``out[group_key]['Aux']`` never\n   existed after loading the file (matching the reported \"Aux\n   doesn't appear\" symptom exactly), and, worse, an auxiliary\n   array whose name collided with an existing top-level key (e.g.\n   an aux array literally named ``'Coord'``) would silently\n   overwrite it. ``Aux`` is now nested under ``'Aux'``, mirroring\n   the in-memory ``data_dict`` layout used everywhere else in\n   ``CODASets`` (``add_to_data_dict``, ``create_jset``, the module\n   docstring's own layout description). In addition, every\n   auxiliary array whose trailing axis size matches the group's\n   total case count is now sliced by ``case_idx`` exactly like\n   ``Vars`` (auxiliary arrays with no case axis at all — e.g. a\n   purely geometric feature of shape ``(n_points,)`` — are kept\n   unfiltered, since they are shared across every case).\n2. **``IndexError`` when ``case_idx='all'`` (and, in general,\n   whenever ``stage`` was passed as a string).** ``idx_sort``'s\n   leading axis is positionally indexed by an integer stage\n   number (``idx_sort_full[stage, c, :]``), while ``Vars`` is\n   keyed by the *string* form of the stage (``gd['Vars'][str(stage)]``).\n   The previous code used the raw, un-normalised ``stage``\n   argument directly as that positional index; if a caller passed\n   ``stage='0'`` (a perfectly reasonable thing to do — CODA\n   conventions elsewhere, e.g. ``CODASets.create_jset``, accept a\n   string stage), NumPy raised\n   ``IndexError: only integers, slices (:), ...`` because a raw\n   Python ``str`` is not a valid positional index — the case\n   position ``c`` itself was never the problem. ``stage`` is now\n   normalised once, up front, into both an ``int`` (for positional\n   indexing into ``idx_sort``) and its canonical ``str`` form (for\n   the ``Vars`` dict key), and both forms are validated with clear\n   errors before use.\n3. **``FlCc`` in the saved file ignored ``case_idx`` entirely.**\n   Even when a genuine subset of cases was requested, the previous\n   implementation always wrote the *full*, unfiltered ``FlCc``\n   array, while ``Vars`` / ``idx_sort`` / ``eltype`` / ``cellOrder``\n   were correctly restricted to ``case_idx`` — leaving\n   ``FlCc.shape[0]`` inconsistent with every other structure's case\n   count. ``FlCc`` is now sliced by the same, single ``case_idx``\n   selection as everything else.\n\nCase selection now also goes through a single, reusable helper —\n:meth:`_normalise_cases_idx` — instead of the ad hoc, unvalidated\nhandling used previously (which silently accepted out-of-range\nindices instead of failing clearly). This mirrors, on purpose, the\nexact same \"local, already-extracted case axis\" contract used by\n``CODAStats._normalise_cases_idx`` (as opposed to\n``CODAReader._normalise_cases_idx`` / ``CODAReader._resolve_cases_idx``,\nwhich operate on the *global* ``df_cases`` position space,\nincluding named subsets). Named subsets are therefore\nintentionally **not** accepted here: a subset is defined in terms\nof global ``df_cases`` row positions, while ``save_to_npy``'s\n``case_idx`` — like every other CODASets/CODAStats case selector —\nindexes the *local*, already-extracted case axis of this\nparticular CADGroup (0..``FlCc.shape[0]``-1); translating between\nthe two would require walking through\n``CODAReader.active_cases_idx``, which is a larger design change\nthan this bugfix warrants and is deliberately left out."
-                  },
-                  {
                     "title": "Examples",
-                    "text": "Save all cases, all variables (``stage`` as an int)::\n\n    db.sets.save_to_npy(stage=0, id_group='3', filepath='/out/data')\n\nSave all cases, all variables (``stage`` as a string — this used\nto raise ``IndexError``, now works identically to the int form)::\n\n    db.sets.save_to_npy(stage='0', id_group='3', filepath='/out/data')\n\nSave first 50 cases, excluding 'GlobalNumber'::\n\n    db.sets.save_to_npy(\n        stage=0, id_group='3', filepath='/out/data_50',\n        case_idx=list(range(50)), ignore_vars=['GlobalNumber'],\n        verbose=True,\n    )\n\nEvery array in the resulting file now shares the same case count\nand order, including ``Aux`` when present::\n\n    db.sets.save_to_npy(\n        stage=0, id_group='3', filepath='/out/data_subset',\n        case_idx=[2, 5, 9],\n    )\n    loaded = np.load('/out/data_subset.npy', allow_pickle=True).item()\n    g = loaded['CADGroup_3']\n    assert g['FlCc'].shape[0] == 3\n    assert g['idx_sort'].shape[1] == 3\n    if 'Aux' in g:\n        for arr in g['Aux'].values():\n            assert arr.shape[-1] in (3, arr.shape[-1])  # 3 if case-indexed"
+                    "text": "One stage, every case::\n\n    db.sets.save_to_npy(stage=1, id_group='3', filepath='/out/data')\n\nBoth stages, three cases, without one variable::\n\n    db.sets.save_to_npy(\n        stage='all', id_group='3', filepath='/out/data_3',\n        case_idx=[2, 5, 9], ignore_vars=['GlobalNumber'],\n    )\n    npy = FRODO(root_dir='/out', format='NUMPY',\n                file='/out/data_3.npy')"
                   }
                 ],
                 "has_doc": true
