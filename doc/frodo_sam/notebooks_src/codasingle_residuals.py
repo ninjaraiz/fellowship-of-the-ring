@@ -195,14 +195,13 @@ CELLS = [
     {'t': 'md', 'x': {
         'es': "Devuelve dos tablas `(medias, desviaciones)`, una fila por caso, filtrando "
               "opcionalmente por terminados o convergidos. La desviación de las últimas "
-              "iteraciones dice si la integral ya está quieta. A diferencia de "
-              "`get_df_metrics`, **junta los monitores de todas las etapas** antes de tomar "
-              "las últimas `iterations_back` filas.",
+              "iteraciones dice si la integral ya está quieta. Usa **una sola etapa**, la última "
+              "de cada caso (u otra con `stage=`), como `get_df_metrics`.",
         'en': "Returns two tables `(means, deviations)`, one row per case, optionally filtered "
               "to finished or converged cases. The deviation over the last iterations tells "
-              "whether the integral has settled. Unlike `get_df_metrics`, it **joins the "
-              "monitors of every stage** before taking the last `iterations_back` rows."}},
-    {'t': 'flow', 'in': ['*_wall_boundary_integrals.dat (todas las etapas)'],
+              "whether the integral has settled. It uses **one stage only**, the last one of each "
+              "case (or another with `stage=`), like `get_df_metrics`."}},
+    {'t': 'flow', 'in': ['output_<última etapa>__monitors_wall_boundary_integrals.dat'],
      'op': 'integrals_convergence_criteria(iterations_back, only_converged)',
      'out': ['(result_mean, result_std): una fila por caso']},
     {'t': 'code', 'ds': 'sub', 'x':
@@ -210,14 +209,12 @@ CELLS = [
         "t = mean[['mesh', 'CoefDrag', 'CoefLift']].join(std[['CoefDrag']], rsuffix='_std')\n"
         "print(t.sort_values('mesh').to_string(index=False, float_format='%.3g'))"},
     {'t': 'md', 'x': {
-        'es': "Cuidado con `f10`: da `CoefDrag ≈ 0,153` aquí y `0,0958` con `get_df_metrics`. "
-              "Su etapa 1 solo tiene unas 480 iteraciones, así que las últimas 1000 filas "
-              "incluyen el final de la etapa 0. Con mallas que convergen rápido conviene bajar "
-              "`iterations_back` o usar `get_df_metrics`, que separa por etapa.",
-        'en': "Watch `f10`: it gives `CoefDrag ≈ 0.153` here and `0.0958` with `get_df_metrics`. "
-              "Its stage 1 only has about 480 iterations, so the last 1000 rows include the end "
-              "of stage 0. With meshes that converge fast, lower `iterations_back` or use "
-              "`get_df_metrics`, which splits by stage."}},
+        'es': "La etapa 1 de `f10` solo tiene unas 480 iteraciones: con `iterations_back=1000` "
+              "se promedian esas 480, sin tomar filas de la etapa 0. Por eso su `CoefDrag` "
+              "coincide con el de `get_df_metrics`. Las filas de cada etapa:",
+        'en': "Stage 1 of `f10` only has about 480 iterations: with `iterations_back=1000` those "
+              "480 are averaged, with no rows taken from stage 0. That is why its `CoefDrag` "
+              "matches the one from `get_df_metrics`. The rows of each stage:"}},
     {'t': 'code', 'ds': 'sub', 'x':
         "import pandas as pd\n"
         "path = sub.sim_metadata['f10']['path']\n"

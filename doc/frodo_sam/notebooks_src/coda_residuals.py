@@ -188,12 +188,14 @@ CELLS = [
         'es': "Los residuos finales de todos los casos, sobre el espacio de diseño.",
         'en': "The final residuals of every case, over the design space."}},
     {'t': 'md', 'x': {
-        'es': "Un panel por residuo (sin `MomentumY` ni el de turbulencia). Cada punto es un "
+        'es': "Un panel por residuo, menos los de `exclude_residuals` (por defecto solo "
+              "`MomentumY`, como en `update_converged_state`). Cada punto es un "
               "caso en (`aoa`, `mach`), coloreado por su residuo final; estrella si **todos** los "
               "residuos dibujados están bajo `lim_converged` (1e-5 por defecto), círculo si no. "
               "Con `activate_idx=True` pone el índice de `df_state` junto a cada punto. La figura "
               "no acepta `figsize` (7 × 5 por panel): aquí se reduce después.",
-        'en': "One panel per residual (without `MomentumY` or the turbulence one). Each point is "
+        'en': "One panel per residual, except those in `exclude_residuals` (only `MomentumY` by "
+              "default, as in `update_converged_state`). Each point is "
               "a case in (`aoa`, `mach`), coloured by its final residual; a star if **all** "
               "plotted residuals are below `lim_converged` (1e-5 by default), a circle "
               "otherwise. With `activate_idx=True` it writes the `df_state` index next to each "
@@ -203,22 +205,23 @@ CELLS = [
      'out': ['figura: un panel por residuo', 'metadata/non_converged_cases.csv (si print_non_converged)']},
     {'t': 'code', 'ds': 'transonic', 'x':
         "tr.residuals.plot_all_final_residuals(mode='norm', lim_converged=1e-5, activate_idx=False)\n"
-        "fig = plt.gcf()\n"
-        "fig.axes[5].remove()                 # el sexto panel queda vacío (5 residuos)\n"
-        "fig.set_size_inches(11, 10)"},
+        "plt.gcf().set_size_inches(11, 13)"},
     {'t': 'md', 'x': {
-        'es': "Salen 7 círculos, pero `update_converged_state(threshold=1e-5)` daba 18 casos sin "
-              "converger. No es una contradicción: el gráfico deja fuera el residuo de "
-              "turbulencia y `update_converged_state` no. Se comprueba con la tabla de antes:",
-        'en': "There are 7 circles, but `update_converged_state(threshold=1e-5)` gave 18 "
-              "non-converged cases. It is not a contradiction: the plot leaves out the "
-              "turbulence residual and `update_converged_state` does not. Checked with the "
-              "earlier table:"}},
+        'es': "Los círculos son los casos que `update_converged_state(threshold=1e-5)` marca sin "
+              "converger: los dos miran los mismos residuos `_norm`. El de turbulencia suele ser "
+              "el último en bajar; para no tenerlo en cuenta se pasa "
+              "`exclude_residuals=('MomentumYResidual', 'TurbulentSANuTilde')` a cualquiera de los "
+              "dos. Con la tabla de antes se ve cuánto cambia:",
+        'en': "The circles are the cases `update_converged_state(threshold=1e-5)` marks as not "
+              "converged: both look at the same `_norm` residuals. The turbulence one is usually "
+              "the last to drop; to leave it out, pass "
+              "`exclude_residuals=('MomentumYResidual', 'TurbulentSANuTilde')` to either of them. "
+              "The earlier table shows how much it changes:"}},
     {'t': 'code', 'ds': 'transonic', 'x':
         "norm = [c for c in fin.columns if c.endswith('_norm') and 'MomentumY' not in c]\n"
         "sin_sa = [c for c in norm if 'TurbulentSANuTilde' not in c]\n"
-        "print('sin converger (gráfico, sin SA):', int((fin[sin_sa] >= 1e-5).any(axis=1).sum()))\n"
-        "print('sin converger (con SA):         ', int((fin[norm] >= 1e-5).any(axis=1).sum()))"},
+        "print('sin converger (con SA, por defecto):', int((fin[norm] >= 1e-5).any(axis=1).sum()))\n"
+        "print('sin converger (sin SA):             ', int((fin[sin_sa] >= 1e-5).any(axis=1).sum()))"},
 
     # ── get_df_metrics ────────────────────────────────────────────────────
     {'t': 'method', 'name': 'get_df_metrics', 'x': {
@@ -256,14 +259,16 @@ CELLS = [
               "`columns_to_remove`) y calcula su media y su desviación típica en las últimas "
               "`iterations_back` filas. Una desviación pequeña indica que el coeficiente ya no "
               "se mueve. Con `only_converged=True` se queda solo con los casos cuyos residuos "
-              "`_norm` bajan de `residual_threshold`. `mode='2D'` dibuja mapas de puntos; `'3D'` "
-              "superficies Plotly.",
+              "`_norm` bajan de `residual_threshold`. Usa un solo stage, el último de cada caso "
+              "salvo que se pida otro con `stage=`: nunca junta los monitores de dos stages. "
+              "`mode='2D'` dibuja mapas de puntos; `'3D'` superficies Plotly.",
         'en': "It takes every column of `_wall_boundary_integrals.dat` (except "
               "`columns_to_remove`) and computes its mean and standard deviation over the last "
               "`iterations_back` rows. A small deviation means the coefficient no longer moves. "
               "With `only_converged=True` it keeps only the cases whose `_norm` residuals are "
-              "below `residual_threshold`. `mode='2D'` draws scatter maps; `'3D'` Plotly "
-              "surfaces."}},
+              "below `residual_threshold`. It uses one stage, the last one of each case unless "
+              "another is asked for with `stage=`: it never joins the monitors of two stages. "
+              "`mode='2D'` draws scatter maps; `'3D'` Plotly surfaces."}},
     {'t': 'flow', 'in': ['*_wall_boundary_integrals.dat', 'residuos finales (filtro)'],
      'op': 'integrals_convergence_criteria(iterations_back, mode)',
      'out': ['result_mean', 'result_std', 'figura (si plot=True)']},
@@ -284,13 +289,15 @@ CELLS = [
         'en': "One residual panel per case, taken from the `-out.txt` log."}},
     {'t': 'md', 'x': {
         'es': "Dibuja todos los casos con exactamente `num_stages` stages terminados, dos por "
-              "fila, con `get_df_residuals_from_txt`. Cada panel dice si el caso tiene `ci.h5` "
-              "(`CI: Yes`), es decir, si se reinició. En rans5 los 280 casos tienen dos stages: "
+              "fila, con `get_df_residuals_from_txt`. Cada panel dice si el caso tiene condición "
+              "inicial (`CI: Yes`), es decir, si se reinició: el fichero `<ci_name>.h5`, con el "
+              "`ci_name` de su script (`ci.h5` si no lo fija). En rans5 los 280 casos tienen dos stages: "
               "para que la página sea corta, aquí se usa una copia de la base con solo dos casos "
               "en `sim_metadata`, uno normal y uno reiniciado.",
         'en': "It draws every case with exactly `num_stages` finished stages, two per row, with "
-              "`get_df_residuals_from_txt`. Each panel says whether the case has `ci.h5` "
-              "(`CI: Yes`), that is, whether it was restarted. In rans5 all 280 cases have two "
+              "`get_df_residuals_from_txt`. Each panel says whether the case has an initial "
+              "condition (`CI: Yes`), that is, whether it was restarted: the file "
+              "`<ci_name>.h5`, with the `ci_name` of its script (`ci.h5` if it sets none). In rans5 all 280 cases have two "
               "stages: to keep the page short, a copy of the database with only two cases in "
               "`sim_metadata` is used here, one normal and one restarted."}},
     {'t': 'flow', 'in': ['<caso>/*-out.txt', '<caso>/ci.h5 ?'], 'op': 'plot_state_calculation(num_stages)',

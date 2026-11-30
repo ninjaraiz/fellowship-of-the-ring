@@ -13133,18 +13133,23 @@
               "id": "CODAResiduals.integrals_convergence_criteria",
               "class": "CODAResiduals",
               "name": "integrals_convergence_criteria",
-              "signature": "integrals_convergence_criteria(iterations_back: int = 1000, only_finished: bool = False, only_converged: bool = False, residual_threshold: float = 0.0001, columns_to_remove: Union[list, tuple] = ('total_iter', 'Iteration', 'Time'), mode: Literal['2D', '3D'] = '3D', plot: bool = False, verbose: bool = False, **kwargs)",
+              "signature": "integrals_convergence_criteria(iterations_back: int = 1000, stage: Union[int, None] = None, only_finished: bool = False, only_converged: bool = False, residual_threshold: float = 0.0001, columns_to_remove: Union[list, tuple] = ('total_iter', 'Iteration', 'Time'), mode: Literal['2D', '3D'] = '3D', plot: bool = False, verbose: bool = False, **kwargs)",
               "returns": "Tuple[pd.DataFrame, pd.DataFrame]",
               "kind": "method",
               "is_private": false,
               "doc": {
                 "summary": "Analyse convergence of integral variables based on the last ``iterations_back`` iterations, with optional 2-D or 3-D plots.",
-                "description": "For each simulation (filtered by ``only_finished`` /\n``only_converged``), the mean and standard deviation of all\nintegral variables over the last ``iterations_back`` rows are\ncomputed.",
+                "description": "For each simulation (filtered by ``only_finished`` /\n``only_converged``), the mean and standard deviation of all\nintegral variables over the last ``iterations_back`` rows **of one\nstage** are computed: the monitors of different stages are never\njoined, so a stage shorter than ``iterations_back`` gives fewer\nrows instead of borrowing them from the previous stage.",
                 "params": [
                   {
                     "name": "iterations_back",
                     "type": "int",
                     "desc": "Number of trailing iterations used for statistics. Default 1000."
+                  },
+                  {
+                    "name": "stage",
+                    "type": "int or None",
+                    "desc": "Stage whose ``output_<stage>__monitors_wall_boundary_integrals.dat`` is used. Default None: the last stage each case has on disk. Cases without that stage are skipped."
                   },
                   {
                     "name": "only_finished",
@@ -13154,7 +13159,12 @@
                   {
                     "name": "only_converged",
                     "type": "bool",
-                    "desc": "Skip simulations that do not meet the residual convergence criterion (< 1e-4 in all normalised residuals except MomentumYResidual). Implies ``only_finished=True``."
+                    "desc": "Skip simulations that do not meet the residual convergence criterion (every normalised residual except MomentumYResidual below ``residual_threshold``). Implies ``only_finished=True``."
+                  },
+                  {
+                    "name": "residual_threshold",
+                    "type": "float",
+                    "desc": "Threshold of ``only_converged``. Default 1e-4."
                   },
                   {
                     "name": "columns_to_remove",
@@ -13533,7 +13543,7 @@
               "id": "CODAResiduals.plot_all_final_residuals",
               "class": "CODAResiduals",
               "name": "plot_all_final_residuals",
-              "signature": "plot_all_final_residuals(save_dir: Union[str, None] = None, mode: Literal['absolute', 'norm', 'scaled'] = 'scaled', stage: Union[tuple, list, str] = 'all', only_finished: bool = False, print_non_converged: bool = False, activate_idx: bool = True, ncols: int = 2, lim_converged: float = 1e-05, xscale: Literal['auto', 'linear', 'log'] = 'auto', **kwargs)",
+              "signature": "plot_all_final_residuals(save_dir: Union[str, None] = None, mode: Literal['absolute', 'norm', 'scaled'] = 'scaled', stage: Union[tuple, list, str] = 'all', only_finished: bool = False, print_non_converged: bool = False, activate_idx: bool = True, ncols: int = 2, lim_converged: float = 1e-05, xscale: Literal['auto', 'linear', 'log'] = 'auto', exclude_residuals: Union[list, tuple] = ('MomentumYResidual',), **kwargs)",
               "returns": "None",
               "kind": "method",
               "is_private": false,
@@ -13587,6 +13597,11 @@
                     "desc": "Residual threshold for convergence classification. Default 1e-5."
                   },
                   {
+                    "name": "exclude_residuals",
+                    "type": "list or tuple",
+                    "desc": "Residual column name substrings left out of the plot and of the classification. Default ``('MomentumYResidual',)``, the same as :meth:`update_converged_state`, so with ``mode='norm'`` and ``lim_converged`` equal to its ``threshold`` both classify the cases the same way. Add ``'TurbulentSANuTilde'`` to leave the turbulence residual out."
+                  },
+                  {
                     "name": "**kwargs",
                     "type": "",
                     "desc": "Extra keyword arguments: ``cmap`` (colormap name, default ``'summer'``)."
@@ -13615,7 +13630,7 @@
               "is_private": false,
               "doc": {
                 "summary": "Plot one residual panel per simulation that has exactly ``num_stages`` completed stages, reading from the ``-out.txt`` log.",
-                "description": "Simulations are arranged in a two-column grid.  Each panel shows\ndensity, momentum and energy residuals on a log scale together with\na CFL sub-panel below.",
+                "description": "Simulations are arranged in a two-column grid.  Each panel shows\ndensity, momentum and energy residuals on a log scale together with\na CFL sub-panel below, and says whether the case starts from an\ninitial condition: ``<ci_name>.h5`` in its folder, with ``ci_name``\nread from the case's run script (``'ci'`` if it does not set one).",
                 "params": [
                   {
                     "name": "num_stages",

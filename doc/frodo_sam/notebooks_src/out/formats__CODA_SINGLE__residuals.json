@@ -262,14 +262,14 @@
    {
     "t": "md",
     "x": {
-     "es": "Devuelve dos tablas `(medias, desviaciones)`, una fila por caso, filtrando opcionalmente por terminados o convergidos. La desviación de las últimas iteraciones dice si la integral ya está quieta. A diferencia de `get_df_metrics`, **junta los monitores de todas las etapas** antes de tomar las últimas `iterations_back` filas.",
-     "en": "Returns two tables `(means, deviations)`, one row per case, optionally filtered to finished or converged cases. The deviation over the last iterations tells whether the integral has settled. Unlike `get_df_metrics`, it **joins the monitors of every stage** before taking the last `iterations_back` rows."
+     "es": "Devuelve dos tablas `(medias, desviaciones)`, una fila por caso, filtrando opcionalmente por terminados o convergidos. La desviación de las últimas iteraciones dice si la integral ya está quieta. Usa **una sola etapa**, la última de cada caso (u otra con `stage=`), como `get_df_metrics`.",
+     "en": "Returns two tables `(means, deviations)`, one row per case, optionally filtered to finished or converged cases. The deviation over the last iterations tells whether the integral has settled. It uses **one stage only**, the last one of each case (or another with `stage=`), like `get_df_metrics`."
     }
    },
    {
     "t": "flow",
     "in": [
-     "*_wall_boundary_integrals.dat (todas las etapas)"
+     "output_<última etapa>__monitors_wall_boundary_integrals.dat"
     ],
     "op": "integrals_convergence_criteria(iterations_back, only_converged)",
     "out": [
@@ -283,13 +283,13 @@
    },
    {
     "t": "out",
-    "x": " mesh  CoefDrag  CoefLift  CoefDrag_std\n 0.75    0.0374     0.347      1.36e-07\n  0.8    0.0377      0.35      1.57e-07\n 0.85    0.0383     0.349      2.37e-07\n  0.9    0.0386     0.353      2.23e-07\n 0.95     0.039     0.351      6.67e-07\n    1    0.0394     0.357      6.57e-07\n  1.5    0.0434     0.348      1.76e-05\n    2     0.046     0.348      2.66e-05\n    3    0.0533     0.336      0.000331\n    6    0.0709     0.343      0.000318\n   10     0.153     0.323         0.111"
+    "x": " mesh  CoefDrag  CoefLift  CoefDrag_std\n 0.75    0.0374     0.347      1.36e-07\n  0.8    0.0377      0.35      1.57e-07\n 0.85    0.0383     0.349      2.37e-07\n  0.9    0.0386     0.353      2.23e-07\n 0.95     0.039     0.351      6.67e-07\n    1    0.0394     0.357      6.57e-07\n  1.5    0.0434     0.348      1.76e-05\n    2     0.046     0.348      2.66e-05\n    3    0.0533     0.336      0.000331\n    6    0.0709     0.343      0.000318\n   10    0.0958     0.315      0.000198"
    },
    {
     "t": "md",
     "x": {
-     "es": "Cuidado con `f10`: da `CoefDrag ≈ 0,153` aquí y `0,0958` con `get_df_metrics`. Su etapa 1 solo tiene unas 480 iteraciones, así que las últimas 1000 filas incluyen el final de la etapa 0. Con mallas que convergen rápido conviene bajar `iterations_back` o usar `get_df_metrics`, que separa por etapa.",
-     "en": "Watch `f10`: it gives `CoefDrag ≈ 0.153` here and `0.0958` with `get_df_metrics`. Its stage 1 only has about 480 iterations, so the last 1000 rows include the end of stage 0. With meshes that converge fast, lower `iterations_back` or use `get_df_metrics`, which splits by stage."
+     "es": "La etapa 1 de `f10` solo tiene unas 480 iteraciones: con `iterations_back=1000` se promedian esas 480, sin tomar filas de la etapa 0. Por eso su `CoefDrag` coincide con el de `get_df_metrics`. Las filas de cada etapa:",
+     "en": "Stage 1 of `f10` only has about 480 iterations: with `iterations_back=1000` those 480 are averaged, with no rows taken from stage 0. That is why its `CoefDrag` matches the one from `get_df_metrics`. The rows of each stage:"
     }
    },
    {

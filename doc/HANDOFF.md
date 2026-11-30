@@ -479,10 +479,13 @@ gravedad:
 * ✅ **`id_groups` entero** (`extract_inputs`/`extract_outputs` de CODA y CODA_SINGLE) — arreglado:
   `CODAReader._normalise_id_groups` acepta un entero (también de numpy) como un grupo; el docstring
   ya no dice que una tupla de enteros fusiona (fusiona la tupla interna).
-* `integrals_convergence_criteria` mezcla stages al tomar las últimas N filas;
-  `get_df_metrics(subset=…)` lee todos los casos; `update_converged_state` y
-  `plot_all_final_residuals` cuentan distinto (el gráfico ignora SA); `plot_state_calculation`
-  puede desalinear la etiqueta CI y fija `ci.h5`.
+* ✅ Residuals — arreglado: `integrals_convergence_criteria` usa un solo stage (el último de cada caso
+  o `stage=`), sin juntar monitores; `get_df_metrics(subset=…)` pasa el subset a
+  `get_all_final_residuals`; `plot_all_final_residuals` tiene `exclude_residuals` con el mismo
+  defecto que `update_converged_state` (ya no quita SA a mano), así que clasifican igual, y su
+  `mode='absolute'` ya encuentra columnas; `plot_state_calculation` lleva la marca CI con su caso y
+  busca `<ci_name>.h5` según el script (`_case_ci_file`). Pendiente menor: en la rama 1-D,
+  `plot_all_final_residuals` vuelve antes de `print_non_converged` y no escribe el CSV.
 * ✅ `change_order_coord`: no reordenaba `Aux`, rechazaba permutaciones `ndarray`, copiaba todo
   `data_dict` y **no renumeraba los nodos de `Conec`** al permutar `NodeCoord` (salió al probar
   `create_pylom_mesh`). Arreglado; valida que las permutaciones lo sean.

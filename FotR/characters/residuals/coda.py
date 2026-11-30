@@ -601,6 +601,7 @@ class CODAResiduals(BaseResiduals):
             df_finals = self.get_all_final_residuals(
                 verbose=False, stage=[stage],
                 only_finished=False, load_in_metadata=False,
+                subset=subset,
             ).copy()
             df_finals.columns = df_finals.columns.astype(str).str.lower()
             rename_dict = {
@@ -693,6 +694,7 @@ class CODAResiduals(BaseResiduals):
     def integrals_convergence_criteria(
         self,
         iterations_back: int = 1000,
+        stage: Union[int, None] = None,
         only_finished: bool = False,
         only_converged: bool = False,
         residual_threshold: float = 1e-4,
@@ -710,19 +712,27 @@ class CODAResiduals(BaseResiduals):
 
         For each simulation (filtered by ``only_finished`` /
         ``only_converged``), the mean and standard deviation of all
-        integral variables over the last ``iterations_back`` rows are
-        computed.
+        integral variables over the last ``iterations_back`` rows **of one
+        stage** are computed: the monitors of different stages are never
+        joined, so a stage shorter than ``iterations_back`` gives fewer
+        rows instead of borrowing them from the previous stage.
 
         Parameters
         ----------
         iterations_back : int
             Number of trailing iterations used for statistics. Default 1000.
+        stage : int or None
+            Stage whose ``output_<stage>__monitors_wall_boundary_integrals.dat``
+            is used. Default None: the last stage each case has on disk.
+            Cases without that stage are skipped.
         only_finished : bool
             Skip simulations that have not completed all stages. Default False.
         only_converged : bool
             Skip simulations that do not meet the residual convergence
-            criterion (< 1e-4 in all normalised residuals except
-            MomentumYResidual). Implies ``only_finished=True``.
+            criterion (every normalised residual except MomentumYResidual
+            below ``residual_threshold``). Implies ``only_finished=True``.
+        residual_threshold : float
+            Threshold of ``only_converged``. Default 1e-4.
         columns_to_remove : list or tuple
             Columns excluded from mean/std computation. Default
             ``('total_iter', 'Iteration', 'Time')``.
@@ -854,12 +864,27 @@ class CODAResiduals(BaseResiduals):
                     )
                 continue
 
+            # One file per stage: output_<s>__monitors_wall_boundary_integrals.dat.
+            by_stage = {}
+            for f in SAM.Backpack.pattern_pocket.find_files(
+                path=dic['path'],
+                endswith='_wall_boundary_integrals.dat',
+                verbose=False,
+            ):
+                m = re.search(r"output_(\d+)__", os.path.basename(f))
+                if m:
+                    by_stage[int(m.group(1))] = f
+            use_stage = max(by_stage) if (stage is None and by_stage) else stage
+            if use_stage not in by_stage:
+                if verbose:
+                    log.debug(
+                        "Skipping '%s': no integrals file for stage %s.",
+                        folder_name, use_stage,
+                    )
+                continue
+
             df_int = SAM.Backpack.get_df_from_csv(
-                files_list=SAM.Backpack.pattern_pocket.find_files(
-                    path=dic['path'],
-                    endswith='_wall_boundary_integrals.dat',
-                    verbose=False,
-                )
+                files_list=[by_stage[use_stage]]
             )
             df_integrals_ref = df_int
             last = df_int.tail(iterations_back).drop(
@@ -1540,6 +1565,7 @@ class CODAResiduals(BaseResiduals):
         ncols: int = 2,
         lim_converged: float = 1e-5,
         xscale: Literal['auto', 'linear', 'log'] = 'auto',
+        exclude_residuals: Union[list, tuple] = ('MomentumYResidual',),
         **kwargs,
     ) -> None:
         """
@@ -1583,6 +1609,13 @@ class CODAResiduals(BaseResiduals):
             would pile every fine mesh on the left edge.
         lim_converged : float
             Residual threshold for convergence classification. Default 1e-5.
+        exclude_residuals : list or tuple
+            Residual column name substrings left out of the plot and of the
+            classification. Default ``('MomentumYResidual',)``, the same
+            as :meth:`update_converged_state`, so with ``mode='norm'`` and
+            ``lim_converged`` equal to its ``threshold`` both classify the
+            cases the same way. Add ``'TurbulentSANuTilde'`` to leave the
+            turbulence residual out.
         **kwargs
             Extra keyword arguments: ``cmap`` (colormap name, default
             ``'summer'``).
@@ -1606,12 +1639,17 @@ class CODAResiduals(BaseResiduals):
             warnings.warn("No data to plot.", UserWarning)
             return
 
+        # Absolute residuals have no suffix; the others end in _norm/_scaled.
+        def _has_mode(col: str) -> bool:
+            if mode == 'absolute':
+                return not col.endswith(('_norm', '_scaled'))
+            return col.endswith(f'_{mode}')
+
         columns = [
             c for c in df_finals.columns
             if 'Residual' in c
-            and 'MomentumYResidual' not in c
-            and 'TurbulentSANuTilde' not in c
-            and mode in c
+            and all(ex not in c for ex in exclude_residuals)
+            and _has_mode(c)
         ]
         if not columns:
             warnings.warn(
@@ -1757,7 +1795,9 @@ class CODAResiduals(BaseResiduals):
 
         Simulations are arranged in a two-column grid.  Each panel shows
         density, momentum and energy residuals on a log scale together with
-        a CFL sub-panel below.
+        a CFL sub-panel below, and says whether the case starts from an
+        initial condition: ``<ci_name>.h5`` in its folder, with ``ci_name``
+        read from the case's run script (``'ci'`` if it does not set one).
 
         Parameters
         ----------
@@ -1776,21 +1816,19 @@ class CODAResiduals(BaseResiduals):
 
             db.residuals.plot_state_calculation(num_stages=2)
         """
+        # (name, residuals, has_initial_condition): the CI flag travels with
+        # its case, so cases without a log cannot shift the labels.
         data_to_plot = []
-        files_with_ci = []
         for name, case in self.db.sim_metadata.items():
             if len(case['stages']) == num_stages:
-                # comprobar si ese caso tiene condicion inicial en un ci.h5
-                files_with_ci.append(
-                    os.path.exists(os.path.join(case['path'], 'ci.h5'))
-                )
+                has_ci = os.path.exists(_case_ci_file(case['path']))
                 df = CODAResiduals.get_df_residuals_from_txt(
                     case_path=case['path'],
                     verbose=False,
                     txt_from_end=txt_from_end,
                 )
                 if df is not None:
-                    data_to_plot.append((name, df))
+                    data_to_plot.append((name, df, has_ci))
                 else:
                     warnings.warn(
                         f"Case '{name}' has not started yet.",
@@ -1812,7 +1850,7 @@ class CODAResiduals(BaseResiduals):
         fig, ax = plt.subplots(nrows, ncols, figsize=figsize, squeeze=False)
         ax_flat = ax.flatten()
 
-        for i, (name, df_txt) in enumerate(data_to_plot):
+        for i, (name, df_txt, has_ci) in enumerate(data_to_plot):
             cur = ax_flat[i]
             for res, color in zip(
                 df_txt.columns.tolist()[2:], ['blue', 'orange', 'green']
@@ -1823,8 +1861,7 @@ class CODAResiduals(BaseResiduals):
             cur.set(title=name, ylabel="Residuals")
             cur.grid(which='both', linestyle='-', linewidth=0.5, alpha=0.3)
             cur.legend(loc='upper right', fontsize='small', markerscale=4)
-            # añadir en la leyenda una casilla que diga si tiene ci o no (valor de file_with_ci correspondiente)
-            cur.text(0.05, 0.05, f"CI: {'Yes' if files_with_ci[i] else 'No'}",
+            cur.text(0.05, 0.05, f"CI: {'Yes' if has_ci else 'No'}",
                      transform=cur.transAxes, fontsize=10, verticalalignment='top',
                         horizontalalignment='right', bbox=dict(boxstyle='round', facecolor='white', alpha=0.5))
             cur.tick_params(labelbottom=False)
@@ -2171,6 +2208,26 @@ def _patch_line(
         return text, None
     return (text[:match.start()] + new_line + text[match.end():],
             f"{old.strip()} -> {new_line}")
+
+
+def _case_ci_file(case_dir: str) -> str:
+    """Path of the initial-condition file a case would read: ``<ci_name>.h5``,
+    with ``ci_name`` taken from the first ``.py`` of the folder that sets it
+    (the same assignment :func:`_restart_script_text` reads), else ``ci``."""
+    pattern = re.compile(r"^ci_name\s*=\s*[\"']([^\"']+)[\"']", re.MULTILINE)
+    try:
+        scripts = sorted(f for f in os.listdir(case_dir) if f.endswith('.py'))
+    except OSError:
+        scripts = []
+    for fname in scripts:
+        try:
+            with open(os.path.join(case_dir, fname)) as fh:
+                m = pattern.search(fh.read())
+        except OSError:
+            continue
+        if m:
+            return os.path.join(case_dir, f"{m.group(1)}.h5")
+    return os.path.join(case_dir, 'ci.h5')
 
 
 def _restart_script_text(text: str, stage: int) -> Tuple[str, list, str]:
