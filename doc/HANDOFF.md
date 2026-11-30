@@ -472,8 +472,10 @@ gravedad:
   anterior): por defecto leía todos los de `df_cases` e indexaba `idx_sort` por la posición en su
   propia lista (`IndexError`, o el ordenador de otro caso en silencio). Ahora `'all'` = los casos de
   `extract_inputs` y otra selección distinta da `ValueError`.
-* **`SAM.Weapons.compute_3dgrad_greengauss` da gradientes erróneos** (normal con el sentido
-  cambiado, l. ~3394; longitud de cara multiplicada dos veces, l. ~3418).
+* ✅ **`SAM.Weapons.compute_3dgrad_greengauss` daba gradientes erróneos** — arreglado: normal de
+  arista hacia fuera (`e × n`) y unitaria, multiplicada una sola vez por la longitud. Exacto para un
+  campo lineal en el interior de una malla regular (`test_sam_greengauss.py`, también en un plano
+  inclinado y con triángulos de orientación mezclada).
 * **`id_groups` entero** (`extract_inputs`/`extract_outputs` de CODA y CODA_SINGLE): `TypeError`
   aunque la firma admite `int`.
 * `integrals_convergence_criteria` mezcla stages al tomar las últimas N filas;

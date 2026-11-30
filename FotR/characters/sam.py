@@ -3340,6 +3340,14 @@ class SAM:
             Compute the Green-Gauss gradient of a scalar field defined at
             triangle cell centres.
 
+            ``grad_e = (1 / A_e) * sum_f phi_f * n_f * L_f`` over the three
+            edges, with ``n_f`` the outward unit normal in the plane of the
+            triangle, ``L_f`` the edge length and ``phi_f`` the mean of the
+            two cells sharing the edge (the cell's own value on boundary
+            edges). The result lies in the plane of each triangle (the
+            surface gradient). It is exact for a linear field on interior
+            cells of a regular mesh; boundary cells are first order.
+
             Parameters
             ----------
             nodes : torch.Tensor, shape (Nv, 3)
@@ -3386,12 +3394,18 @@ class SAM:
                 normal_elem, dim=1, keepdim=True
             )
 
+            # Outward unit normal of each edge, in the plane of the triangle:
+            # walking the edges in vertex order, e x n points away from the
+            # element (n x e would point inwards).
             edges = [(v0, v1), (v1, v2), (v2, v0)]
             face_normals, face_lengths = [], []
             for a, b in edges:
                 e = b - a
                 L = torch.linalg.norm(e, dim=1)
-                face_normals.append(torch.cross(normal_elem, e, dim=1))
+                face_normals.append(
+                    torch.cross(e, normal_elem, dim=1)
+                    / L[:, None].clamp_min(1e-14)
+                )
                 face_lengths.append(L)
 
             area = 0.5 * torch.linalg.norm(

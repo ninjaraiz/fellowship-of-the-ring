@@ -428,20 +428,46 @@ CELLS = [
         "    g_in = g[(nb >= 0).all(1), 0]\n"
         "    print(f'h = 1/{n}: media del gradiente {g_in.mean(0).numpy().round(3)}  (exacto [2. 3. 0.])')"},
     {'t': 'md', 'x': {
-        'es': "**El resultado no es el gradiente**: sale con el signo cambiado y proporcional al "
-              "tamaño de celda (se divide por 2 al dividir `h` por 2). En el código "
-              "(`sam.py`, líneas 3394 y 3418) la normal de arista `cross(normal_elem, e)` apunta "
-              "hacia dentro del triángulo y ya mide `|e|`, y luego se multiplica otra vez por la "
-              "longitud de la arista. Con la normal hacia fuera (`cross(e, normal_elem)`) y sin "
-              "ese segundo factor, la misma suma da (2, 3, 0) exacto en estos planos. Hasta que "
-              "se corrija, no conviene usar este método.",
-        'en': "**The result is not the gradient**: it has the wrong sign and is proportional to "
-              "the cell size (it halves when `h` halves). In the code (`sam.py`, lines 3394 and "
-              "3418) the edge normal `cross(normal_elem, e)` points into the triangle and already "
-              "measures `|e|`, and then it is multiplied again by the edge length. With the "
-              "outward normal (`cross(e, normal_elem)`) and without that second factor, the same "
-              "sum gives exactly (2, 3, 0) on these planes. Until it is fixed, this method should "
-              "not be used."}},
+        'es': "En el interior sale (2, 3, 0) en las tres resoluciones: para un campo lineal en una "
+              "malla regular, la media de los dos centros vecinos es el valor en el punto medio de "
+              "la arista, y la suma es exacta. En los triángulos de borde se usa el propio valor "
+              "en la arista exterior y el resultado es solo aproximado. La normal de cada arista "
+              "es la exterior y está en el plano del triángulo, así que en una superficie curva "
+              "el gradiente queda tangente a ella.",
+        'en': "Inside it gives (2, 3, 0) at the three resolutions: for a linear field on a regular "
+              "mesh, the mean of the two neighbouring centres is the value at the edge midpoint, "
+              "and the sum is exact. Boundary triangles use their own value on the outer edge and "
+              "the result is only approximate. Each edge normal is the outward one and lies in "
+              "the plane of the triangle, so on a curved surface the gradient stays tangent to it."}},
+    {'t': 'md', 'x': {
+        'es': "Con datos reales: el gradiente de `Cp` sobre la superficie triangulada del perfil "
+              "(caso supersónico). El gradiente es perpendicular a la normal de cada triángulo. "
+              "En el borde de ataque las celdas son diminutas y `dCp/dx` llega a miles, así que la "
+              "figura recorta el eje al intervalo 1–99 %. Como la banda tiene una sola celda de "
+              "ancho, todos los triángulos tocan el borde `y = 0` o `y = 1`: la componente y es "
+              "la aproximada de borde. Se ve la tendencia (`dCp/dx` negativo a lo largo de la "
+              "cuerda y positivo cerca del borde de salida), con bastante dispersión de una celda "
+              "a otra.",
+        'en': "With real data: the `Cp` gradient on the triangulated aerofoil surface (supersonic "
+              "case). The gradient is perpendicular to the normal of each triangle. At the leading "
+              "edge cells are tiny and `dCp/dx` reaches thousands, so the plot clips the axis to "
+              "the 1–99 % range. Since the strip is one cell wide, every triangle touches the "
+              "`y = 0` or `y = 1` boundary: the y component is the approximate boundary one. The "
+              "trend shows (`dCp/dx` negative along the chord and positive near the trailing "
+              "edge), with a fair scatter from one cell to the next."}},
+    {'t': 'code', 'ds': 'rans5', 'x':
+        "conn_p = torch.tensor(tri.faces.reshape(-1, 4)[:, 1:])          # el perfil de antes\n"
+        "nb_p = SAM.Weapons.build_element_neighbors(conn_p)\n"
+        "cp_tri = torch.tensor(np.asarray(tri.cell_data['BoundaryValues_CoefPressure']))[:, None, None]\n"
+        "g = SAM.Weapons.compute_3dgrad_greengauss(torch.tensor(tri.points), conn_p, nb_p, cp_tri)[:, 0].numpy()\n"
+        "n = tri.compute_normals(cell_normals=True, point_normals=False).cell_data['Normals']\n"
+        "print('max |grad · n| / max |grad| =', f'{np.abs((g * n).sum(1)).max() / np.abs(g).max():.1e}')\n"
+        "ct = tri.cell_centers().points\n"
+        "fig, ax = plt.subplots(figsize=(7, 3))\n"
+        "ax.scatter(ct[:, 0], g[:, 0], s=1, c=np.sign(ct[:, 2]), cmap='coolwarm')\n"
+        "lo, hi = np.percentile(g[:, 0], [1, 99])\n"
+        "ax.set(xlabel='x', ylabel='dCp/dx', ylim=(lo - 0.2 * (hi - lo), hi + 0.2 * (hi - lo)),\n"
+        "       title='Green-Gauss sobre el perfil (rojo: extradós, azul: intradós)')"},
 
     # ── GMM ──────────────────────────────────────────────────────────────
     {'t': 'method', 'name': 'GMM', 'x': {

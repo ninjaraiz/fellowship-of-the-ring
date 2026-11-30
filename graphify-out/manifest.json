@@ -132,10 +132,10 @@
     "semantic_hash": "43b2eeb5330aa1686dee317c28efbb29"
   },
   "FotR/characters/sam.py": {
-    "mtime": 1792269532.8631043,
-    "seen": 1794326686.3796213,
-    "ast_hash": "3e0bea80e8c3dca1c471cf07c28eb741",
-    "semantic_hash": "3e0bea80e8c3dca1c471cf07c28eb741"
+    "mtime": 1796032015.4118655,
+    "seen": 1796032385.3896,
+    "ast_hash": "dafdff1eba7227ef6766a56a25c05a8c",
+    "semantic_hash": ""
   },
   "FotR/characters/sets/__init__.py": {
     "mtime": 1795532673.1935737,
@@ -444,9 +444,9 @@
     "semantic_hash": ""
   },
   "doc/HANDOFF.md": {
-    "mtime": 1795783700.6588004,
-    "seen": 1795783843.9786525,
-    "ast_hash": "a7c7357fa7147200e37eeeefe23ec595",
+    "mtime": 1796032176.9976175,
+    "seen": 1796032385.389695,
+    "ast_hash": "1d308652dfcf756f7492d0006ce650fb",
     "semantic_hash": ""
   },
   "doc/frodo_sam/ANALISIS.md": {
@@ -1080,50 +1080,62 @@
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/Weapons/01.png": {
-    "mtime": 1795774761.5005462,
-    "seen": 1795781318.295446,
+    "mtime": 1796032151.151817,
+    "seen": 1796032385.389784,
     "ast_hash": "fcc764bd023b3370981931d602139b0a",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/Weapons/02.png": {
-    "mtime": 1795774761.5915458,
-    "seen": 1795781318.295447,
+    "mtime": 1796032151.2428164,
+    "seen": 1796032385.3897855,
     "ast_hash": "2f8aba20ed59adce45852301ae34ad16",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/Weapons/03.png": {
-    "mtime": 1795774763.6475334,
-    "seen": 1795781318.295448,
+    "mtime": 1796032153.133802,
+    "seen": 1796032385.389787,
     "ast_hash": "84eeeb0e321ebda5bcb9a4e9d20e59c4",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/Weapons/04.png": {
-    "mtime": 1795774765.7185209,
-    "seen": 1795781318.295449,
+    "mtime": 1796032155.1807861,
+    "seen": 1796032385.3897882,
     "ast_hash": "bf855937073104074f1b94a1c1dd0cfb",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/Weapons/05.png": {
-    "mtime": 1795774767.8065083,
-    "seen": 1795781318.2954502,
+    "mtime": 1796032157.1967704,
+    "seen": 1796032385.389789,
     "ast_hash": "ad28091efb9ef45ae7422ac090989353",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/Weapons/06.png": {
-    "mtime": 1795774772.7294786,
-    "seen": 1795781318.2954514,
+    "mtime": 1796032161.8847342,
+    "seen": 1796032385.3897905,
     "ast_hash": "515b9039d43216bcda2baf6a68f60ef1",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/Weapons/07.png": {
-    "mtime": 1795774780.3684325,
-    "seen": 1795781318.2954524,
-    "ast_hash": "f9b385b5e536e3328aac7cb28bde522e",
+    "mtime": 1796032163.2597237,
+    "seen": 1796032385.3897915,
+    "ast_hash": "afe64d1006fad566c4ceafcf2ac0e2dc",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/Weapons/08.png": {
-    "mtime": 1795774780.4784317,
-    "seen": 1795781318.2954538,
+    "mtime": 1796032168.5496829,
+    "seen": 1796032385.389793,
+    "ast_hash": "f9b385b5e536e3328aac7cb28bde522e",
+    "semantic_hash": ""
+  },
+  "FotR/tests/test_sam_greengauss.py": {
+    "mtime": 1796032004.5059497,
+    "seen": 1796032385.389663,
+    "ast_hash": "f0e081feed1a652c8c7fbbf00d6ce154",
+    "semantic_hash": ""
+  },
+  "doc/frodo_sam/img/Weapons/09.png": {
+    "mtime": 1796032168.6996815,
+    "seen": 1796032385.3897943,
     "ast_hash": "75391ccd1bb0354f6623449195aa8ae2",
     "semantic_hash": ""
   }

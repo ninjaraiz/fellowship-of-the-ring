@@ -3860,7 +3860,7 @@
               "is_private": false,
               "doc": {
                 "summary": "Compute the Green-Gauss gradient of a scalar field defined at triangle cell centres.",
-                "description": "",
+                "description": "``grad_e = (1 / A_e) * sum_f phi_f * n_f * L_f`` over the three\nedges, with ``n_f`` the outward unit normal in the plane of the\ntriangle, ``L_f`` the edge length and ``phi_f`` the mean of the\ntwo cells sharing the edge (the cell's own value on boundary\nedges). The result lies in the plane of each triangle (the\nsurface gradient). It is exact for a linear field on interior\ncells of a regular mesh; boundary cells are first order.",
                 "params": [
                   {
                     "name": "nodes",
