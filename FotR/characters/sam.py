@@ -442,9 +442,9 @@ class SAM:
 
             Parameters
             ----------
-            tensor_ptos : torch.Tensor, shape (n_points, n_coord)
-            tensor_flcc : torch.Tensor, shape (n_cases, n_dvars)
-            tensor_out  : torch.Tensor, shape (n_points, n_cases, n_outputs)
+            tensor_ptos : torch.Tensor or np.ndarray, shape (n_points, n_coord)
+            tensor_flcc : torch.Tensor or np.ndarray, shape (n_cases, n_dvars)
+            tensor_out  : torch.Tensor or np.ndarray, shape (n_points, n_cases, n_outputs)
                 Must be 3-D; 2-D arrays are automatically unsqueezed.
             score_law : str
                 Formula used to derive the per-bin importance weight from
@@ -456,8 +456,9 @@ class SAM:
                 * ``'exp_inv'``  – ``exp(-freq / max_freq)``
                 * ``'linear'``   – ``1 - freq / max_freq``
 
-            sol : int or 'all'
-                Output channel index to select.
+            sol : int, list[int] or 'all'
+                Output channel(s) to keep. The channel axis is kept either
+                way, so the scores always have one column per channel.
             score_csv_path : str or None
                 If provided, saves one CSV of scores per output variable to
                 this directory.
@@ -483,6 +484,18 @@ class SAM:
                 )
                 weights = result['score']   # shape (n_pts × n_cases, n_out)
             """
+            # numpy or torch in, like create_final_tensor.
+            def _to_tensor(x):
+                if isinstance(x, torch.Tensor):
+                    return x.clone()
+                if isinstance(x, np.ndarray):
+                    return torch.from_numpy(x).clone()
+                raise TypeError("Inputs must be torch.Tensor or np.ndarray.")
+
+            tensor_ptos = _to_tensor(tensor_ptos)
+            tensor_flcc = _to_tensor(tensor_flcc)
+            tensor_out  = _to_tensor(tensor_out)
+
             if len(tensor_out.shape) == 2:
                 print('WARNING: tensor_out is 2-D; adding a third dimension.')
                 tensor_out = tensor_out.unsqueeze(2)
@@ -495,8 +508,10 @@ class SAM:
                 tensor_flcc = tensor_flcc[:n, :]
                 tensor_out  = tensor_out[:, :n, :]
 
+            # Keep the channel axis: an int picks one channel, a list several.
             if sol != 'all':
-                tensor_out = tensor_out[:, :, sol]
+                idx = [sol] if isinstance(sol, (int, np.integer)) else list(sol)
+                tensor_out = tensor_out[:, :, idx]
 
             if verbose:
                 print('BUILDING SCORED DATASET\n')
@@ -673,12 +688,15 @@ class SAM:
             ref : dict or None
                 Reference normalisation dict. If None, recomputed from data.
             plot_path : str or None
-                If provided, saves diagnostic histograms to this directory.
+                If provided, saves ``hist_dataset_reduced.png`` there:
+                histograms of the first output and its score, before and
+                after filtering. The figure is closed, not shown.
 
             Returns
             -------
             dict: Filtered result dict with updated 'score', 'n_vec',
-            'bin_vec' and normalisation.
+            'bin_vec' and normalisation. Scores are recomputed on each
+            output column (``info['ninputs'] + c``).
             """
             n_vec = dataset['n_vec'][0]
             bins_to_check = torch.where(n_vec > lim)[0]
@@ -711,8 +729,12 @@ class SAM:
             n_vec_new, bin_vec_new = [], []
             tensor_score = torch.zeros((final_tensor.shape[0], n_outputs))
 
+            # Output channel c is column ninputs + c of the joint tensor
+            # (``-c`` picked column 0, the x coordinate, for c = 0).
+            n_in = int(dataset['info']['ninputs'])
             for c in range(n_outputs):
-                n, bins = np.histogram(final_tensor[:, -c].numpy(), bins=100)
+                col = final_tensor[:, n_in + c].numpy()
+                n, bins = np.histogram(col, bins=100)
                 inv_freq = 1 / np.maximum(n, 1)
                 scale_v = np.linspace(0, 1, len(inv_freq))
                 spb = inv_freq * scale_v
@@ -720,7 +742,7 @@ class SAM:
                 if rng > 0:
                     spb = (spb - spb.min()) / rng
                 bin_idx = np.clip(
-                    np.digitize(final_tensor[:, -c].numpy(), bins, right=True) - 1,
+                    np.digitize(col, bins, right=True) - 1,
                     0, len(n) - 1,
                 )
                 n_vec_new.append(n)
@@ -728,21 +750,23 @@ class SAM:
                 tensor_score[:, c] = torch.from_numpy(spb[bin_idx].T)
 
             if plot_path is not None:
-                fig, ax = plt.subplots(2, 2, figsize=(20, 20))
+                fig, ax = plt.subplots(2, 2, figsize=(10, 8))
                 ax = ax.flatten()
                 for i, (data_hist, title) in enumerate([
-                    (final_tensor[:, -1],       'Histogram cp (filtered)'),
-                    (dataset['tensor'][:, -1],  'Histogram cp (original)'),
-                    (tensor_score,              'Score (filtered)'),
-                    (dataset['score'],          'Score (original)'),
+                    (final_tensor[:, n_in],       'Output 0 (filtered)'),
+                    (dataset['tensor'][:, n_in],  'Output 0 (original)'),
+                    (tensor_score[:, 0],          'Score 0 (filtered)'),
+                    (dataset['score'][:, 0],      'Score 0 (original)'),
                 ]):
                     ax[i].hist(data_hist, bins=100, color='steelblue',
                                alpha=0.7, edgecolor='black')
                     ax[i].set(title=title, xlabel='Value', ylabel='Frequency')
                     ax[i].set_yscale('log')
                     ax[i].grid(True, linestyle='--', alpha=0.5)
-                fig.savefig(f"{plot_path}/hist_dataset_reduced.jpg")
-                plt.show()
+                fig.tight_layout()
+                fig.savefig(os.path.join(plot_path, "hist_dataset_reduced.png"),
+                            dpi=100)
+                plt.close(fig)
 
             return {
                 'tensor': final_tensor,

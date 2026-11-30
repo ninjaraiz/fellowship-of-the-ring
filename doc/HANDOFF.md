@@ -494,8 +494,10 @@ gravedad:
   `overwrite=False` sobre el nombre final con `.h5`. `create_jset` acepta `Aux` 1-D (lo repite por
   caso). `plot_wall_integrals` en un formato sin carpetas de caso (NUMPY, PYLOM) da
   `NotImplementedError` claro en vez de un `KeyError` sobre la lista de casos.
-* SAM: `create_final_tensor_scored` (`sol` entero, numpy); `reduce_dataset_per_frequency` usa
-  la columna `-c` (con `c=0`, la x); `HDF5reader` (etiquetas solo con `/`, todo a float32);
+* ✅ SAM Gardener: `create_final_tensor_scored` acepta numpy y `sol` entero/lista (conserva el eje
+  de canal); `reduce_dataset_per_frequency` puntúa la columna de salida (`ninputs + c`) y su figura
+  es de 10×8, `.png`, cerrada.
+* SAM: `HDF5reader` (etiquetas solo con `/`, todo a float32);
   `eval_formula` no expone `pi`/`np`; `read_cfd_times` solo CEST; `FilenamePattern.format`
   falla con plantillas `{}` (el ejemplo de `examples.json`); `create_tensors_from_h5` espera un
   formato que nadie escribe; `jacobian` no acepta listas; `sort_closed_curve_by_kdtree` deja

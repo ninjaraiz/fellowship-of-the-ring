@@ -132,9 +132,9 @@
     "semantic_hash": "43b2eeb5330aa1686dee317c28efbb29"
   },
   "FotR/characters/sam.py": {
-    "mtime": 1796032015.4118655,
-    "seen": 1796032385.3896,
-    "ast_hash": "dafdff1eba7227ef6766a56a25c05a8c",
+    "mtime": 1796054580.3288043,
+    "seen": 1796054743.2068362,
+    "ast_hash": "c0320e25358eda5c0faac6c9321d619a",
     "semantic_hash": ""
   },
   "FotR/characters/sets/__init__.py": {
@@ -444,9 +444,9 @@
     "semantic_hash": ""
   },
   "doc/HANDOFF.md": {
-    "mtime": 1796054127.4373503,
-    "seen": 1796054544.9635248,
-    "ast_hash": "5f1df1984b758c93522000952503c403",
+    "mtime": 1796054631.7314029,
+    "seen": 1796054743.2069259,
+    "ast_hash": "e1dff1d1f83a2537b8e92962f41d1855",
     "semantic_hash": ""
   },
   "doc/frodo_sam/ANALISIS.md": {
@@ -960,20 +960,20 @@
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/Gardener/01.png": {
-    "mtime": 1795780029.8725884,
-    "seen": 1795781318.2954204,
+    "mtime": 1796054623.0774703,
+    "seen": 1796054743.2069893,
     "ast_hash": "ce5f07e92f256c002b2acbd01acc683e",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/Gardener/02.png": {
-    "mtime": 1795780031.150581,
-    "seen": 1795781318.2954214,
+    "mtime": 1796054624.162462,
+    "seen": 1796054743.2069905,
     "ast_hash": "84b1587b50df2b41ad988690889a4317",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/Gardener/03.png": {
-    "mtime": 1795780032.4665732,
-    "seen": 1795781318.2954226,
+    "mtime": 1796054625.069455,
+    "seen": 1796054743.2069917,
     "ast_hash": "c343d1c6f9e972cc34314d86b1ab4f71",
     "semantic_hash": ""
   },
@@ -1143,6 +1143,12 @@
     "mtime": 1796053381.2462099,
     "seen": 1796053736.4125388,
     "ast_hash": "ade529c39042fe0da61a971f60199b63",
+    "semantic_hash": ""
+  },
+  "FotR/tests/test_sam_gardener.py": {
+    "mtime": 1796054589.331734,
+    "seen": 1796054743.206895,
+    "ast_hash": "27dce54bb2303866ad9805f29f09dcb4",
     "semantic_hash": ""
   }
 }

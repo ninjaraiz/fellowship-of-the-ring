@@ -5603,8 +5603,8 @@
         {
           "t": "md",
           "x": {
-            "es": "Hace un histograma de 100 intervalos de cada salida, convierte la frecuencia de cada intervalo en un peso con `score_law` (`'inv'` = 1/frecuencia, `'linear'` = 1 − frecuencia/máx., …), lo lleva a [0, 1] y da a cada fila el peso de su intervalo. Así un muestreador puede dar más peso a los `Cp` poco frecuentes (picos de succión, ondas de choque). Solo acepta `torch.Tensor`, sin auxiliares. `n=20` usa los 20 primeros casos.",
-            "en": "It builds a 100-bin histogram of each output, turns the frequency of each bin into a weight with `score_law` (`'inv'` = 1/frequency, `'linear'` = 1 − frequency/max, …), maps it to [0, 1] and gives each row the weight of its bin. That way a sampler can weight the rare `Cp` values more (suction peaks, shocks). It only takes `torch.Tensor`, no auxiliaries. `n=20` uses the first 20 cases."
+            "es": "Hace un histograma de 100 intervalos de cada salida, convierte la frecuencia de cada intervalo en un peso con `score_law` (`'inv'` = 1/frecuencia, `'linear'` = 1 − frecuencia/máx., …), lo lleva a [0, 1] y da a cada fila el peso de su intervalo. Así un muestreador puede dar más peso a los `Cp` poco frecuentes (picos de succión, ondas de choque). Acepta `torch.Tensor` o `np.ndarray`, sin auxiliares. `n=20` usa los 20 primeros casos.",
+            "en": "It builds a 100-bin histogram of each output, turns the frequency of each bin into a weight with `score_law` (`'inv'` = 1/frequency, `'linear'` = 1 − frequency/max, …), maps it to [0, 1] and gives each row the weight of its bin. That way a sampler can weight the rare `Cp` values more (suction peaks, shocks). It takes `torch.Tensor` or `np.ndarray`, no auxiliaries. `n=20` uses the first 20 cases."
           }
         },
         {
@@ -5649,18 +5649,18 @@
         {
           "t": "md",
           "x": {
-            "es": "**Fallo:** pedir un canal con `sol=0` rompe. El método recorta `tensor_out[:, :, sol]`, que pasa a 2-D, y luego desempaqueta tres dimensiones (`sam.py`, líneas 499 y 507). Usa `sol='all'`.",
-            "en": "**Bug:** asking for one channel with `sol=0` breaks. The method slices `tensor_out[:, :, sol]`, which becomes 2-D, and then unpacks three dimensions (`sam.py`, lines 499 and 507). Use `sol='all'`."
+            "es": "`sol` elige canales de salida (un entero o una lista) y conserva el eje de canal, así que la puntuación tiene siempre una columna por canal. Con numpy directamente y dos canales (`Cp`, `Cf`), quedándose solo con `Cf`:",
+            "en": "`sol` picks output channels (an integer or a list) and keeps the channel axis, so the score always has one column per channel. With numpy directly and two channels (`Cp`, `Cf`), keeping only `Cf`:"
           }
         },
         {
           "t": "code",
           "ds": "rans5",
-          "x": "try:\n    SAM.Gardener.create_final_tensor_scored(P, F, OUT, score_law='inv', sol=0, n=20)\nexcept ValueError as err:\n    print('ValueError:', err)"
+          "x": "dos = np.stack([cp, cf], axis=2)                    # (8181, 280, 2), numpy\nr_cf = SAM.Gardener.create_final_tensor_scored(xz, flcc, dos, score_law='inv', sol=1, n=20)\nprint('tensor', tuple(r_cf['tensor'].shape), '| score', tuple(r_cf['score'].shape))"
         },
         {
           "t": "out",
-          "x": "ValueError: not enough values to unpack (expected 3, got 2)"
+          "x": "tensor (163620, 5) | score (163620, 1)"
         },
         {
           "t": "method",
@@ -5705,24 +5705,24 @@
         {
           "t": "md",
           "x": {
-            "es": "**Fallo:** los nuevos `n_vec`, `bin_vec` y `score` no se calculan sobre la salida. El bucle usa la columna `-c` (`sam.py`, línea 715), y con `c = 0` eso es la columna 0, la coordenada `x`. La comprobación:",
-            "en": "**Bug:** the new `n_vec`, `bin_vec` and `score` are not computed on the output. The loop uses column `-c` (`sam.py`, line 715), and with `c = 0` that is column 0, the `x` coordinate. The check:"
+            "es": "Los nuevos `n_vec`, `bin_vec` y `score` se calculan sobre cada salida, que está en la columna `info['ninputs'] + c` del tensor (aquí la 4, después de x, z, aoa y mach). La comprobación:",
+            "en": "The new `n_vec`, `bin_vec` and `score` are computed on each output, which is column `info['ninputs'] + c` of the tensor (here 4, after x, z, aoa and mach). The check:"
           }
         },
         {
           "t": "code",
           "ds": "rans5",
-          "x": "T = red['tensor'].numpy()\nfor col, name in [(0, 'x'), (-1, 'Cp')]:\n    same = np.array_equal(red['n_vec'][0].numpy(), np.histogram(T[:, col], bins=100)[0])\n    print(f'n_vec nuevo == histograma de {name:2}: {same}')"
+          "x": "T = red['tensor'].numpy()\nfor col, name in [(0, 'x'), (r['info']['ninputs'], 'Cp')]:\n    same = np.array_equal(red['n_vec'][0].numpy(), np.histogram(T[:, col], bins=100)[0])\n    print(f'n_vec nuevo == histograma de {name:2}: {same}')"
         },
         {
           "t": "out",
-          "x": "n_vec nuevo == histograma de x : True\nn_vec nuevo == histograma de Cp: False"
+          "x": "n_vec nuevo == histograma de x : False\nn_vec nuevo == histograma de Cp: True"
         },
         {
           "t": "note",
           "x": {
-            "es": "`plot_path=` guarda un `.jpg` con cuatro histogramas en una figura de 20 × 20 pulgadas; aquí se ha dibujado una figura propia más pequeña en su lugar.",
-            "en": "`plot_path=` saves a `.jpg` with four histograms in a 20 × 20 inch figure; here a smaller figure of our own is drawn instead."
+            "es": "`plot_path=` guarda `hist_dataset_reduced.png` en esa carpeta: histogramas de la primera salida y de su puntuación, antes y después. La figura se cierra, no se muestra.",
+            "en": "`plot_path=` saves `hist_dataset_reduced.png` in that folder: histograms of the first output and its score, before and after. The figure is closed, not shown."
           }
         }
       ]

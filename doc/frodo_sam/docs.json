@@ -2045,17 +2045,17 @@
                 "params": [
                   {
                     "name": "tensor_ptos",
-                    "type": "torch.Tensor, shape (n_points, n_coord)",
+                    "type": "torch.Tensor or np.ndarray, shape (n_points, n_coord)",
                     "desc": ""
                   },
                   {
                     "name": "tensor_flcc",
-                    "type": "torch.Tensor, shape (n_cases, n_dvars)",
+                    "type": "torch.Tensor or np.ndarray, shape (n_cases, n_dvars)",
                     "desc": ""
                   },
                   {
                     "name": "tensor_out",
-                    "type": "torch.Tensor, shape (n_points, n_cases, n_outputs)",
+                    "type": "torch.Tensor or np.ndarray, shape (n_points, n_cases, n_outputs)",
                     "desc": "Must be 3-D; 2-D arrays are automatically unsqueezed."
                   },
                   {
@@ -2065,8 +2065,8 @@
                   },
                   {
                     "name": "sol",
-                    "type": "int or 'all'",
-                    "desc": "Output channel index to select."
+                    "type": "int, list[int] or 'all'",
+                    "desc": "Output channel(s) to keep. The channel axis is kept either way, so the scores always have one column per channel."
                   },
                   {
                     "name": "score_csv_path",
@@ -2195,7 +2195,7 @@
                   {
                     "name": "plot_path",
                     "type": "str or None",
-                    "desc": "If provided, saves diagnostic histograms to this directory."
+                    "desc": "If provided, saves ``hist_dataset_reduced.png`` there: histograms of the first output and its score, before and after filtering. The figure is closed, not shown."
                   }
                 ],
                 "returns": [
@@ -2206,7 +2206,12 @@
                   },
                   {
                     "name": "",
-                    "type": "'bin_vec' and normalisation.",
+                    "type": "'bin_vec' and normalisation. Scores are recomputed on each",
+                    "desc": ""
+                  },
+                  {
+                    "name": "",
+                    "type": "output column (``info['ninputs'] + c``).",
                     "desc": ""
                   }
                 ],
