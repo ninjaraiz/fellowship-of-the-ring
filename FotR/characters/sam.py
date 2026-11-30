@@ -2873,7 +2873,9 @@ class SAM:
         @staticmethod
         def sort_lexsort(points: np.ndarray):
             """
-            Sort points lexicographically (last column is the primary key).
+            Sort points lexicographically: the **first** column is the
+            primary key, ties are broken by the second, and so on (x, then
+            y, then z).
 
             Parameters
             ----------
@@ -2994,7 +2996,51 @@ class SAM:
                 visited[current] = True
                 order[i] = current
 
+            order = SAM.Weapons._reinsert_stragglers(points, order, tree)
             return points[order], order
+
+        @staticmethod
+        def _reinsert_stragglers(points, order, tree, jump: float = 3.0):
+            """Repair a nearest-neighbour chain that broke.
+
+            When the chain runs out of unvisited neighbours it jumps to the
+            nearest unvisited point, so the points it skipped end up at the
+            tail. The chain is cut at its first step longer than ``jump``
+            times the median step, and every point after the cut is
+            inserted where it lengthens the closed curve the least (among
+            the edges next to its nearest chain points).
+            """
+            pts = np.asarray(points)
+            steps = np.linalg.norm(np.diff(pts[order], axis=0), axis=1)
+            if steps.size == 0:
+                return order
+            long_ = np.where(steps > jump * np.median(steps))[0]
+            if long_.size == 0:
+                return order
+            cut = int(long_[0]) + 1
+            chain = list(order[:cut])
+            in_chain = np.zeros(len(pts), dtype=bool)
+            in_chain[chain] = True
+            k = min(16, len(pts))
+            for p in order[cut:]:
+                _, near = tree.query(pts[p], k=k)
+                best, best_cost = None, np.inf
+                for q in np.atleast_1d(near):
+                    if not in_chain[q]:
+                        continue
+                    i = chain.index(q)
+                    for a, b, pos in ((chain[i - 1], q, i), (q, chain[(i + 1) % len(chain)], i + 1)):
+                        cost = (np.linalg.norm(pts[a] - pts[p])
+                                + np.linalg.norm(pts[p] - pts[b])
+                                - np.linalg.norm(pts[a] - pts[b]))
+                        if cost < best_cost:
+                            best, best_cost = pos, cost
+                if best is None:
+                    chain.append(p)
+                else:
+                    chain.insert(best, p)
+                in_chain[p] = True
+            return np.asarray(chain, dtype=int)
 
         @staticmethod
         def sort_points_by_hull_projection(points: np.ndarray, alpha: float = 1.5):
@@ -3056,28 +3102,31 @@ class SAM:
 
             hull_idx = _concave_hull_indices(points, alpha)
             hull_pts = points[hull_idx]
-            diffs = np.diff(hull_pts, axis=0)
-            seg_len = np.linalg.norm(diffs, axis=1)
-            s_hull = np.concatenate(([0.0], np.cumsum(seg_len)))
-
-            s_proj = np.zeros(len(points))
-            for i, p in enumerate(points):
-                best_d, best_s = np.inf, 0.0
-                for j in range(len(hull_pts) - 1):
-                    a, b = hull_pts[j], hull_pts[j + 1]
-                    ab = b - a
-                    denom = np.dot(ab, ab)
-                    if denom == 0:
-                        continue
-                    t = np.clip(np.dot(p - a, ab) / denom, 0.0, 1.0)
-                    d = np.linalg.norm(p - (a + t * ab))
-                    if d < best_d:
-                        best_d = d
-                        best_s = s_hull[j] + t * seg_len[j]
-                s_proj[i] = best_s
+            s_proj = SAM.Weapons._project_on_polyline(points, hull_pts)
 
             order = np.argsort(s_proj)
             return points[order], order
+
+        @staticmethod
+        def _project_on_polyline(points: np.ndarray, line: np.ndarray) -> np.ndarray:
+            """Arc length, along the polyline ``line``, of the closest point
+            to each of ``points`` (vectorised in blocks of points)."""
+            diffs = np.diff(line, axis=0)
+            seg_len = np.linalg.norm(diffs, axis=1)
+            s_line = np.concatenate(([0.0], np.cumsum(seg_len)))
+            denom = np.einsum('ij,ij->i', diffs, diffs)
+            ok = denom > 0
+            A, AB = line[:-1][ok], diffs[ok]
+            denom, s0, L = denom[ok], s_line[:-1][ok], seg_len[ok]
+            s_proj = np.zeros(len(points))
+            block = max(1, int(2e6 // max(len(A), 1)))
+            for i0 in range(0, len(points), block):
+                P = points[i0:i0 + block, None, :]                       # (b, 1, d)
+                t = np.clip(np.einsum('bmd,md->bm', P - A, AB) / denom, 0.0, 1.0)
+                d = np.linalg.norm(P - (A + t[..., None] * AB), axis=2)   # (b, m)
+                j = np.argmin(d, axis=1)
+                s_proj[i0:i0 + block] = s0[j] + t[np.arange(len(j)), j] * L[j]
+            return s_proj
 
         @staticmethod
         def surface_derivative(
@@ -3293,8 +3342,13 @@ class SAM:
             Compute the *n*-th order derivative of *f* with respect to each
             spatial dimension in *X* using finite differences.
 
-            Interior points use second-order central differences; boundary
-            points use second-order one-sided formulas.
+            Interior points use the three-point formula for uneven spacing
+            and boundary points second-order one-sided formulas, so the
+            first derivative is second-order accurate on any grid (sorted
+            along each dimension). ``order >= 2`` starts from the three-point
+            second derivative for uneven spacing (first-order accurate on an
+            irregular grid, second on an even one; the two end values copy
+            their neighbour) and applies the first derivative for the rest.
 
             Parameters
             ----------
@@ -3328,11 +3382,35 @@ class SAM:
             for d in range(D):
                 xd = X[:, d]
                 g  = f.clone()
-                for _ in range(order):
+                n_first = order
+                if order >= 2:
+                    # Second derivative straight from the three-point formula
+                    # for uneven spacing (first order on any grid, second on an
+                    # even one); differentiating a first derivative twice does
+                    # not converge on irregular nodes. Ends copy their neighbour.
+                    hm = (xd[1:-1] - xd[:-2])
+                    hp = (xd[2:] - xd[1:-1])
+                    hm = torch.where(hm.abs() < eps, torch.full_like(hm, eps), hm)
+                    hp = torch.where(hp.abs() < eps, torch.full_like(hp, eps), hp)
+                    g2 = torch.zeros_like(g)
+                    g2[1:-1] = 2.0 * (
+                        hm * g[2:] - (hm + hp) * g[1:-1] + hp * g[:-2]
+                    ) / (hm * hp * (hm + hp))
+                    g2[0], g2[-1] = g2[1], g2[-2]
+                    g = g2
+                    n_first = order - 2
+                for _ in range(n_first):
                     new_g = torch.zeros_like(g)
-                    dx = xd[2:] - xd[:-2]
-                    dx = torch.where(dx.abs() < eps, torch.full_like(dx, eps), dx)
-                    new_g[1:-1] = (g[2:] - g[:-2]) / dx
+                    # Three-point formula for uneven spacing (second order on
+                    # any grid; it reduces to (g[i+1]-g[i-1])/(2h) when even).
+                    hm = (xd[1:-1] - xd[:-2])
+                    hp = (xd[2:] - xd[1:-1])
+                    hm = torch.where(hm.abs() < eps, torch.full_like(hm, eps), hm)
+                    hp = torch.where(hp.abs() < eps, torch.full_like(hp, eps), hp)
+                    new_g[1:-1] = (
+                        hm ** 2 * g[2:] - hp ** 2 * g[:-2]
+                        + (hp ** 2 - hm ** 2) * g[1:-1]
+                    ) / (hm * hp * (hm + hp))
 
                     # Second-order one-sided at left boundary
                     h0 = (xd[1] - xd[0]).clamp(min=eps)
@@ -4441,6 +4519,7 @@ class SAM:
                     ncases)
             """
 
+            X = np.asarray(X)
             U = np.asarray(U)
 
             ncomponents = U.shape[0]
@@ -4500,6 +4579,7 @@ class SAM:
                     ncases)
             """
 
+            X = np.asarray(X)
             U = np.asarray(U)
 
             ndim = X.shape[1]

@@ -157,15 +157,12 @@ CELLS = [
         "for (i, j), v in exacto.items():\n"
         "    print(f'∂U{i}/∂x{j}: error máx {np.abs(J[i, j, :, 0] - v).max():.1e}')"},
     {'t': 'md', 'x': {
-        'es': "A diferencia de `gradient`, `jacobian` lee `X.shape` sin convertir antes `X` a "
-              "array, así que una lista de coordenadas falla:",
-        'en': "Unlike `gradient`, `jacobian` reads `X.shape` without first converting `X` to an "
-              "array, so a list of coordinates fails:"}},
+        'es': "Como `gradient`, `jacobian` (y `divergence`) aceptan también listas en lugar de "
+              "arrays:",
+        'en': "Like `gradient`, `jacobian` (and `divergence`) also take lists instead of "
+              "arrays:"}},
     {'t': 'code', 'ds': 'sint', 'x':
-        "try:\n"
-        "    DO.jacobian(X.tolist(), U)\n"
-        "except AttributeError as err:\n"
-        "    print('AttributeError:', err)\n"
+        "print('jacobian con listas:', DO.jacobian(X.tolist(), U.tolist()).shape)\n"
         "print('gradient con lista:', DO.gradient(X.tolist(), f).shape)"},
 
     # ── divergence ───────────────────────────────────────────────────────

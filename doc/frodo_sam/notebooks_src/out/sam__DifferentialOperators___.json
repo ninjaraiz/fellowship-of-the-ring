@@ -142,18 +142,18 @@
    {
     "t": "md",
     "x": {
-     "es": "A diferencia de `gradient`, `jacobian` lee `X.shape` sin convertir antes `X` a array, así que una lista de coordenadas falla:",
-     "en": "Unlike `gradient`, `jacobian` reads `X.shape` without first converting `X` to an array, so a list of coordinates fails:"
+     "es": "Como `gradient`, `jacobian` (y `divergence`) aceptan también listas en lugar de arrays:",
+     "en": "Like `gradient`, `jacobian` (and `divergence`) also take lists instead of arrays:"
     }
    },
    {
     "t": "code",
     "ds": "sint",
-    "x": "try:\n    DO.jacobian(X.tolist(), U)\nexcept AttributeError as err:\n    print('AttributeError:', err)\nprint('gradient con lista:', DO.gradient(X.tolist(), f).shape)"
+    "x": "print('jacobian con listas:', DO.jacobian(X.tolist(), U.tolist()).shape)\nprint('gradient con lista:', DO.gradient(X.tolist(), f).shape)"
    },
    {
     "t": "out",
-    "x": "AttributeError: 'list' object has no attribute 'shape'\ngradient con lista: (2, 2000, 1)"
+    "x": "jacobian con listas: (2, 2, 2000, 1)\ngradient con lista: (2, 2000, 1)"
    },
    {
     "t": "method",

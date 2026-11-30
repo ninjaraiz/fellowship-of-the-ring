@@ -1,18 +1,18 @@
 # Graph Report - fellowship-of-the-ring  (2026-11-30)
 
 ## Corpus Check
-- 112 files · ~236,144 words
+- 113 files · ~237,123 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 58 file(s) not represented in the graph (top: (none) 28, .geo 12, .msh 8)
-- WARNING: 58 of 252 files seen (23%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- WARNING: 58 of 253 files seen (23%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 2949 nodes · 6340 edges · 167 communities (65 shown, 102 thin omitted)
+- 2964 nodes · 6370 edges · 165 communities (65 shown, 100 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 277 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b3a694a1`
+- Built from commit: `7598b67a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -30,7 +30,7 @@
 - CODAStats
 - _vtk_to_pylom_eltype
 - test_numpy_reader.py
-- legolas/__init__.py
+- test_legolas_locate.py
 - pytest
 - CodaLog
 - CellBlock
@@ -41,14 +41,14 @@
 - CODASingleSets
 - box_mesh
 - Mesh
-- Census
+- BaseSets
 - viewer.py
 - test_horses2plt.py
 - LEGOLAS
 - CaseRef
 - .extract_inputs
 - Weapons
-- SAM
+- PYLOMSets
 - solver_tools/horses3d.py
 - FRODO
 - XFoilCase
@@ -57,7 +57,7 @@
 - BaseReader
 - Horses3DRing
 - Resolution
-- solution.py
+- _FakeDB
 - Horses3DResiduals
 - Backpack
 - GANDALF
@@ -66,9 +66,8 @@
 - CODAResiduals
 - Backpack
 - test_rings_horses3d.py
-- pytest
+- legolas/__init__.py
 - ndarray
-- .restart_stalled_cases
 - MonitorHandle
 - legolas/generate_docs.py
 - PYLOMReader
@@ -79,7 +78,7 @@
 - test_save_to_npy.py
 - HDF5reader
 - BaseClusterModel
-- numpy.py
+- NUMPYFILEReader
 - _write_stage
 - LazyRegistry
 - DifferentialOperators
@@ -88,13 +87,13 @@
 - .create_final_tensor
 - CODASingleStats
 - _select_model_worker
+- main
 - pattern_pocket_ant
 - build_gci_report.py
-- earendils_light.py
+- FotR/__init__.py
 - GIMLI
 - server
 - frodo_sam/generate_docs.py
-- pack
 - _Shortcut
 - test_coda_residuals_consistency.py
 - HorsesLazyField
@@ -125,23 +124,22 @@
 - pattern_pocket
 - _registry_entries
 - read_header
-- read
+- CellBlock
 - _install_stub_modules
 - _centroids_from_conec
 - _rewrite_control
-- marino2024_casos.py
-- .save_to_h5
 - flow_coda.py
 - .eval_formula
 - BaseStats
-- flow_horses3d.py
+- .sort_closed_curve_by_kdtree
+- reader
 - gci_root
+- test_save_to_npy_round_trips_through_the_numpy_reader
 - test_extract_inputs_is_atomic_per_case
 - test_richardson_recovers_a_known_order
 - register_model
-- write_stats_file
+- test_horses3d_hsol.py
 - test_sets_imports_without_pylom
-- BaseResiduals
 - test_case_ref_rereads_when_nothing_is_materialised
 - test_compute_var_broadcasts_a_scalar_expression
 - test_create_jset_drops_variables_missing_in_some_case
@@ -150,7 +148,6 @@
 - test_richardson_rejects_meshes_that_do_not_refine
 - test_richardson_all_mode_enumerates_every_combination
 - test_richardson_all_mode_finds_wider_refinement_ratios
-- test_import_needs_numpy_only
 
 ## God Nodes (most connected - your core abstractions)
 1. `LEGOLAS` - 100 edges
@@ -167,14 +164,14 @@
 ## Surprising Connections (you probably didn't know these)
 - `state()` --calls--> `FRODO`  [INFERRED]
   examples/horses3d/marino2024_casos.py → FotR/characters/frodo.py
+- `main()` --calls--> `GANDALF`  [EXTRACTED]
+  examples/gci_codasingle.py → FotR/characters/gandalf.py
 - `run()` --calls--> `FRODO`  [EXTRACTED]
   doc/frodo_sam/flows/flow_coda.py → FotR/characters/frodo.py
 - `run()` --calls--> `FRODO`  [EXTRACTED]
   doc/frodo_sam/flows/flow_horses3d.py → FotR/characters/frodo.py
 - `run()` --calls--> `FRODO`  [EXTRACTED]
   doc/frodo_sam/flows/flow_numpy.py → FotR/characters/frodo.py
-- `run()` --calls--> `FRODO`  [EXTRACTED]
-  doc/frodo_sam/flows/flow_pylom.py → FotR/characters/frodo.py
 
 ## Import Cycles
 - 2-file cycle: `FotR/characters/legolas/__init__.py -> FotR/characters/legolas/census.py -> FotR/characters/legolas/__init__.py`
@@ -186,15 +183,15 @@
 - 5-file cycle: `FotR/characters/legolas/__init__.py -> FotR/characters/legolas/locate.py -> FotR/characters/legolas/quality.py -> FotR/characters/legolas/topology.py -> FotR/characters/legolas/mesh.py -> FotR/characters/legolas/__init__.py`
 - 5-file cycle: `FotR/characters/legolas/__init__.py -> FotR/characters/legolas/solution.py -> FotR/characters/legolas/quality.py -> FotR/characters/legolas/topology.py -> FotR/characters/legolas/mesh.py -> FotR/characters/legolas/__init__.py`
 
-## Communities (167 total, 102 thin omitted)
+## Communities (165 total, 100 thin omitted)
 
 ### Community 0 - "read_solution"
-Cohesion: 0.16
-Nodes (18): read_solution(), to_nodes(), fortran_to_reader(), test_gradient_count_deduced_when_not_five(), test_gradients_and_sensor(), test_incomplete_file(), test_layout_reused_between_selections(), test_les_viscosities_deduced_from_size() (+10 more)
+Cohesion: 0.17
+Nodes (14): read_solution(), to_nodes(), fortran_to_reader(), test_gradient_count_deduced_when_not_five(), test_gradients_and_sensor(), test_layout_reused_between_selections(), test_les_viscosities_deduced_from_size(), test_mesh_and_solution_agree_node_by_node() (+6 more)
 
 ### Community 1 - "Horses3DReader"
 Cohesion: 0.05
-Nodes (47): Horses3DReader, _to_float(), _to_int(), is_finished(), basic_dataset(), _make_basic_dataset(), _make_mesh(), _one_case() (+39 more)
+Nodes (46): Horses3DReader, _to_float(), _to_int(), basic_dataset(), _make_basic_dataset(), _make_mesh(), _one_case(), test_case_idx_assigned_per_case_not_per_p() (+38 more)
 
 ### Community 2 - "gandalf/generate_docs.py"
 Cohesion: 0.10
@@ -209,12 +206,16 @@ Cohesion: 0.08
 Nodes (30): fusionar_y_exportar(), FakeFRODO, _FakeResiduals, _FakeSets, _install_stub_modules(), _load_frodo(), _make_df_state(), _make_group() (+22 more)
 
 ### Community 5 - "test_coda_restart.py"
-Cohesion: 0.10
-Nodes (18): _assert_skipped_untouched(), case(), _FakeDB, _FakeReader, _forbid_slurm(), _make_case(), on_flexo(), _snapshot() (+10 more)
+Cohesion: 0.09
+Nodes (21): _output_stage(), _assert_skipped_untouched(), case(), _FakeDB, _FakeReader, _forbid_slurm(), _make_case(), on_flexo() (+13 more)
 
 ### Community 6 - "MonitorServer"
 Cohesion: 0.09
 Nodes (8): main(), MonitorServer, test_a_taken_port_moves_to_the_next(), test_case_selection_errors(), test_case_without_folder_is_skipped_with_a_warning(), test_cases_by_subset_and_query(), test_idle_server_stops_by_itself(), test_no_case_is_an_error()
+
+### Community 7 - "os"
+Cohesion: 0.10
+Nodes (4): SAM, is_loaded(), lazy_module(), mesh_name_orders()
 
 ### Community 8 - "ARAGORN"
 Cohesion: 0.07
@@ -224,17 +225,17 @@ Nodes (3): ARAGORN, preexec(), RunResult
 Cohesion: 0.07
 Nodes (30): NUMPYReader, _install_stub_modules(), _make_group_dict(), _make_reader(), test_define_subset_basic(), test_define_subset_duplicate_raises(), test_define_subset_empty_selection_raises(), test_define_subset_out_of_range_raises() (+22 more)
 
-### Community 13 - "legolas/__init__.py"
-Cohesion: 0.06
-Nodes (10): _angles(), _corner_triples(), _edges(), _hex_jacobian(), _linear_jacobian(), Quality, worst_cells(), _arc() (+2 more)
+### Community 13 - "test_legolas_locate.py"
+Cohesion: 0.05
+Nodes (26): _newton_hex(), _newton_trilinear(), read_actuator_points(), _angles(), _corner_triples(), _edges(), gauss_lobatto(), _hex_jacobian() (+18 more)
 
 ### Community 14 - "pytest"
-Cohesion: 0.06
-Nodes (12): reader(), test_base_normalise_cases_idx_all(), test_base_normalise_cases_idx_invalid_string_raises(), test_base_normalise_cases_idx_out_of_range_raises(), test_define_subset_duplicate_name_raises(), test_define_subset_empty_name_raises(), test_define_subset_empty_selection_raises(), test_define_subset_out_of_range_raises() (+4 more)
+Cohesion: 0.07
+Nodes (11): test_base_normalise_cases_idx_all(), test_base_normalise_cases_idx_invalid_string_raises(), test_base_normalise_cases_idx_out_of_range_raises(), test_define_subset_duplicate_name_raises(), test_define_subset_empty_name_raises(), test_define_subset_empty_selection_raises(), test_define_subset_out_of_range_raises(), test_get_subset_missing_raises() (+3 more)
 
 ### Community 16 - "CellBlock"
-Cohesion: 0.05
-Nodes (26): _add_boundaries(), _children(), _face_corner_check(), _label(), _merge_block(), _name(), read(), _section() (+18 more)
+Cohesion: 0.06
+Nodes (23): _add_boundaries(), _children(), _face_corner_check(), _label(), _merge_block(), _name(), read(), _section() (+15 more)
 
 ### Community 17 - "test_coda_monitor.py"
 Cohesion: 0.11
@@ -245,68 +246,64 @@ Cohesion: 0.06
 Nodes (25): GANDALF, CODASingleRing, _cases(), _ring(), _sources(), test_add_param_guards(), test_coda_generate_folders_placeholders(), test_coda_missing_mesh_raises() (+17 more)
 
 ### Community 19 - "numpy.py"
-Cohesion: 0.07
-Nodes (33): _check_order(), detect_format(), _hdf5_flavour(), read(), tensor_monotonic(), read_control_keys(), _bc(), _cgns_node() (+25 more)
+Cohesion: 0.09
+Nodes (35): hex_face_corners(), _bc(), _cgns_node(), _cgns_str(), _face_rows(), _grid(), _inverse(), _need() (+27 more)
 
 ### Community 20 - "Convert"
-Cohesion: 0.10
-Nodes (6): Convert, _orient_linear(), _sub_hexes(), _vtk_type(), write_vtu(), array()
+Cohesion: 0.13
+Nodes (5): _orient_linear(), _sub_hexes(), _vtk_type(), write_vtu(), array()
 
 ### Community 22 - "box_mesh"
-Cohesion: 0.07
-Nodes (39): face_geometry(), origin(), solution_nodes(), box_mesh(), linear(), test_geometry_at_the_solution_nodes_is_the_solvers(), test_primitive_variables(), test_raw_fields_are_evaluated_at_the_mesh_nodes() (+31 more)
+Cohesion: 0.05
+Nodes (59): face_geometry(), zone_faces(), solution_nodes(), box_mesh(), test_primitive_variables_free_stream(), test_ansa_g4_msh_becomes_the_cgns_mesh(), mapped_box(), one() (+51 more)
 
 ### Community 23 - "Mesh"
-Cohesion: 0.06
-Nodes (22): merge_points(), read(), Mesh, cell_info(), _corner_range(), _hex_edges(), _row_boundary(), section_faces() (+14 more)
-
-### Community 24 - "Census"
-Cohesion: 0.08
-Nodes (8): read_control_bcs(), read_ini_bcs(), _strip(), Census, _vec(), test_read_control_bcs(), test_read_control_bcs_unclosed(), test_read_ini_bcs()
+Cohesion: 0.04
+Nodes (24): Census, _vec(), merge_points(), read(), Mesh, cell_info(), _corner_range(), _hex_edges() (+16 more)
 
 ### Community 25 - "viewer.py"
-Cohesion: 0.13
-Nodes (6): _label_better(), _load_fields(), main(), _normalise_fields(), _normalise_node_fields(), _solution_info()
+Cohesion: 0.18
+Nodes (4): _label_better(), _normalise_fields(), _normalise_node_fields(), _save_fields()
 
 ### Community 26 - "test_horses2plt.py"
-Cohesion: 0.06
-Nodes (23): control_flag(), control_text(), count_columns(), default_variables(), estimate_bytes(), is_converted(), mesh_for(), read_header_info() (+15 more)
+Cohesion: 0.05
+Nodes (24): Horses3DSets, control_flag(), control_text(), count_columns(), default_variables(), estimate_bytes(), is_converted(), mesh_for() (+16 more)
 
 ### Community 27 - "LEGOLAS"
-Cohesion: 0.12
-Nodes (23): LEGOLAS, Boundary, box_with_inner(), files(), _levels(), _need(), test_check_bcs_clean_case(), test_check_bcs_finds_each_problem() (+15 more)
+Cohesion: 0.07
+Nodes (42): read_control_bcs(), read_ini_bcs(), _strip(), LEGOLAS, Boundary, hex_face_grid(), first_node_fraction(), box_with_inner() (+34 more)
 
 ### Community 29 - ".extract_inputs"
-Cohesion: 0.13
-Nodes (9): log(), run(), log(), run(), juntar_db(), read_db_CODA(), read_db(), db() (+1 more)
-
-### Community 30 - "Weapons"
-Cohesion: 0.10
-Nodes (3): Weapons, cost(), unit()
-
-### Community 31 - "SAM"
-Cohesion: 0.04
-Nodes (6): SAM, BaseSets, Horses3DSets, _slurm_cluster(), NUMPYFILESets, PYLOMSets
+Cohesion: 0.12
+Nodes (10): log(), run(), log(), run(), log(), run(), juntar_db(), read_db_CODA() (+2 more)
 
 ### Community 32 - "solver_tools/horses3d.py"
-Cohesion: 0.11
-Nodes (12): _field(), HorsesLayout, IncompleteFileError, _layout_from_size(), read_mesh(), _read_records(), read_stats(), _record_bytes() (+4 more)
+Cohesion: 0.09
+Nodes (14): _field(), HorsesLayout, IncompleteFileError, is_finished(), _layout_from_size(), read_mesh(), _read_records(), read_stats() (+6 more)
 
 ### Community 33 - "FRODO"
 Cohesion: 0.06
 Nodes (25): FRODO, gci_root(), test_connectivity_is_consistent_with_the_stored_geometry(), test_create_jset_accepts_a_1d_aux(), test_df_state_is_ordered_by_case_idx(), test_extract_inputs_does_not_wipe_previously_read_vars(), test_extract_inputs_keeps_per_case_geometry(), test_extract_outputs_accepts_a_subset_of_the_extracted_cases() (+17 more)
 
 ### Community 36 - "os"
-Cohesion: 0.05
-Nodes (9): main(), symlog(), BaseRing, CODARing, _replace_mesh_placeholder(), _resolve_update_value(), __getattr__(), __getattr__() (+1 more)
+Cohesion: 0.06
+Nodes (6): symlog(), BaseRing, CODARing, _replace_mesh_placeholder(), _resolve_update_value(), __getattr__()
+
+### Community 37 - "BaseReader"
+Cohesion: 0.11
+Nodes (6): BaseReader, db(), _FakeDB, _StubReader, test_plot_wall_integrals_missing_files_warn(), _write_wall()
 
 ### Community 38 - "Horses3DRing"
 Cohesion: 0.10
 Nodes (5): Horses3DRing, _quoted(), test_fsp_report_and_load_campaign(), test_submit_cases_in_a_new_session(), _write_hsol()
 
-### Community 40 - "solution.py"
-Cohesion: 0.17
-Nodes (4): _finite_range(), _stats_variables(), primitive_variables(), test_primitive_variables_incompressible()
+### Community 39 - "Resolution"
+Cohesion: 0.07
+Nodes (3): Quality, Resolution, test_skin_friction()
+
+### Community 40 - "_FakeDB"
+Cohesion: 0.23
+Nodes (11): _FakeDB, _make_group(), sets_obj(), test_save_to_npy_aux_with_case_axis_matches_case_idx(), test_save_to_npy_aux_without_case_axis_kept_unfiltered(), test_save_to_npy_case_order_consistent_across_structures(), test_save_to_npy_exports_multiple_aux_vars(), test_save_to_npy_missing_stage_in_vars_only_raises_keyerror() (+3 more)
 
 ### Community 44 - "earendils_light.py"
 Cohesion: 0.13
@@ -317,32 +314,28 @@ Cohesion: 0.11
 Nodes (6): db(), _Fake, _Reader, _ReaderWithShared, _Sets, test_live_skips_empty_slots()
 
 ### Community 46 - "CODAResiduals"
-Cohesion: 0.10
+Cohesion: 0.18
 Nodes (9): CODAResiduals, _FakeDB, _make_case(), test_plot_all_final_residuals_1d_legend_has_no_duplicates(), test_plot_all_final_residuals_1d_one_plot_per_stage(), test_plot_all_final_residuals_1d_saves_figure(), test_plot_all_final_residuals_1d_single_axes(), test_plot_all_final_residuals_no_columns_warns() (+1 more)
 
 ### Community 48 - "test_rings_horses3d.py"
 Cohesion: 0.13
 Nodes (31): _fake_sbatch(), _generate(), _keys(), make_solver_repo(), repo(), _ring(), test_a_real_boundary_left_out_is_an_error(), test_case_folders_and_controls() (+23 more)
 
-### Community 49 - "pytest"
-Cohesion: 0.08
-Nodes (33): CellBlock, gauss_lobatto(), test_primitive_variables_free_stream(), curved_box(), test_ansa_g4_msh_becomes_the_cgns_mesh(), test_fix_order_drops_cached_results(), test_fix_order_undoes_a_permutation(), test_gmsh_quad_table_matches_the_reference_cube() (+25 more)
+### Community 49 - "legolas/__init__.py"
+Cohesion: 0.11
+Nodes (16): _check_order(), detect_format(), _hdf5_flavour(), read(), tensor_monotonic(), curved_box(), test_fix_order_drops_cached_results(), test_fix_order_undoes_a_permutation() (+8 more)
 
-### Community 51 - ".restart_stalled_cases"
-Cohesion: 0.12
-Nodes (7): _output_stage(), _patch_line(), _restart_script_text(), test_apply_restarts_the_case(), test_output_stage_matches_reader_rule(), test_patch_line_ignores_indented_lines(), test_restart_script_text_reads_ci_name()
+### Community 52 - "MonitorHandle"
+Cohesion: 0.22
+Nodes (3): launch(), MonitorHandle, test_launch_runs_the_server_in_its_own_process()
 
 ### Community 53 - "legolas/generate_docs.py"
 Cohesion: 0.11
 Nodes (18): _arg(), _class_cards(), _collect_classes(), _decorators(), _descriptor_methods(), _doc_info(), _formats(), _function_card() (+10 more)
 
 ### Community 59 - "test_save_to_npy.py"
-Cohesion: 0.09
-Nodes (25): _FakeDB, _make_group(), sets_obj(), test_normalise_cases_idx_bad_string_raises(), test_normalise_cases_idx_bad_type_raises(), test_normalise_cases_idx_out_of_range_raises(), test_save_to_npy_aux_with_case_axis_matches_case_idx(), test_save_to_npy_aux_without_case_axis_kept_unfiltered() (+17 more)
-
-### Community 62 - "numpy.py"
-Cohesion: 0.09
-Nodes (25): _newton_hex(), _newton_trilinear(), read_actuator_points(), lagrange(), first_node_fraction(), bulged_pair(), mapping(), test_horses3d_ad_loses_a_point_between_chord_and_arc() (+17 more)
+Cohesion: 0.10
+Nodes (14): test_normalise_cases_idx_bad_string_raises(), test_normalise_cases_idx_bad_type_raises(), test_normalise_cases_idx_out_of_range_raises(), test_save_to_npy_case_idx_all(), test_save_to_npy_case_idx_list(), test_save_to_npy_case_idx_single_int(), test_save_to_npy_exports_aux_when_present(), test_save_to_npy_exports_vars() (+6 more)
 
 ### Community 63 - "_write_stage"
 Cohesion: 0.12
@@ -352,9 +345,17 @@ Nodes (8): gci_running(), mixed_cell_root(), _quad_row_grid(), test_coda_extract
 Cohesion: 0.17
 Nodes (3): DictVisualizer, to_graph(), build()
 
+### Community 72 - "main"
+Cohesion: 0.20
+Nodes (3): _load_fields(), main(), _solution_info()
+
 ### Community 74 - "build_gci_report.py"
-Cohesion: 0.10
-Nodes (12): build(), build_cells(), code(), execute_notebook(), export_html(), main(), md(), pick() (+4 more)
+Cohesion: 0.11
+Nodes (11): thrust_model_A(), build(), build_cells(), code(), execute_notebook(), export_html(), main(), md() (+3 more)
+
+### Community 75 - "FotR/__init__.py"
+Cohesion: 0.09
+Nodes (8): main(), case_dir(), generate(), root(), state(), submit(), _load(), __getattr__()
 
 ### Community 77 - "server"
 Cohesion: 0.25
@@ -369,8 +370,8 @@ Cohesion: 0.16
 Nodes (9): FakeDB, make_case(), res(), _starred(), test_ci_file_follows_the_run_script(), test_integrals_use_one_stage_only(), test_plot_absolute_mode_finds_the_unsuffixed_columns(), test_plot_and_update_classify_the_same_cases() (+1 more)
 
 ### Community 84 - "CODASets"
-Cohesion: 0.09
-Nodes (9): CODASets, db(), _FakeDB, _StubReader, test_plot_wall_integrals_all_vars_and_band(), test_plot_wall_integrals_missing_files_warn(), test_plot_wall_integrals_rejects_all_and_empty(), test_plot_wall_integrals_saves_per_variable() (+1 more)
+Cohesion: 0.10
+Nodes (5): CODASets, _compressed(), test_plot_wall_integrals_all_vars_and_band(), test_plot_wall_integrals_rejects_all_and_empty(), test_plot_wall_integrals_saves_per_variable()
 
 ### Community 85 - "test_earendils_light.py"
 Cohesion: 0.11
@@ -381,8 +382,8 @@ Cohesion: 0.12
 Nodes (5): _control_keys(), _defined_zones(), _read_mesh_info(), _strip_comment(), test_fsp_control()
 
 ### Community 89 - "re"
-Cohesion: 0.11
-Nodes (12): launch(), _case_ci_file(), _current_slurm_cluster(), _sbatch(), _script_from_sh(), _set_sbatch_option(), _slurm_active_workdirs(), _slurm_node_cpus() (+4 more)
+Cohesion: 0.08
+Nodes (16): _case_ci_file(), _current_slurm_cluster(), _patch_line(), _restart_script_text(), _sbatch(), _script_from_sh(), _set_sbatch_option(), _slurm_active_workdirs() (+8 more)
 
 ### Community 91 - "test_sam_backpack_fixes.py"
 Cohesion: 0.25
@@ -395,10 +396,6 @@ Nodes (9): make_mesh(), src(), test_generate_errors(), test_mesh_name_must_carry
 ### Community 97 - "EarendilsLight"
 Cohesion: 0.14
 Nodes (6): EarendilsLight, test_help_returns_the_text_it_prints(), test_overview_when_asked_for_nothing(), test_several_matches_are_all_listed(), test_static_lookup_renders_signature_and_docstring(), test_unknown_name_says_so_without_raising()
-
-### Community 102 - "read_header"
-Cohesion: 0.20
-Nodes (4): HorsesHeader, read_header(), test_header_fields(), test_not_a_horses_file()
 
 ### Community 104 - "test_coda_monitor.py"
 Cohesion: 0.15
@@ -421,8 +418,12 @@ Cohesion: 0.67
 Nodes (3): _registry_entries(), entries_from_dict(), value_of()
 
 ### Community 115 - "read_header"
-Cohesion: 0.16
-Nodes (8): find_solutions(), element_coords(), gl_nodes(), linear_q(), test_find_solutions(), test_header_name_padded_with_spaces(), test_surface_files_not_supported(), uniform_case()
+Cohesion: 0.19
+Nodes (10): find_solutions(), read_header(), element_coords(), linear_q(), test_find_solutions(), test_header_name_padded_with_spaces(), test_incomplete_file(), test_not_a_horses_file() (+2 more)
+
+### Community 116 - "CellBlock"
+Cohesion: 0.07
+Nodes (5): Convert, _decode(), read(), CellBlock, test_linear_kinds_are_oriented_for_vtk()
 
 ### Community 118 - "_centroids_from_conec"
 Cohesion: 0.18
@@ -432,10 +433,6 @@ Nodes (6): _centroids_from_conec(), test_coda_change_order_coord_keeps_the_group
 Cohesion: 0.29
 Nodes (5): _block_key(), _fmt(), _norm_key(), _rewrite_control(), test_rewrite_control_keeps_quoted_bang_and_adds_missing_keys()
 
-### Community 122 - "marino2024_casos.py"
-Cohesion: 0.36
-Nodes (6): case_dir(), generate(), root(), state(), submit(), thrust_model_A()
-
 ### Community 126 - ".eval_formula"
 Cohesion: 0.60
 Nodes (3): _binop(), _resolve_callable(), _to_value()
@@ -444,27 +441,27 @@ Nodes (3): _binop(), _resolve_callable(), _to_value()
 Cohesion: 0.40
 Nodes (3): gci_root(), _grid(), _write_monitor()
 
-### Community 143 - "write_stats_file"
-Cohesion: 0.50
-Nodes (4): _stats_arrays(), test_read_stats_layout_and_values(), test_read_stats_refuses_other_files(), write_stats_file()
+### Community 143 - "test_horses3d_hsol.py"
+Cohesion: 0.16
+Nodes (10): primitive_variables(), gl_nodes(), _stats_arrays(), test_import_needs_numpy_only(), test_primitive_variables_incompressible(), test_read_stats_layout_and_values(), test_read_stats_refuses_other_files(), test_real_fan_selection_only() (+2 more)
 
 ## Knowledge Gaps
-- **102 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **100 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `SAM` connect `SAM` to `FRODO`, `Horses3DReader`, `DictVisualizer`, `os`, `BaseReader`, `DifferentialOperators`, `os`, `.create_final_tensor`, `Backpack`, `CODASingleSets`, `re`, `HDF5reader`, `Weapons`?**
-  _High betweenness centrality (0.131) - this node is a cross-community bridge._
+- **Why does `SAM` connect `os` to `FRODO`, `Horses3DReader`, `DictVisualizer`, `os`, `DifferentialOperators`, `.create_final_tensor`, `Backpack`, `FotR/__init__.py`, `CODASingleSets`, `Weapons`, `BaseSets`, `re`, `HDF5reader`, `NUMPYFILEReader`, `PYLOMSets`?**
+  _High betweenness centrality (0.138) - this node is a cross-community bridge._
 - **Are the 8 inferred relationships involving `LEGOLAS` (e.g. with `Census` and `Convert`) actually correct?**
   _`LEGOLAS` has 8 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Horses3DReader` be split into smaller, more focused modules?**
-  _Cohesion score 0.05071119356833643 - nodes in this community are weakly interconnected._
-- **Why does `Backpack` connect `Backpack` to `pattern_pocket_ant`, `pattern_pocket`, `HorsesLazyField`, `.eval_formula`, `SAM`?**
-  _High betweenness centrality (0.063) - this node is a cross-community bridge._
+  _Cohesion score 0.05240549828178694 - nodes in this community are weakly interconnected._
+- **Why does `Horses3DReader` connect `Horses3DReader` to `BaseReader`, `os`, `test_rings_horses3d.py`, `test_horses2plt.py`, `test_round_trip_of_the_g_in_the_mesh_name`?**
+  _High betweenness centrality (0.053) - this node is a cross-community bridge._
 - **Are the 34 inferred relationships involving `FRODO` (e.g. with `state()` and `SAM`) actually correct?**
   _`FRODO` has 34 INFERRED edges - model-reasoned connections that need verification._
 - **Should `gandalf/generate_docs.py` be split into smaller, more focused modules?**
   _Cohesion score 0.10483870967741936 - nodes in this community are weakly interconnected._
-- **Why does `CaseRef` connect `CaseRef` to `._geometry_key`, `CODASingleSets`, `os`?**
-  _High betweenness centrality (0.041) - this node is a cross-community bridge._
+- **Why does `FRODO` connect `FRODO` to `re`, `EarendilsLight`, `test_coda_single_sets.py`, `os`, `test_merge_datasets.py`, `os`, `test_save_to_npy_round_trips_through_the_numpy_reader`, `test_extract_inputs_is_atomic_per_case`, `FotR/__init__.py`, `test_ragged_bookkeeping_column_is_dropped_with_a_warning`, `_write_stage`, `flow_coda.py`, `_centroids_from_conec`, `.__init__`, `.extract_inputs`, `BaseStats`?**
+  _High betweenness centrality (0.051) - this node is a cross-community bridge._

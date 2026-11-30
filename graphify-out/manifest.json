@@ -132,9 +132,9 @@
     "semantic_hash": "43b2eeb5330aa1686dee317c28efbb29"
   },
   "FotR/characters/sam.py": {
-    "mtime": 1796055074.210946,
-    "seen": 1796055318.864704,
-    "ast_hash": "f306e9b1aecf1184dc592b77ebcfd586",
+    "mtime": 1796055509.6305285,
+    "seen": 1796055784.4993396,
+    "ast_hash": "71f977287a2601c3347c5db914bffd52",
     "semantic_hash": ""
   },
   "FotR/characters/sets/__init__.py": {
@@ -444,9 +444,9 @@
     "semantic_hash": ""
   },
   "doc/HANDOFF.md": {
-    "mtime": 1796055312.7140827,
-    "seen": 1796055318.8647997,
-    "ast_hash": "b5e6a792a6df2e8c1e889aedb96a9091",
+    "mtime": 1796055688.4651134,
+    "seen": 1796055784.4994369,
+    "ast_hash": "3cd1f60d6759928c41b6ed79c0a45561",
     "semantic_hash": ""
   },
   "doc/frodo_sam/ANALISIS.md": {
@@ -942,20 +942,20 @@
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/DifferentialOperators/01.png": {
-    "mtime": 1795774893.684749,
-    "seen": 1795781318.2954173,
+    "mtime": 1796055629.9425764,
+    "seen": 1796055784.4994988,
     "ast_hash": "2b1fa762968abcfdf1da398282b01327",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/DifferentialOperators/02.png": {
-    "mtime": 1795774896.3597326,
-    "seen": 1795781318.2954183,
+    "mtime": 1796055632.5725558,
+    "seen": 1796055784.4995003,
     "ast_hash": "bb91025a6879ce8066fa044ee89c2cd0",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/DifferentialOperators/03.png": {
-    "mtime": 1795774899.7267122,
-    "seen": 1795781318.2954195,
+    "mtime": 1796055636.2885263,
+    "seen": 1796055784.4995017,
     "ast_hash": "54131a3cd15001b4abe337b449182585",
     "semantic_hash": ""
   },
@@ -1080,50 +1080,50 @@
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/Weapons/01.png": {
-    "mtime": 1796032151.151817,
-    "seen": 1796032385.389784,
+    "mtime": 1796055653.895387,
+    "seen": 1796055784.4995282,
     "ast_hash": "fcc764bd023b3370981931d602139b0a",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/Weapons/02.png": {
-    "mtime": 1796032151.2428164,
-    "seen": 1796032385.3897855,
+    "mtime": 1796055653.9983861,
+    "seen": 1796055784.4995294,
     "ast_hash": "2f8aba20ed59adce45852301ae34ad16",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/Weapons/03.png": {
-    "mtime": 1796032153.133802,
-    "seen": 1796032385.389787,
-    "ast_hash": "84eeeb0e321ebda5bcb9a4e9d20e59c4",
+    "mtime": 1796055668.8492687,
+    "seen": 1796055784.4995306,
+    "ast_hash": "1800fd55dec2643a499a60cc815155ea",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/Weapons/04.png": {
-    "mtime": 1796032155.1807861,
-    "seen": 1796032385.3897882,
-    "ast_hash": "bf855937073104074f1b94a1c1dd0cfb",
+    "mtime": 1796055672.9382362,
+    "seen": 1796055784.499532,
+    "ast_hash": "c2ba2e0e3bc3d4b2ec42741f32476d3f",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/Weapons/05.png": {
-    "mtime": 1796032157.1967704,
-    "seen": 1796032385.389789,
+    "mtime": 1796055675.0702195,
+    "seen": 1796055784.499533,
     "ast_hash": "ad28091efb9ef45ae7422ac090989353",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/Weapons/06.png": {
-    "mtime": 1796032161.8847342,
-    "seen": 1796032385.3897905,
+    "mtime": 1796055680.3331778,
+    "seen": 1796055784.4995344,
     "ast_hash": "515b9039d43216bcda2baf6a68f60ef1",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/Weapons/07.png": {
-    "mtime": 1796032163.2597237,
-    "seen": 1796032385.3897915,
+    "mtime": 1796055682.0631642,
+    "seen": 1796055784.4995356,
     "ast_hash": "afe64d1006fad566c4ceafcf2ac0e2dc",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/Weapons/08.png": {
-    "mtime": 1796032168.5496829,
-    "seen": 1796032385.389793,
+    "mtime": 1796055687.758119,
+    "seen": 1796055784.499537,
     "ast_hash": "f9b385b5e536e3328aac7cb28bde522e",
     "semantic_hash": ""
   },
@@ -1134,8 +1134,8 @@
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/Weapons/09.png": {
-    "mtime": 1796032168.6996815,
-    "seen": 1796032385.3897943,
+    "mtime": 1796055687.8601182,
+    "seen": 1796055784.4995384,
     "ast_hash": "75391ccd1bb0354f6623449195aa8ae2",
     "semantic_hash": ""
   },
@@ -1161,6 +1161,12 @@
     "mtime": 1796055095.0187836,
     "seen": 1796055318.8647652,
     "ast_hash": "9d3e9fbfd6e619d0578a3db437d3cc21",
+    "semantic_hash": ""
+  },
+  "FotR/tests/test_sam_weapons_fixes.py": {
+    "mtime": 1796055509.6595283,
+    "seen": 1796055784.499406,
+    "ast_hash": "bbedd12eaed54e324a02b82f7177af49",
     "semantic_hash": ""
   }
 }

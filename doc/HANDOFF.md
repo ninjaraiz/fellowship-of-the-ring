@@ -507,10 +507,14 @@ gravedad:
   `create_tensors_from_h5` lee lo que escribe `save_to_h5` (y el formato `Mesh/` antiguo);
   `read_horses_hsol_header` lee la cabecera real; `HorsesLazyField` del reader mide elementos ×
   (p+1)³ (antes, nodos de malla); `delim_whitespace` → `sep=r"\s+"` (también en `xfoil_tools`).
-* SAM Weapons/DifferentialOperators: `jacobian` no acepta listas; `sort_closed_curve_by_kdtree` deja
-  puntos fuera; `sort_points_by_hull_projection` es O(N²).
-* Docstrings que no dicen la verdad: `sort_lexsort` (clave principal), `finite_diff_derivative`
-  (orden 2 solo en malla uniforme), `CODASingleSets.compute_var` (no lanza `ValueError`).
+* ✅ SAM Weapons/DifferentialOperators: `jacobian`/`divergence` aceptan listas;
+  `sort_closed_curve_by_kdtree` reinserta los puntos que la cadena dejó al final
+  (`_reinsert_stragglers`; en rans5, longitud 1,376 → 0,69–0,71, salto máx. 0,33 → 0,012);
+  `sort_points_by_hull_projection` proyecta vectorizado (`_project_on_polyline`; 8181 puntos en ~4 s);
+  `finite_diff_derivative` usa la fórmula de tres puntos para espaciado irregular (1.ª derivada de
+  segundo orden) y la segunda derivada de tres puntos (antes no convergía en nodos irregulares).
+* Docstrings que no dicen la verdad: ✅ `sort_lexsort` (clave principal: la primera columna),
+  ✅ `finite_diff_derivative` (ahora cierto), `CODASingleSets.compute_var` (no lanza `ValueError`).
 * Menores: `CODA_SINGLE` `mesh_map` con claves antiguas (cae al escaneo, mismo resultado);
   `PYLOMSets.to_pylom_dataset` renumera `idim`; `PYLOMSets.create_jset(sol=)` no significa lo
   mismo que en CODA; `CODAStats` numera casos por posición; nombre de fichero con espacio en

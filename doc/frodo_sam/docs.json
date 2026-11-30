@@ -3596,7 +3596,7 @@
               "kind": "staticmethod",
               "is_private": false,
               "doc": {
-                "summary": "Sort points lexicographically (last column is the primary key).",
+                "summary": "Sort points lexicographically: the **first** column is the primary key, ties are broken by the second, and so on (x, then y, then z).",
                 "description": "",
                 "params": [
                   {
@@ -3682,6 +3682,26 @@
               }
             },
             {
+              "id": "SAM.Weapons._reinsert_stragglers",
+              "class": "SAM.Weapons",
+              "name": "_reinsert_stragglers",
+              "signature": "_reinsert_stragglers(points, order, tree, jump: float = 3.0)",
+              "returns": "",
+              "kind": "staticmethod",
+              "is_private": true,
+              "doc": {
+                "summary": "Repair a nearest-neighbour chain that broke.",
+                "description": "When the chain runs out of unvisited neighbours it jumps to the\nnearest unvisited point, so the points it skipped end up at the\ntail. The chain is cut at its first step longer than ``jump``\ntimes the median step, and every point after the cut is\ninserted where it lengthens the closed curve the least (among\nthe edges next to its nearest chain points).",
+                "params": [],
+                "returns": [],
+                "raises": [],
+                "attributes": [],
+                "methods": [],
+                "text_sections": [],
+                "has_doc": true
+              }
+            },
+            {
               "id": "SAM.Weapons.sort_points_by_hull_projection",
               "class": "SAM.Weapons",
               "name": "sort_points_by_hull_projection",
@@ -3716,6 +3736,26 @@
                     "desc": ""
                   }
                 ],
+                "raises": [],
+                "attributes": [],
+                "methods": [],
+                "text_sections": [],
+                "has_doc": true
+              }
+            },
+            {
+              "id": "SAM.Weapons._project_on_polyline",
+              "class": "SAM.Weapons",
+              "name": "_project_on_polyline",
+              "signature": "_project_on_polyline(points: np.ndarray, line: np.ndarray)",
+              "returns": "np.ndarray",
+              "kind": "staticmethod",
+              "is_private": true,
+              "doc": {
+                "summary": "Arc length, along the polyline ``line``, of the closest point to each of ``points`` (vectorised in blocks of points).",
+                "description": "",
+                "params": [],
+                "returns": [],
                 "raises": [],
                 "attributes": [],
                 "methods": [],
@@ -3795,7 +3835,7 @@
               "is_private": false,
               "doc": {
                 "summary": "Compute the *n*-th order derivative of *f* with respect to each spatial dimension in *X* using finite differences.",
-                "description": "Interior points use second-order central differences; boundary\npoints use second-order one-sided formulas.",
+                "description": "Interior points use the three-point formula for uneven spacing\nand boundary points second-order one-sided formulas, so the\nfirst derivative is second-order accurate on any grid (sorted\nalong each dimension). ``order >= 2`` starts from the three-point\nsecond derivative for uneven spacing (first-order accurate on an\nirregular grid, second on an even one; the two end values copy\ntheir neighbour) and applies the first derivative for the rest.",
                 "params": [
                   {
                     "name": "X",

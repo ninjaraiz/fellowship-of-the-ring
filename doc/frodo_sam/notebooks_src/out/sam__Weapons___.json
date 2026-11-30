@@ -99,8 +99,8 @@
    {
     "t": "md",
     "x": {
-     "es": "Ordena por una columna y desempata con las siguientes. La docstring dice que la clave principal es la **última** columna, pero el código pasa las columnas invertidas a `np.lexsort`, así que la clave principal es la **primera**. Un ejemplo sintético de cuatro puntos lo deja claro:",
-     "en": "It sorts by one column and breaks ties with the next ones. The docstring says the primary key is the **last** column, but the code passes the columns reversed to `np.lexsort`, so the primary key is the **first** one. A four-point synthetic example makes it clear:"
+     "es": "Ordena por la **primera** columna y desempata con las siguientes (x, luego y, luego z). Un ejemplo sintético de cuatro puntos:",
+     "en": "It sorts by the **first** column and breaks ties with the next ones (x, then y, then z). A four-point synthetic example:"
     }
    },
    {
@@ -154,8 +154,8 @@
    {
     "t": "md",
     "x": {
-     "es": "Empieza en el punto más aislado (o en `start_index`) y en cada paso elige, entre sus `k` vecinos no visitados, el que menos se desvía de la dirección suavizada (`alpha` pondera la dirección anterior). Prohíbe volver hacia atrás; si no queda candidato, salta al punto libre más cercano. No necesita que la curva sea estrellada, pero puede **dejarse puntos atrás**.",
-     "en": "It starts at the most isolated point (or at `start_index`) and at each step picks, among its `k` unvisited neighbours, the one that deviates least from the smoothed direction (`alpha` weights the previous direction). Going backwards is forbidden; if no candidate is left it jumps to the nearest free point. The curve need not be star-shaped, but it can **leave points behind**."
+     "es": "Empieza en el punto más aislado (o en `start_index`) y en cada paso elige, entre sus `k` vecinos no visitados, el que menos se desvía de la dirección suavizada (`alpha` pondera la dirección anterior). Prohíbe volver hacia atrás; si no queda candidato, salta al punto libre más cercano. Los puntos que se saltó al principio quedan entonces al final; un último paso los reinserta, cada uno donde menos alarga la curva. No necesita que la curva sea estrellada.",
+     "en": "It starts at the most isolated point (or at `start_index`) and at each step picks, among its `k` unvisited neighbours, the one that deviates least from the smoothed direction (`alpha` weights the previous direction). Going backwards is forbidden; if no candidate is left it jumps to the nearest free point. The points it skipped then end up at the tail; a last step re-inserts each one where it lengthens the curve the least. The curve need not be star-shaped."
     }
    },
    {
@@ -173,11 +173,11 @@
    {
     "t": "code",
     "ds": "rans5",
-    "x": "le = int(np.argmin(xz1[:, 0]))                       # punto del borde de ataque\nfor kw in [dict(), dict(k=12, alpha=0.8), dict(start_index=le)]:\n    pk, ok = SAM.Weapons.sort_closed_curve_by_kdtree(xz1, **kw)\n    d = np.linalg.norm(np.diff(pk, axis=0), axis=1)\n    j = np.where(d > 0.01)[0]\n    print(f'{str(kw):22s}', saltos(pk), '| saltos > 0.01 en', j.tolist())\n\nfig, ax = plt.subplots(figsize=(7, 2.8))\ndibuja(ax, pk, 'sort_closed_curve_by_kdtree(start_index=le)')\nax.plot(pk[j[0]:j[0] + 2, 0], pk[j[0]:j[0] + 2, 1], 'r-', lw=2, label='salto')\nax.legend()"
+    "x": "le = int(np.argmin(xz1[:, 0]))                       # punto del borde de ataque\nfor kw in [dict(), dict(k=12, alpha=0.8), dict(start_index=le)]:\n    pk, ok = SAM.Weapons.sort_closed_curve_by_kdtree(xz1, **kw)\n    d = np.linalg.norm(np.diff(pk, axis=0), axis=1)\n    j = np.where(d > 0.01)[0]\n    print(f'{str(kw):22s}', saltos(pk), '| pasos > 0.01:', len(j))\n\nfig, ax = plt.subplots(figsize=(7, 2.8))\ndibuja(ax, pk, 'sort_closed_curve_by_kdtree(start_index=le)')"
    },
    {
     "t": "out",
-    "x": "{}                     longitud    1.046 | mayor salto 0.3317 | saltos > 0.01 en [8165]\n{'k': 12, 'alpha': 0.8} longitud    1.047 | mayor salto 0.3322 | saltos > 0.01 en [8121]\n{'start_index': 660}   longitud    1.038 | mayor salto 0.3238 | saltos > 0.01 en [8168]"
+    "x": "{}                     longitud    0.714 | mayor salto 0.0118 | pasos > 0.01: 1\n{'k': 12, 'alpha': 0.8} longitud    0.693 | mayor salto 0.0001 | pasos > 0.01: 0\n{'start_index': 660}   longitud    0.708 | mayor salto 0.0101 | pasos > 0.01: 1"
    },
    {
     "t": "img",
@@ -186,8 +186,8 @@
    {
     "t": "md",
     "x": {
-     "es": "Con las tres configuraciones la cadena recorre casi todo el contorno, llega a un borde con entre 12 y 59 de los 8181 puntos sin visitar y cruza de vuelta (la línea roja, de longitud ≈ 0,33) para recogerlos. Para este perfil `sort_by_centroid` da un resultado limpio y es más rápido.",
-     "en": "With all three settings the chain walks almost the whole contour, reaches one edge with between 12 and 59 of the 8181 points unvisited and crosses back (the red line, length ≈ 0.33) to collect them. For this aerofoil `sort_by_centroid` gives a clean result and is faster."
+     "es": "Con `k=12` el recorrido es el del contorno (longitud 0,693, la de `sort_by_centroid`). Con los valores por defecto queda algún paso corto de más (≈ 0,01) donde la reinserción no encuentra el hueco exacto. Para este perfil, estrellado, `sort_by_centroid` es más rápido.",
+     "en": "With `k=12` the path follows the contour (length 0.693, that of `sort_by_centroid`). With the defaults an extra short step (≈ 0.01) is left where the re-insertion does not find the exact gap. For this star-shaped aerofoil, `sort_by_centroid` is faster."
     }
    },
    {
@@ -201,8 +201,8 @@
    {
     "t": "md",
     "x": {
-     "es": "Triangula (Delaunay), quita los triángulos con circunradio ≥ `alpha` y se queda con el borde: la envolvente cóncava. Luego proyecta cada punto sobre ese borde y ordena por la distancia recorrida. Solo 2D. La proyección es un doble bucle en Python (puntos × segmentos de la envolvente), así que el coste crece como N²: aquí se usa uno de cada 40 puntos.",
-     "en": "It triangulates (Delaunay), removes triangles with circumradius ≥ `alpha` and keeps the border: the concave hull. Then it projects every point onto that border and sorts by distance travelled. 2D only. The projection is a double Python loop (points × hull segments), so the cost grows as N²: one point in 40 is used here."
+     "es": "Triangula (Delaunay), quita los triángulos con circunradio ≥ `alpha` y se queda con el borde: la envolvente cóncava. Luego proyecta cada punto sobre ese borde y ordena por la distancia recorrida. Solo 2D. La proyección está vectorizada por bloques: con los 8181 puntos tarda unos segundos.",
+     "en": "It triangulates (Delaunay), removes triangles with circumradius ≥ `alpha` and keeps the border: the concave hull. Then it projects every point onto that border and sorts by distance travelled. 2D only. The projection is vectorised in blocks: with the 8181 points it takes a few seconds."
     }
    },
    {
@@ -220,11 +220,11 @@
    {
     "t": "code",
     "ds": "rans5",
-    "x": "import time\nsub = xz1[::40]\nt0 = time.time()\nph, oh = SAM.Weapons.sort_points_by_hull_projection(sub, alpha=1.5)\nprint(len(sub), f'puntos en {time.time() - t0:.1f} s |', saltos(ph))\nfig, ax = plt.subplots(figsize=(7, 2.6))\ndibuja(ax, ph, 'sort_points_by_hull_projection (1 de cada 40 puntos)')"
+    "x": "import time\nsub = xz1\nt0 = time.time()\nph, oh = SAM.Weapons.sort_points_by_hull_projection(sub, alpha=1.5)\nprint(len(sub), f'puntos en {time.time() - t0:.1f} s |', saltos(ph))\nfig, ax = plt.subplots(figsize=(7, 2.6))\ndibuja(ax, ph, 'sort_points_by_hull_projection (8181 puntos)')"
    },
    {
     "t": "out",
-    "x": "205 puntos en 2.0 s | longitud    0.685 | mayor salto 0.0065"
+    "x": "8181 puntos en 3.9 s | longitud    0.693 | mayor salto 0.0001"
    },
    {
     "t": "img",
@@ -319,8 +319,8 @@
    {
     "t": "md",
     "x": {
-     "es": "Trata **cada columna de `X` como una coordenada 1D independiente** y deriva `f` respecto a ella con una diferencia centrada `(f[i+1] − f[i−1]) / (x[i+1] − x[i−1])` y fórmulas laterales de tres puntos en los extremos; `order=2` aplica la primera derivada dos veces. Solo torch. Con espaciado irregular la fórmula centrada es de **primer** orden (la docstring dice segundo, cierto solo con espaciado uniforme). Prueba sintética: `sin x` en `N` puntos al azar en [0, 2π].",
-     "en": "It treats **each column of `X` as an independent 1D coordinate** and differentiates `f` with a central difference `(f[i+1] − f[i−1]) / (x[i+1] − x[i−1])` and three-point one-sided formulas at the ends; `order=2` applies the first derivative twice. Torch only. With irregular spacing the central formula is **first** order (the docstring says second, true only for uniform spacing). Synthetic test: `sin x` at `N` random points in [0, 2π]."
+     "es": "Trata **cada columna de `X` como una coordenada 1D independiente** y deriva `f` respecto a ella con la fórmula de tres puntos para espaciado irregular (segundo orden en cualquier malla) y fórmulas laterales de tres puntos en los extremos. `order=2` usa la segunda derivada de tres puntos (primer orden con espaciado irregular, segundo con uniforme). Solo torch. Prueba sintética: `sin x` en `N` puntos al azar en [0, 2π].",
+     "en": "It treats **each column of `X` as an independent 1D coordinate** and differentiates `f` with the three-point formula for uneven spacing (second order on any grid) and three-point one-sided formulas at the ends. `order=2` uses the three-point second derivative (first order with uneven spacing, second with even spacing). Torch only. Synthetic test: `sin x` at `N` random points in [0, 2π]."
     }
    },
    {
@@ -337,17 +337,17 @@
    {
     "t": "code",
     "ds": "sint",
-    "x": "rng = np.random.default_rng(0)\nmalla = {}\nfor N in (40, 80, 160):\n    x = np.sort(rng.uniform(0, 2 * np.pi, N))                     # sintético\n    X, F = torch.tensor(x)[:, None], torch.tensor(np.sin(x))\n    malla[N] = (x, X, F)\n    e1 = np.abs(SAM.Weapons.finite_diff_derivative(X, F)[:, 0].numpy() - np.cos(x)).max()\n    e2 = np.abs(SAM.Weapons.finite_diff_derivative(X, F, order=2)[:, 0].numpy() + np.sin(x)).max()\n    print(f'N={N:3d}: error máx 1ª {e1:.1e} | 2ª {e2:.1e}')\n\nx = np.linspace(0, 1, 11)                                         # dos columnas: x y 2x\nprint(SAM.Weapons.finite_diff_derivative(torch.tensor(np.c_[x, 2 * x]), torch.tensor(x**2))[:3])"
+    "x": "rng = np.random.default_rng(0)\nmalla = {}\nfor N in (40, 80, 160, 320):\n    x = np.sort(rng.uniform(0, 2 * np.pi, N))                     # sintético\n    X, F = torch.tensor(x)[:, None], torch.tensor(np.sin(x))\n    malla[N] = (x, X, F)\n    e1 = np.abs(SAM.Weapons.finite_diff_derivative(X, F)[:, 0].numpy() - np.cos(x)).max()\n    e2 = np.abs(SAM.Weapons.finite_diff_derivative(X, F, order=2)[:, 0].numpy() + np.sin(x)).max()\n    print(f'N={N:3d}: error máx 1ª {e1:.1e} | 2ª {e2:.1e}')\n\nx = np.linspace(0, 1, 11)                                         # dos columnas: x y 2x\nprint(SAM.Weapons.finite_diff_derivative(torch.tensor(np.c_[x, 2 * x]), torch.tensor(x**2))[:3])"
    },
    {
     "t": "out",
-    "x": "N= 40: error máx 1ª 2.6e-01 | 2ª 6.5e+00\nN= 80: error máx 1ª 1.3e-01 | 2ª 2.8e+00\nN=160: error máx 1ª 8.5e-02 | 2ª 4.9e+00\ntensor([[0.0000, 0.0000],\n        [0.2000, 0.1000],\n        [0.4000, 0.2000]], dtype=torch.float64)"
+    "x": "N= 40: error máx 1ª 1.6e-02 | 2ª 1.6e-01\nN= 80: error máx 1ª 5.2e-03 | 2ª 7.6e-02\nN=160: error máx 1ª 3.5e-03 | 2ª 6.1e-02\nN=320: error máx 1ª 9.1e-04 | 2ª 3.2e-02\ntensor([[0.0000, 0.0000],\n        [0.2000, 0.1000],\n        [0.4000, 0.2000]], dtype=torch.float64)"
    },
    {
     "t": "md",
     "x": {
-     "es": "La primera derivada mejora como 1/N (primer orden). La segunda, aplicando dos veces una fórmula irregular, no converge. La última salida muestra que con dos columnas `(x, 2x)` devuelve `d(x²)/dx = 2x` y `d(x²)/d(2x) = x`: una derivada por columna, no un gradiente.",
-     "en": "The first derivative improves as 1/N (first order). The second one, applying an irregular formula twice, does not converge. The last output shows that with two columns `(x, 2x)` it returns `d(x²)/dx = 2x` and `d(x²)/d(2x) = x`: one derivative per column, not a gradient."
+     "es": "De N = 40 a N = 320 (8 veces más puntos) el error de la primera derivada baja unas 18 veces y el de la segunda unas 5: las dos convergen. Con puntos al azar el error máximo lo marcan los huecos más desiguales, así que los órdenes no salen limpios. La última salida muestra que con dos columnas `(x, 2x)` devuelve `d(x²)/dx = 2x` y `d(x²)/d(2x) = x`: una derivada por columna, no un gradiente.",
+     "en": "From N = 40 to N = 320 (8 times more points) the first-derivative error drops about 18 times and the second-derivative one about 5: both converge. With random points the maximum error is set by the most uneven gaps, so the orders do not come out clean. The last output shows that with two columns `(x, 2x)` it returns `d(x²)/dx = 2x` and `d(x²)/d(2x) = x`: one derivative per column, not a gradient."
     }
    },
    {
@@ -384,7 +384,7 @@
    },
    {
     "t": "out",
-    "x": "N= 40: error máx 1ª 1.7e-04 | 2ª 2.3e-03\nN= 80: error máx 1ª 2.4e-05 | 2ª 2.4e-04\nN=160: error máx 1ª 5.0e-06 | 2ª 1.9e-04"
+    "x": "N= 40: error máx 1ª 1.7e-04 | 2ª 2.3e-03\nN= 80: error máx 1ª 2.4e-05 | 2ª 2.4e-04\nN=160: error máx 1ª 5.0e-06 | 2ª 1.9e-04\nN=320: error máx 1ª 3.5e-07 | 2ª 1.8e-05"
    },
    {
     "t": "md",
