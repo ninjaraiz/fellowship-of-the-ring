@@ -1609,6 +1609,8 @@ class CODAResiduals(BaseResiduals):
             would pile every fine mesh on the left edge.
         lim_converged : float
             Residual threshold for convergence classification. Default 1e-5.
+            ``print_non_converged`` writes ``metadata/non_converged_cases.csv``
+            (design variables + plotted residuals) in both views.
         exclude_residuals : list or tuple
             Residual column name substrings left out of the plot and of the
             classification. Default ``('MomentumYResidual',)``, the same
@@ -1618,7 +1620,8 @@ class CODAResiduals(BaseResiduals):
             turbulence residual out.
         **kwargs
             Extra keyword arguments: ``cmap`` (colormap name, default
-            ``'summer'``).
+            ``'summer'``) and ``figsize`` of the two-variable view
+            (default ``(5.5 * ncols, 4.2 * nrows)``).
 
         Examples
         --------
@@ -1700,7 +1703,7 @@ class CODAResiduals(BaseResiduals):
                     columns=columns,
                     dvf=dvf,
                     converged_mask=np.asarray(converged_mask)[mask_stage],
-                    stage=stage_here,
+                    stage=_stage_label(stage_here),
                     mode=mode,
                     lim_converged=lim_converged,
                     activate_idx=activate_idx,
@@ -1709,15 +1712,19 @@ class CODAResiduals(BaseResiduals):
                     xscale=xscale,
                     **kwargs,
                 )
+            if print_non_converged:
+                self._report_non_converged(df_finals, columns, converged_mask, dvf)
             return
 
         nrows = int(np.ceil(len(columns) / ncols))
         fig, axes = plt.subplots(
             nrows, ncols,
-            figsize=(7 * ncols, 5 * nrows),
+            figsize=kwargs.get('figsize', (5.5 * ncols, 4.2 * nrows)),
             constrained_layout=True,
         )
         axes = np.atleast_1d(axes).flatten()
+        for extra in axes[len(columns):]:          # odd number of panels
+            extra.remove()
 
         if len(dvf) == 2:
             for i, col in enumerate(columns):
@@ -1746,12 +1753,14 @@ class CODAResiduals(BaseResiduals):
                                 xytext=(0, 7), ha='center', fontsize=8,
                             )
                 axes[i].set(title=col, xlabel=dvf[0], ylabel=dvf[1])
-                fig.colorbar(sc_nc, ax=axes[i]).ax.set_title(
-                    f'Residual stage {stage}'
+                # Side label, not a title: a title sits on top of the
+                # colour bar and runs into the panel title.
+                fig.colorbar(sc_nc, ax=axes[i]).set_label(
+                    f'final residual, stage {_stage_label(stage)}'
                 )
 
             handles, labels = axes[0].get_legend_handles_labels()
-            fig.legend(handles, labels, loc='lower center',
+            fig.legend(handles, labels, loc='outside lower center',
                        frameon=False, ncols=2)
 
         if save_dir:
@@ -1764,24 +1773,22 @@ class CODAResiduals(BaseResiduals):
             plt.show()
 
         if print_non_converged:
-            log.info("Non-converged cases:")
-            df_finals[columns][~converged_mask].to_csv(
-                os.path.join(
-                    self.db.root_dir, 'metadata', 'non_converged_cases.csv'
-                ),
-                index=False,
+            self._report_non_converged(df_finals, columns, converged_mask, dvf)
+
+    def _report_non_converged(self, df_finals, columns, converged_mask, dvf):
+        """Write ``metadata/non_converged_cases.csv`` (design variables and
+        plotted residuals of the non-converged cases) and log them."""
+        bad = df_finals.loc[~np.asarray(converged_mask), list(dvf) + list(columns)]
+        out_dir = os.path.join(self.db.root_dir, 'metadata')
+        os.makedirs(out_dir, exist_ok=True)
+        bad.to_csv(os.path.join(out_dir, 'non_converged_cases.csv'), index=False)
+        log.info("Non-converged cases: %s", len(bad))
+        for i, row in bad.iterrows():
+            log.info(
+                "  Case %s: %s  Residuals: %s", i,
+                ", ".join(f"{v}={row[v]:.4f}" for v in dvf),
+                " ".join(f"{row[col]:.2E}" for col in columns),
             )
-            for i, row in df_finals[~converged_mask].iterrows():
-                res_str = " ".join(f"{v:.2E}" for v in row[3:].values)
-                log.info(
-                    "  Case %s: %s  Residuals: %s",
-                    i,
-                    ", ".join(
-                        f"{dvf[j]}={row[dvf[j]]:.4f}"
-                        for j in range(len(dvf))
-                    ),
-                    res_str,
-                )
 
     def plot_state_calculation(
         self,
@@ -2208,6 +2215,17 @@ def _patch_line(
         return text, None
     return (text[:match.start()] + new_line + text[match.end():],
             f"{old.strip()} -> {new_line}")
+
+
+def _stage_label(stage) -> str:
+    """'1' for 1 or 1.0, '0, 1' for a list, 'all' for 'all'."""
+    if isinstance(stage, (list, tuple)):
+        return ", ".join(_stage_label(s) for s in stage)
+    try:
+        f = float(stage)
+        return str(int(f)) if f.is_integer() else str(stage)
+    except (TypeError, ValueError):
+        return str(stage)
 
 
 def _case_ci_file(case_dir: str) -> str:

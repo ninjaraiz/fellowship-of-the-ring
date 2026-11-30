@@ -1431,6 +1431,13 @@ class CODAReader(BaseReader):
             Stages to include.
         save_dir : str or None
             If given, saves the figure here instead of displaying it.
+        **kwargs
+            ``figsize`` (default ``(8, 4.5)``).
+
+        Notes
+        -----
+        The x axis is ``total_iter``: the iterations of every stage one
+        after the other; dashed lines mark where a stage starts.
         """
         if case_name is None:
             if case_idx is None:
@@ -1470,7 +1477,7 @@ class CODAReader(BaseReader):
 
         titles = df.columns
         colors = plt.get_cmap("viridis")(np.linspace(0, 1, 3))
-        fig, ax = plt.subplots(1, 1, figsize=kwargs.get('figsize', (10, 8)))
+        fig, ax = plt.subplots(1, 1, figsize=kwargs.get('figsize', (8, 4.5)))
 
         for color, cy in zip(colors, [1, 2, 3]):
             ax.plot(df[titles[0]], df[titles[cy]],
@@ -1482,6 +1489,9 @@ class CODAReader(BaseReader):
                 linestyle="--", linewidth=1, alpha=0.5,
             )
 
+        # titles[0] is the running row counter get_df_from_csv adds: the
+        # iterations of every stage one after the other.
+        ax.set_xlabel(f"{titles[0]} (iterations, stages in a row)")
         ax.set_ylabel("Values")
         ax.legend()
         ax.grid(True)
@@ -1490,7 +1500,7 @@ class CODAReader(BaseReader):
             if case_idx is None
             else f"Wall Integrals – Case {case_idx}"
         )
-        fig.suptitle(title, fontsize=16)
+        fig.suptitle(title, fontsize=13)
 
         if save_dir is not None:
             os.makedirs(save_dir, exist_ok=True)

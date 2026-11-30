@@ -525,4 +525,11 @@ gravedad:
 * ✅ `CODAStats`: las tablas por caso llevan `df_case_idx` (número en `df_cases`; `case_idx` sigue
   siendo la posición) y el scatter lo usa de etiqueta; el `.npz` de `save_dir` ya no lleva el
   espacio de `db.name`.
-* Menores: ejes y tamaños de figura en varios `plot_*`.
+* ✅ Figuras: `plot_integrals_from_case` rotula el eje x (`total_iter`) y mide 8×4,5;
+  `plot_all_final_residuals` acepta `figsize`, rotula la barra de color de lado (ya no pisa el
+  título), quita los paneles vacíos, escribe el stage sin `.0`, deja la leyenda fuera de los ejes y
+  `print_non_converged` también escribe el CSV (con las variables de diseño) en la vista 1-D;
+  `stage_difference_stats_variable` mide 8×4 por defecto y documenta que sin `plots` no dibuja.
+* Menores: `GMM` (CSV siempre, ejes estandarizados con nombres crudos, eje de componentes con
+  decimales, `groupby` de un solo texto); `DictVisualizer.plot_graph` funde nodos con el mismo texto
+  y su disposición es aleatoria.

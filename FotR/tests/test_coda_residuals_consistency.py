@@ -109,3 +109,15 @@ def test_ci_file_follows_the_run_script(tmp_path):
     assert _case_ci_file(str(case)) == str(case / "ci.h5")
     (case / "run.py").write_text("x = 1\nci_name = 'inicio'\n")
     assert _case_ci_file(str(case)) == str(case / "inicio.h5")
+
+
+def test_print_non_converged_in_the_1d_view(res, tmp_path):
+    """The 1-D branch returned before writing the CSV."""
+    res.plot_all_final_residuals(
+        save_dir=str(tmp_path / "p"), mode="norm", stage=[1],
+        lim_converged=1e-4, print_non_converged=True,
+    )
+    plt.close("all")
+    nc = pd.read_csv(os.path.join(res.db.root_dir, "metadata",
+                                  "non_converged_cases.csv"))
+    assert nc["M"].tolist() == [0.5]

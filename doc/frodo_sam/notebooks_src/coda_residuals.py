@@ -192,20 +192,19 @@ CELLS = [
               "`MomentumY`, como en `update_converged_state`). Cada punto es un "
               "caso en (`aoa`, `mach`), coloreado por su residuo final; estrella si **todos** los "
               "residuos dibujados están bajo `lim_converged` (1e-5 por defecto), círculo si no. "
-              "Con `activate_idx=True` pone el índice de `df_state` junto a cada punto. La figura "
-              "no acepta `figsize` (7 × 5 por panel): aquí se reduce después.",
+              "Con `activate_idx=True` pone el índice de `df_state` junto a cada punto. El tamaño "
+              "se pasa con `figsize=`.",
         'en': "One panel per residual, except those in `exclude_residuals` (only `MomentumY` by "
               "default, as in `update_converged_state`). Each point is "
               "a case in (`aoa`, `mach`), coloured by its final residual; a star if **all** "
               "plotted residuals are below `lim_converged` (1e-5 by default), a circle "
               "otherwise. With `activate_idx=True` it writes the `df_state` index next to each "
-              "point. The figure takes no `figsize` (7 × 5 per panel): here it is shrunk "
-              "afterwards."}},
+              "point. The size is given with `figsize=`."}},
     {'t': 'flow', 'in': ['get_all_final_residuals()'], 'op': 'plot_all_final_residuals(mode, lim_converged)',
      'out': ['figura: un panel por residuo', 'metadata/non_converged_cases.csv (si print_non_converged)']},
     {'t': 'code', 'ds': 'transonic', 'x':
-        "tr.residuals.plot_all_final_residuals(mode='norm', lim_converged=1e-5, activate_idx=False)\n"
-        "plt.gcf().set_size_inches(11, 13)"},
+        "tr.residuals.plot_all_final_residuals(mode='norm', lim_converged=1e-5, activate_idx=False,\n"
+        "                                      figsize=(10, 11))"},
     {'t': 'md', 'x': {
         'es': "Los círculos son los casos que `update_converged_state(threshold=1e-5)` marca sin "
               "converger: los dos miran los mismos residuos `_norm`. El de turbulencia suele ser "

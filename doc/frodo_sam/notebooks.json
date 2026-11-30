@@ -1696,8 +1696,8 @@
           {
             "t": "md",
             "x": {
-              "es": "Un panel por residuo, menos los de `exclude_residuals` (por defecto solo `MomentumY`, como en `update_converged_state`). Cada punto es un caso en (`aoa`, `mach`), coloreado por su residuo final; estrella si **todos** los residuos dibujados están bajo `lim_converged` (1e-5 por defecto), círculo si no. Con `activate_idx=True` pone el índice de `df_state` junto a cada punto. La figura no acepta `figsize` (7 × 5 por panel): aquí se reduce después.",
-              "en": "One panel per residual, except those in `exclude_residuals` (only `MomentumY` by default, as in `update_converged_state`). Each point is a case in (`aoa`, `mach`), coloured by its final residual; a star if **all** plotted residuals are below `lim_converged` (1e-5 by default), a circle otherwise. With `activate_idx=True` it writes the `df_state` index next to each point. The figure takes no `figsize` (7 × 5 per panel): here it is shrunk afterwards."
+              "es": "Un panel por residuo, menos los de `exclude_residuals` (por defecto solo `MomentumY`, como en `update_converged_state`). Cada punto es un caso en (`aoa`, `mach`), coloreado por su residuo final; estrella si **todos** los residuos dibujados están bajo `lim_converged` (1e-5 por defecto), círculo si no. Con `activate_idx=True` pone el índice de `df_state` junto a cada punto. El tamaño se pasa con `figsize=`.",
+              "en": "One panel per residual, except those in `exclude_residuals` (only `MomentumY` by default, as in `update_converged_state`). Each point is a case in (`aoa`, `mach`), coloured by its final residual; a star if **all** plotted residuals are below `lim_converged` (1e-5 by default), a circle otherwise. With `activate_idx=True` it writes the `df_state` index next to each point. The size is given with `figsize=`."
             }
           },
           {
@@ -1714,7 +1714,7 @@
           {
             "t": "code",
             "ds": "transonic",
-            "x": "tr.residuals.plot_all_final_residuals(mode='norm', lim_converged=1e-5, activate_idx=False)\nplt.gcf().set_size_inches(11, 13)"
+            "x": "tr.residuals.plot_all_final_residuals(mode='norm', lim_converged=1e-5, activate_idx=False,\n                                      figsize=(10, 11))"
           },
           {
             "t": "img",
@@ -1936,7 +1936,7 @@
           },
           {
             "t": "out",
-            "x": "<CODA monitor http://127.0.0.1:44251/ pid=2202420 stopped>\naoa_1.5456_mach_1.4895  finished  stage 1  it 6412/10000  2.14 s/it  ci=False\n   MomentumResidual                 9.99e-06 < 1e-05  True\n   EnergyStagnationDensityResidual  6.90e-06 < 1e-05  True\n   Cauchy CoefLift                  1.15e-04 < 0.001  True\n   Cauchy CoefDrag                  6.41e-05 < 0.0001  True\n   Cauchy CoefMomentY               3.15e-05 < 0.001  True\naoa_3.8554_mach_1.4882  finished  stage 1  it 6644/10000  2.13 s/it  ci=False\n   MomentumResidual                 9.97e-06 < 1e-05  True\n   EnergyStagnationDensityResidual  8.68e-06 < 1e-05  True\n   Cauchy CoefLift                  1.23e-04 < 0.001  True\n   Cauchy CoefDrag                  4.06e-05 < 0.0001  True\n   Cauchy CoefMomentY               2.72e-05 < 0.001  True"
+            "x": "<CODA monitor http://127.0.0.1:36461/ pid=407000 stopped>\naoa_1.5456_mach_1.4895  finished  stage 1  it 6412/10000  2.14 s/it  ci=False\n   MomentumResidual                 9.99e-06 < 1e-05  True\n   EnergyStagnationDensityResidual  6.90e-06 < 1e-05  True\n   Cauchy CoefLift                  1.15e-04 < 0.001  True\n   Cauchy CoefDrag                  6.41e-05 < 0.0001  True\n   Cauchy CoefMomentY               3.15e-05 < 0.001  True\naoa_3.8554_mach_1.4882  finished  stage 1  it 6644/10000  2.13 s/it  ci=False\n   MomentumResidual                 9.97e-06 < 1e-05  True\n   EnergyStagnationDensityResidual  8.68e-06 < 1e-05  True\n   Cauchy CoefLift                  1.23e-04 < 0.001  True\n   Cauchy CoefDrag                  4.06e-05 < 0.0001  True\n   Cauchy CoefMomentY               2.72e-05 < 0.001  True"
           },
           {
             "t": "md",

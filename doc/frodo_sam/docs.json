@@ -5639,13 +5639,23 @@
                     "name": "save_dir",
                     "type": "str or None",
                     "desc": "If given, saves the figure here instead of displaying it."
+                  },
+                  {
+                    "name": "**kwargs",
+                    "type": "",
+                    "desc": "``figsize`` (default ``(8, 4.5)``)."
                   }
                 ],
                 "returns": [],
                 "raises": [],
                 "attributes": [],
                 "methods": [],
-                "text_sections": [],
+                "text_sections": [
+                  {
+                    "title": "Notes",
+                    "text": "The x axis is ``total_iter``: the iterations of every stage one\nafter the other; dashed lines mark where a stage starts."
+                  }
+                ],
                 "has_doc": true
               }
             },
@@ -11731,7 +11741,7 @@
               "id": "CODAStats.stage_difference_stats_variable",
               "class": "CODAStats",
               "name": "stage_difference_stats_variable",
-              "signature": "stage_difference_stats_variable(id_group: str, stages: Union[list, tuple], variable: str, pairs: Union[Literal['consecutive', 'all'], list] = 'consecutive', cases_idx: Union[list, tuple, int, str] = 'all', diff_mode: Literal['absolute', 'relative'] = 'absolute', vector_handling: Literal['magnitude', 'components'] = 'magnitude', relative_eps: float = 1e-12, coord_idx: int = 0, n_coord_bins: int = 10, flcc_vars: Union[list, tuple, None] = None, case_metric: Literal['max_diff', 'min_diff', 'max_abs_diff', 'L_2_diff', 'L_inf_diff', 'mean_diff', 'std_diff'] = 'L_2_diff', plots: Union[dict, None] = None, kwargs_plots: Optional[dict] = None, annotate_case_idx: bool = True, figsize: tuple = (9, 5), save_dir: Union[str, None] = None, verbose: bool = False)",
+              "signature": "stage_difference_stats_variable(id_group: str, stages: Union[list, tuple], variable: str, pairs: Union[Literal['consecutive', 'all'], list] = 'consecutive', cases_idx: Union[list, tuple, int, str] = 'all', diff_mode: Literal['absolute', 'relative'] = 'absolute', vector_handling: Literal['magnitude', 'components'] = 'magnitude', relative_eps: float = 1e-12, coord_idx: int = 0, n_coord_bins: int = 10, flcc_vars: Union[list, tuple, None] = None, case_metric: Literal['max_diff', 'min_diff', 'max_abs_diff', 'L_2_diff', 'L_inf_diff', 'mean_diff', 'std_diff'] = 'L_2_diff', plots: Union[dict, None] = None, kwargs_plots: Optional[dict] = None, annotate_case_idx: bool = True, figsize: tuple = (8, 4), save_dir: Union[str, None] = None, verbose: bool = False)",
               "returns": "dict",
               "kind": "method",
               "is_private": false,
@@ -11802,7 +11812,7 @@
                   {
                     "name": "plots",
                     "type": "dict or None",
-                    "desc": "Which figures to draw. Missing keys fall back to the defaults below, so a partial dict only overrides what is given:: {'boxplot': False, 'scatter': False, 'histogram': False, 'violinplot': False, 'histogram2D': False}"
+                    "desc": "Which figures to draw. Missing keys fall back to the defaults below, so a partial dict only overrides what is given:: {'boxplot': False, 'scatter': False, 'histogram': False, 'violinplot': False, 'histogram2D': False} So with ``plots=None`` no figure is drawn: only the tables."
                   },
                   {
                     "name": "annotate_case_idx",
@@ -11812,7 +11822,7 @@
                   {
                     "name": "figsize",
                     "type": "tuple",
-                    "desc": "Figure size forwarded to ``plt.subplots``. Default ``(9, 5)``."
+                    "desc": "Figure size forwarded to ``plt.subplots``. Default ``(8, 4)``."
                   },
                   {
                     "name": "save_dir",
@@ -13754,7 +13764,7 @@
                   {
                     "name": "lim_converged",
                     "type": "float",
-                    "desc": "Residual threshold for convergence classification. Default 1e-5."
+                    "desc": "Residual threshold for convergence classification. Default 1e-5. ``print_non_converged`` writes ``metadata/non_converged_cases.csv`` (design variables + plotted residuals) in both views."
                   },
                   {
                     "name": "exclude_residuals",
@@ -13764,7 +13774,7 @@
                   {
                     "name": "**kwargs",
                     "type": "",
-                    "desc": "Extra keyword arguments: ``cmap`` (colormap name, default ``'summer'``)."
+                    "desc": "Extra keyword arguments: ``cmap`` (colormap name, default ``'summer'``) and ``figsize`` of the two-variable view (default ``(5.5 * ncols, 4.2 * nrows)``)."
                   }
                 ],
                 "returns": [],
@@ -13777,6 +13787,26 @@
                     "text": "::\n\n    db.residuals.plot_all_final_residuals(\n        mode='norm',\n        only_finished=True,\n        lim_converged=1e-4,\n        save_dir='/output/plots/',\n    )"
                   }
                 ],
+                "has_doc": true
+              }
+            },
+            {
+              "id": "CODAResiduals._report_non_converged",
+              "class": "CODAResiduals",
+              "name": "_report_non_converged",
+              "signature": "_report_non_converged(df_finals, columns, converged_mask, dvf)",
+              "returns": "",
+              "kind": "method",
+              "is_private": true,
+              "doc": {
+                "summary": "Write ``metadata/non_converged_cases.csv`` (design variables and plotted residuals of the non-converged cases) and log them.",
+                "description": "",
+                "params": [],
+                "returns": [],
+                "raises": [],
+                "attributes": [],
+                "methods": [],
+                "text_sections": [],
                 "has_doc": true
               }
             },

@@ -626,7 +626,7 @@ class CODAStats(BaseStats):
         plots: Union[dict, None] = None,
         kwargs_plots: Optional[dict] = None,
         annotate_case_idx: bool = True,
-        figsize: tuple = (9, 5),
+        figsize: tuple = (8, 4),
         save_dir: Union[str, None] = None,
         verbose: bool = False,
     ) -> dict:
@@ -715,12 +715,14 @@ class CODAStats(BaseStats):
 
                 {'boxplot': False, 'scatter': False, 'histogram': False, 'violinplot': False, 'histogram2D': False}
 
+            So with ``plots=None`` no figure is drawn: only the tables.
+
         annotate_case_idx : bool
             If True, annotate each scatter point with its case index
             (mirrors the convention used elsewhere in FotR, e.g.
             ``CODAReader.plot_state``). Default True.
         figsize : tuple
-            Figure size forwarded to ``plt.subplots``. Default ``(9, 5)``.
+            Figure size forwarded to ``plt.subplots``. Default ``(8, 4)``.
         save_dir : str or None
             If given, every figure is saved here (one file per pair,
             label and plot type) instead of being displayed inline.
