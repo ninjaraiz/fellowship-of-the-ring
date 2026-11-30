@@ -334,18 +334,18 @@
    {
     "t": "md",
     "x": {
-     "es": "En el estudio sin correr no hay ningún `.vtu`, así que todos los casos se saltan con su motivo. Y un detalle de la firma: `id_groups` tiene que ser una tupla; con un entero suelto falla, aunque la anotación diga `int`.",
-     "en": "In the study that has not run there is no `.vtu`, so every case is skipped with its reason. And a signature detail: `id_groups` must be a tuple; a bare integer fails, although the annotation says `int`."
+     "es": "En el estudio sin correr no hay ningún `.vtu`, así que todos los casos se saltan con su motivo. `id_groups` admite también un entero suelto: `3` es lo mismo que `(3,)`.",
+     "en": "In the study that has not run there is no `.vtu`, so every case is skipped with its reason. `id_groups` also takes a bare integer: `3` is the same as `(3,)`."
     }
    },
    {
     "t": "code",
     "ds": "gci1",
-    "x": "pend.extract_inputs(id_groups=(3,))\nprint(pend.data_dict['CADGroup_3']['case_order'])\nprint(pend.reader.skipped_cases['CADGroup_3'][:2], '…')\ntry:\n    pend.extract_inputs(id_groups=3)\nexcept TypeError as err:\n    print('TypeError:', err)"
+    "x": "pend.extract_inputs(id_groups=3)\nprint(pend.data_dict['CADGroup_3']['case_order'])\nprint(pend.reader.skipped_cases['CADGroup_3'][:2], '…')"
    },
    {
     "t": "out",
-    "x": "[]\n[('f0.75', 'no stage available on disk'), ('f0.9', 'no stage available on disk')] …\nTypeError: 'int' object is not iterable"
+    "x": "[]\n[('f0.75', 'no stage available on disk'), ('f0.9', 'no stage available on disk')] …"
    },
    {
     "t": "method",

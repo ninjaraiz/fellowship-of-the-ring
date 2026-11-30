@@ -655,7 +655,7 @@ class CODASingleReader(CODAReader):
 
         sort_fn = self.resolve_sort_fn(method_to_sort)
 
-        for group_id in id_groups:
+        for group_id in self._normalise_id_groups(id_groups):
             ids_to_combine, key_suffix = self._parse_group_id(group_id)
             key = f"CADGroup_{key_suffix}"
 
@@ -850,7 +850,7 @@ class CODASingleReader(CODAReader):
         cases_idx = self._resolve_cases_idx(cases_idx, subset)
         sim_keys = df_cases.loc[cases_idx, "folder"].tolist()
 
-        for group_id in id_groups:
+        for group_id in self._normalise_id_groups(id_groups):
             ids_to_combine, key_suffix = self._parse_group_id(group_id)
             key = f"CADGroup_{key_suffix}"
 

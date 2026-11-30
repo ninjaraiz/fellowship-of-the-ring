@@ -5208,8 +5208,8 @@
                 "params": [
                   {
                     "name": "id_groups",
-                    "type": "int or tuple",
-                    "desc": "Group IDs to process. A tuple of ints merges those groups into a single CADGroup key. Examples: ``(3,)`` for group 3 alone; ``((1, 2), 3)`` to merge groups 1+2 and also process group 3."
+                    "type": "int, tuple or list",
+                    "desc": "Groups to process, one entry each; an inner tuple merges those CAD ids into one CADGroup key. Examples: ``3`` or ``(3,)`` for group 3 alone; ``(1, 3)`` for groups 1 and 3 separately; ``((1, 2), 3)`` to merge groups 1+2 and also process group 3."
                   },
                   {
                     "name": "vtu_type",
@@ -5598,6 +5598,26 @@
                     "text": "::\n\n    conec = SAM.Backpack.cell_connectivity_in_order(celdas)\n    conec = CODAReader._reindex_connectivity(\n        conec, idx, idx_nodes\n    )\n    # conec[k] now indexes NodeCoord (sorted) for Coord row k"
                   }
                 ],
+                "has_doc": true
+              }
+            },
+            {
+              "id": "CODAReader._normalise_id_groups",
+              "class": "CODAReader",
+              "name": "_normalise_id_groups",
+              "signature": "_normalise_id_groups(id_groups)",
+              "returns": "tuple",
+              "kind": "staticmethod",
+              "is_private": true,
+              "doc": {
+                "summary": "Turn ``id_groups`` into a tuple of group ids.",
+                "description": "A bare integer is one group (``3`` → ``(3,)``); a list or tuple is\none entry per group, where an inner tuple merges several CAD ids\n(``((1, 2), 3)``).",
+                "params": [],
+                "returns": [],
+                "raises": [],
+                "attributes": [],
+                "methods": [],
+                "text_sections": [],
                 "has_doc": true
               }
             },

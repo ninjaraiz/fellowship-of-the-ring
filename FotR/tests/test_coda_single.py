@@ -854,6 +854,27 @@ def test_coda_extract_outputs_follows_the_cases_of_extract_inputs(tmp_path):
         db.extract_outputs(stage=0, id_groups=(3,), cases_idx=[0, 1])
 
 
+@pytest.mark.parametrize("fmt", ["CODA", "CODA_SINGLE"])
+def test_id_groups_accepts_a_bare_integer(mixed_cell_root, fmt):
+    """``id_groups=3`` is group 3, as the signature says (it used to raise
+    ``TypeError: 'int' object is not iterable``)."""
+    db = FRODO(root_dir=mixed_cell_root, format=fmt, initial_parse=True)
+    db.extract_inputs(id_groups=3, cases_idx="all")
+    db.extract_outputs(stage=0, id_groups=np.int64(3))
+    grp = db.data_dict["CADGroup_3"]
+    assert "Pressure" in grp["Vars"]["0"]
+
+    ref = FRODO(root_dir=mixed_cell_root, format=fmt, initial_parse=True)
+    ref.extract_inputs(id_groups=(3,), cases_idx="all")
+    coord, ref_coord = grp["Coord"], ref.data_dict["CADGroup_3"]["Coord"]
+    if fmt == "CODA_SINGLE":
+        coord, ref_coord = coord[0], ref_coord[0]
+    assert np.array_equal(coord, ref_coord)
+
+    with pytest.raises(TypeError, match="id_groups"):
+        db.extract_inputs(id_groups="3")
+
+
 def test_vtk_to_pylom_eltype_map():
     from FotR.characters.sets.coda import _vtk_to_pylom_eltype
 

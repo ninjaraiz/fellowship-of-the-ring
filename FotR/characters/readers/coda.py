@@ -780,11 +780,12 @@ class CODAReader(BaseReader):
 
         Parameters
         ----------
-        id_groups : int or tuple
-            Group IDs to process. A tuple of ints merges those groups into
-            a single CADGroup key.
-            Examples: ``(3,)`` for group 3 alone;
-            ``((1, 2), 3)`` to merge groups 1+2 and also process group 3.
+        id_groups : int, tuple or list
+            Groups to process, one entry each; an inner tuple merges those
+            CAD ids into one CADGroup key.
+            Examples: ``3`` or ``(3,)`` for group 3 alone; ``(1, 3)`` for
+            groups 1 and 3 separately; ``((1, 2), 3)`` to merge groups 1+2
+            and also process group 3.
         vtu_type : str
             Type of .vtu file to load. Default 'surface'.
         method_to_sort : str
@@ -862,7 +863,7 @@ class CODAReader(BaseReader):
             )
         sort_fn = sort_fn_map[method_to_sort]
 
-        for group_id in id_groups:
+        for group_id in self._normalise_id_groups(id_groups):
             ids_to_combine, key_suffix = self._parse_group_id(group_id)
             key = f"CADGroup_{key_suffix}"
 
@@ -1042,7 +1043,7 @@ class CODAReader(BaseReader):
         )
         requested = self._resolve_cases_idx(cases_idx, subset)
 
-        for group_id in id_groups:
+        for group_id in self._normalise_id_groups(id_groups):
             ids_to_combine, key_suffix = self._parse_group_id(group_id)
             key = f"CADGroup_{key_suffix}"
 
@@ -1562,12 +1563,30 @@ class CODAReader(BaseReader):
         return out
 
     @staticmethod
+    def _normalise_id_groups(id_groups) -> tuple:
+        """Turn ``id_groups`` into a tuple of group ids.
+
+        A bare integer is one group (``3`` → ``(3,)``); a list or tuple is
+        one entry per group, where an inner tuple merges several CAD ids
+        (``((1, 2), 3)``).
+        """
+        if isinstance(id_groups, (int, np.integer)) and not isinstance(id_groups, bool):
+            return (int(id_groups),)
+        if isinstance(id_groups, (list, tuple)):
+            return tuple(id_groups)
+        raise TypeError(
+            "id_groups must be an int, or a tuple/list of ints and tuples "
+            f"of ints; got {type(id_groups).__name__}."
+        )
+
+    @staticmethod
     def _parse_group_id(group_id: Union[int, tuple]) -> tuple:
         """Return (ids_to_combine, key_suffix) from a group_id."""
         if isinstance(group_id, tuple):
+            group_id = tuple(int(g) for g in group_id)
             return group_id, "_".join(map(str, group_id))
-        elif isinstance(group_id, int):
-            return (group_id,), str(group_id)
+        elif isinstance(group_id, (int, np.integer)) and not isinstance(group_id, bool):
+            return (int(group_id),), str(int(group_id))
         else:
             raise TypeError(
                 f"id_groups elements must be int or tuple, "

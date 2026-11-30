@@ -242,13 +242,17 @@ CELLS = [
         "centroides = (N[np.where(C >= 0, C, 0)] * w).sum(axis=1) / w.sum(axis=1)\n"
         "print('max |centroide(Conec) - Coord| =', np.abs(centroides - grp['Coord']).max())"},
     {'t': 'md', 'x': {
-        'es': "`id_groups` tiene que ser iterable. Un entero suelto falla, aunque la firma lo admita:",
-        'en': "`id_groups` must be iterable. A bare integer fails, although the signature allows it:"}},
+        'es': "`id_groups` admite un entero suelto (`2` es lo mismo que `(2,)`), varios grupos por "
+              "separado (`(1, 2)`) o una tupla interna que los fusiona en una sola clave "
+              "(`((1, 2),)` → `CADGroup_1_2`). Con un caso basta para verlo:",
+        'en': "`id_groups` takes a bare integer (`2` is the same as `(2,)`), several groups "
+              "separately (`(1, 2)`) or an inner tuple that merges them into one key "
+              "(`((1, 2),)` → `CADGroup_1_2`). One case is enough to see it:"}},
     {'t': 'code', 'ds': 'rans5', 'x':
-        "try:\n"
-        "    r5.extract_inputs(id_groups=3, cases_idx=[2])\n"
-        "except TypeError as err:\n"
-        "    print('TypeError:', err)"},
+        "r5.extract_inputs(id_groups=2, cases_idx=[2])\n"
+        "r5.extract_inputs(id_groups=((1, 2),), cases_idx=[2])\n"
+        "for k in ('CADGroup_2', 'CADGroup_1_2'):\n"
+        "    print(k, r5.data_dict[k]['Coord'].shape, np.unique(r5.data_dict[k]['eltype']))"},
     {'t': 'md', 'x': {
         'es': "En el otro dataset, con `cases_idx` en lugar de un subset. La malla es otra "
               "(`mesh_f22_0_0_v7` frente a `mesh_f22_v8_f0.75`): el perfil tiene 7999 celdas en vez de 8181.",

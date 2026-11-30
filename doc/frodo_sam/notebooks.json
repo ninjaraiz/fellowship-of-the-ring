@@ -367,18 +367,18 @@
           {
             "t": "md",
             "x": {
-              "es": "`id_groups` tiene que ser iterable. Un entero suelto falla, aunque la firma lo admita:",
-              "en": "`id_groups` must be iterable. A bare integer fails, although the signature allows it:"
+              "es": "`id_groups` admite un entero suelto (`2` es lo mismo que `(2,)`), varios grupos por separado (`(1, 2)`) o una tupla interna que los fusiona en una sola clave (`((1, 2),)` → `CADGroup_1_2`). Con un caso basta para verlo:",
+              "en": "`id_groups` takes a bare integer (`2` is the same as `(2,)`), several groups separately (`(1, 2)`) or an inner tuple that merges them into one key (`((1, 2),)` → `CADGroup_1_2`). One case is enough to see it:"
             }
           },
           {
             "t": "code",
             "ds": "rans5",
-            "x": "try:\n    r5.extract_inputs(id_groups=3, cases_idx=[2])\nexcept TypeError as err:\n    print('TypeError:', err)"
+            "x": "r5.extract_inputs(id_groups=2, cases_idx=[2])\nr5.extract_inputs(id_groups=((1, 2),), cases_idx=[2])\nfor k in ('CADGroup_2', 'CADGroup_1_2'):\n    print(k, r5.data_dict[k]['Coord'].shape, np.unique(r5.data_dict[k]['eltype']))"
           },
           {
             "t": "out",
-            "x": "TypeError: 'int' object is not iterable"
+            "x": "CADGroup_2 (1096480, 3) [5 9]\nCADGroup_1_2 (1096772, 3) [5 9]"
           },
           {
             "t": "md",
@@ -2279,18 +2279,18 @@
           {
             "t": "md",
             "x": {
-              "es": "En el estudio sin correr no hay ningún `.vtu`, así que todos los casos se saltan con su motivo. Y un detalle de la firma: `id_groups` tiene que ser una tupla; con un entero suelto falla, aunque la anotación diga `int`.",
-              "en": "In the study that has not run there is no `.vtu`, so every case is skipped with its reason. And a signature detail: `id_groups` must be a tuple; a bare integer fails, although the annotation says `int`."
+              "es": "En el estudio sin correr no hay ningún `.vtu`, así que todos los casos se saltan con su motivo. `id_groups` admite también un entero suelto: `3` es lo mismo que `(3,)`.",
+              "en": "In the study that has not run there is no `.vtu`, so every case is skipped with its reason. `id_groups` also takes a bare integer: `3` is the same as `(3,)`."
             }
           },
           {
             "t": "code",
             "ds": "gci1",
-            "x": "pend.extract_inputs(id_groups=(3,))\nprint(pend.data_dict['CADGroup_3']['case_order'])\nprint(pend.reader.skipped_cases['CADGroup_3'][:2], '…')\ntry:\n    pend.extract_inputs(id_groups=3)\nexcept TypeError as err:\n    print('TypeError:', err)"
+            "x": "pend.extract_inputs(id_groups=3)\nprint(pend.data_dict['CADGroup_3']['case_order'])\nprint(pend.reader.skipped_cases['CADGroup_3'][:2], '…')"
           },
           {
             "t": "out",
-            "x": "[]\n[('f0.75', 'no stage available on disk'), ('f0.9', 'no stage available on disk')] …\nTypeError: 'int' object is not iterable"
+            "x": "[]\n[('f0.75', 'no stage available on disk'), ('f0.9', 'no stage available on disk')] …"
           },
           {
             "t": "method",

@@ -476,8 +476,9 @@ gravedad:
   arista hacia fuera (`e × n`) y unitaria, multiplicada una sola vez por la longitud. Exacto para un
   campo lineal en el interior de una malla regular (`test_sam_greengauss.py`, también en un plano
   inclinado y con triángulos de orientación mezclada).
-* **`id_groups` entero** (`extract_inputs`/`extract_outputs` de CODA y CODA_SINGLE): `TypeError`
-  aunque la firma admite `int`.
+* ✅ **`id_groups` entero** (`extract_inputs`/`extract_outputs` de CODA y CODA_SINGLE) — arreglado:
+  `CODAReader._normalise_id_groups` acepta un entero (también de numpy) como un grupo; el docstring
+  ya no dice que una tupla de enteros fusiona (fusiona la tupla interna).
 * `integrals_convergence_criteria` mezcla stages al tomar las últimas N filas;
   `get_df_metrics(subset=…)` lee todos los casos; `update_converged_state` y
   `plot_all_final_residuals` cuentan distinto (el gráfico ignora SA); `plot_state_calculation`

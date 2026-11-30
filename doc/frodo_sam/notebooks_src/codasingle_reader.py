@@ -282,19 +282,14 @@ CELLS = [
         "       title='Una malla por caso: celdas del grupo 3')"},
     {'t': 'md', 'x': {
         'es': "En el estudio sin correr no hay ningún `.vtu`, así que todos los casos se saltan "
-              "con su motivo. Y un detalle de la firma: `id_groups` tiene que ser una tupla; con "
-              "un entero suelto falla, aunque la anotación diga `int`.",
+              "con su motivo. `id_groups` admite también un entero suelto: `3` es lo mismo que "
+              "`(3,)`.",
         'en': "In the study that has not run there is no `.vtu`, so every case is skipped with "
-              "its reason. And a signature detail: `id_groups` must be a tuple; a bare integer "
-              "fails, although the annotation says `int`."}},
+              "its reason. `id_groups` also takes a bare integer: `3` is the same as `(3,)`."}},
     {'t': 'code', 'ds': 'gci1', 'x':
-        "pend.extract_inputs(id_groups=(3,))\n"
+        "pend.extract_inputs(id_groups=3)\n"
         "print(pend.data_dict['CADGroup_3']['case_order'])\n"
-        "print(pend.reader.skipped_cases['CADGroup_3'][:2], '…')\n"
-        "try:\n"
-        "    pend.extract_inputs(id_groups=3)\n"
-        "except TypeError as err:\n"
-        "    print('TypeError:', err)"},
+        "print(pend.reader.skipped_cases['CADGroup_3'][:2], '…')"},
 
     # ── extract_outputs ───────────────────────────────────────────────────
     {'t': 'method', 'name': 'extract_outputs', 'x': {
