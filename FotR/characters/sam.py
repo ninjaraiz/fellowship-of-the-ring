@@ -821,21 +821,14 @@ class SAM:
 
             Notes
             -----
-            ``self.labels`` ends up holding only the paths containing
-            ``'/'``, i.e. datasets nested inside a group; top-level
-            datasets are filtered out.
+            ``self.labels`` holds the path of every dataset in the file,
+            top-level ones included (groups are not listed).
             """
+            if not os.path.exists(file_path):
+                raise FileNotFoundError(f"File not found: {file_path}")
             self.file_path = file_path
             self.labels = []
             self._explore(verbose)
-
-            def _filter(lst, char="/"):
-                return [x for x in lst if char in x]
-
-            self.labels = _filter(self.labels)
-
-            if not os.path.exists(file_path):
-                raise FileNotFoundError(f"File not found: {file_path}")
 
         def _explore(self, verbose: bool):
             """Walk the file and collect every dataset path into ``labels``.
@@ -847,7 +840,8 @@ class SAM:
             """
             with h5py.File(self.file_path, 'r') as f:
                 def collect(name, obj):
-                    self.labels.append(name)
+                    if isinstance(obj, h5py.Dataset):
+                        self.labels.append(name)
                     if verbose:
                         print(name)
                     for k, v in obj.attrs.items():
@@ -863,9 +857,11 @@ class SAM:
                         print(name)
                 f.visititems(printname)
 
-        def load_to_numpy(self, key: str, show_data: bool = False) -> np.ndarray:
+        def load_to_numpy(
+            self, key: str, show_data: bool = False, dtype=np.float32,
+        ) -> np.ndarray:
             """
-            Load a dataset as a float32 numpy array.
+            Load a dataset as a numpy array.
 
             Parameters
             ----------
@@ -873,9 +869,23 @@ class SAM:
                 HDF5 dataset path (e.g. 'group/subgroup/dataset').
             show_data : bool
                 If True, prints the array shape.
+            dtype : numpy dtype or None
+                Type numeric datasets are cast to. Default ``float32``;
+                ``None`` keeps the file's type. Text datasets (e.g. the
+                ``BCNames`` of a mesh) are returned as ``str`` arrays,
+                whatever ``dtype`` says.
             """
             with h5py.File(self.file_path, 'r') as f:
-                arr = np.array(f[key][:], dtype=np.float32)
+                raw = f[key][()]
+            raw = np.asarray(raw)
+            if raw.dtype.kind in ('S', 'O', 'U'):
+                arr = np.vectorize(
+                    lambda v: v.decode() if isinstance(v, bytes) else str(v),
+                    otypes=[str],
+                )(raw) if raw.size else raw.astype(str)
+                arr = np.char.strip(arr)
+            else:
+                arr = raw if dtype is None else raw.astype(dtype)
             if show_data:
                 print(f"Dataset '{key}': shape={arr.shape}")
             return arr
@@ -892,7 +902,13 @@ class SAM:
                 If True, prints the tensor shape.
             """
             with h5py.File(self.file_path, 'r') as f:
-                t = torch.tensor(f[key][:], dtype=torch.float32)
+                raw = np.asarray(f[key][()])
+            if raw.dtype.kind not in 'biuf':
+                raise TypeError(
+                    f"Dataset '{key}' is not numeric ({raw.dtype}); use "
+                    "load_to_numpy for text datasets."
+                )
+            t = torch.tensor(raw, dtype=torch.float32)
             if show_data:
                 print(f"Dataset '{key}': shape={t.shape}")
             return t

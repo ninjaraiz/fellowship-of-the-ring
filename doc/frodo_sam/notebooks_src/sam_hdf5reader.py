@@ -3,10 +3,12 @@ KEY = ('sam', 'HDF5reader', None)
 INTRO = {
     'es': "`SAM.HDF5reader` es la única pieza de SAM que se instancia: guarda la ruta de un `.h5` "
           "y la lista de rutas internas que encontró. Abre el fichero en cada llamada y lo cierra "
-          "al terminar, así que no deja nada abierto. Siempre devuelve `float32`.",
+          "al terminar, así que no deja nada abierto. Los datos numéricos salen en `float32` "
+          "por defecto y los de texto como `str`.",
     'en': "`SAM.HDF5reader` is the only piece of SAM that gets instantiated: it keeps the path of "
           "an `.h5` and the list of internal paths it found. It opens the file on every call and "
-          "closes it at the end, so nothing stays open. It always returns `float32`.",
+          "closes it at the end, so nothing stays open. Numeric data come out as `float32` by "
+          "default and text data as `str`.",
 }
 
 DATASETS = [
@@ -35,65 +37,64 @@ CELLS = [
         'es': "Abre el `.h5`, lo recorre y guarda las rutas internas en `labels`.",
         'en': "Opens the `.h5`, walks it and keeps the internal paths in `labels`."}},
     {'t': 'md', 'x': {
-        'es': "El constructor visita **grupos y datasets** y se queda solo con las rutas que "
-              "contienen `/`, es decir, lo que está **dentro de un grupo**. Lo que cuelga de la "
-              "raíz no entra en `labels`. Con `verbose=True` imprime cada ruta y sus atributos.",
-        'en': "The constructor visits **groups and datasets** and keeps only the paths that "
-              "contain `/`, that is, what lives **inside a group**. What hangs from the root does "
-              "not go into `labels`. With `verbose=True` it prints every path and its attributes."}},
+        'es': "Comprueba que el fichero existe, lo recorre y guarda en `labels` la ruta de **cada "
+              "dataset**, también los de la raíz (los grupos no). Con `verbose=True` imprime "
+              "cada ruta (grupos incluidos) y sus atributos.",
+        'en': "It checks the file exists, walks it and keeps in `labels` the path of **every "
+              "dataset**, root ones included (not groups). With `verbose=True` it prints every "
+              "path (groups included) and its attributes."}},
     {'t': 'flow', 'in': ['fichero.h5'], 'op': 'SAM.HDF5reader(file_path, verbose)',
-     'out': ['reader.file_path', 'reader.labels  (rutas con "/")']},
+     'out': ['reader.file_path', 'reader.labels  (un dataset por ruta)']},
     {'t': 'code', 'ds': 'rans5', 'x':
         "from FotR import SAM\n\n"
         f"h5 = SAM.HDF5reader({RANS5})\n"
         "print(len(h5.labels), 'rutas')\n"
         "print([l for l in h5.labels if l.endswith('/value')])"},
     {'t': 'md', 'x': {
-        'es': "En la malla de PyHOPE todo está en la raíz, así que `labels` queda **vacía** "
-              "aunque el fichero tiene siete datasets. `verbose=True` sí los imprime (la raíz no "
-              "se visita, por eso no salen sus atributos `Ngeo`, `nElems`…).",
-        'en': "In the PyHOPE mesh everything is at the root, so `labels` comes out **empty** "
-              "although the file has seven datasets. `verbose=True` does print them (the root is "
-              "not visited, so its attributes `Ngeo`, `nElems`… do not show)."}},
+        'es': "En la malla de PyHOPE todo está en la raíz: `labels` tiene sus siete datasets. "
+              "`verbose=True` los imprime (la raíz en sí no se visita, por eso no salen sus "
+              "atributos `Ngeo`, `nElems`…).",
+        'en': "In the PyHOPE mesh everything is at the root: `labels` holds its seven datasets. "
+              "`verbose=True` prints them (the root itself is not visited, so its attributes "
+              "`Ngeo`, `nElems`… do not show)."}},
     {'t': 'code', 'ds': 'turbina', 'x':
         f"malla = SAM.HDF5reader({TURB}, verbose=True)\n"
         "print('labels =', malla.labels)"},
     {'t': 'md', 'x': {
-        'es': "Si el fichero no existe, el error lo lanza `h5py` al recorrerlo, antes de llegar a "
-              "la comprobación propia del constructor; sigue siendo un `FileNotFoundError`.",
-        'en': "If the file does not exist, the error comes from `h5py` while walking it, before "
-              "the constructor's own check is reached; it is still a `FileNotFoundError`."}},
+        'es': "Si el fichero no existe, el constructor lo dice antes de abrir nada:",
+        'en': "If the file does not exist, the constructor says so before opening anything:"}},
     {'t': 'code', 'ds': 'rans5', 'x':
         "try:\n"
         "    SAM.HDF5reader('/no/existe.h5')\n"
         "except FileNotFoundError as err:\n"
-        "    print('FileNotFoundError:', str(err)[:60], '…')"},
+        "    print('FileNotFoundError:', err)"},
 
     # ── print_keys ────────────────────────────────────────────────────────
     {'t': 'method', 'name': 'print_keys', 'x': {
         'es': "Imprime la ruta de cada dataset del fichero.",
         'en': "Prints the path of every dataset in the file."}},
     {'t': 'md', 'x': {
-        'es': "A diferencia de `labels`, aquí salen **solo datasets** (no grupos) y **también los "
-              "de la raíz**. Es la forma rápida de saber qué clave pasar a `load_to_numpy`.",
-        'en': "Unlike `labels`, here **only datasets** come out (no groups) and **root ones too**. "
-              "It is the quick way to know which key to pass to `load_to_numpy`."}},
+        'es': "Imprime lo mismo que hay en `labels`: solo datasets, también los de la raíz. Es la "
+              "forma rápida de saber qué clave pasar a `load_to_numpy`.",
+        'en': "It prints what `labels` holds: only datasets, root ones too. It is the quick way "
+              "to know which key to pass to `load_to_numpy`."}},
     {'t': 'flow', 'in': ['reader'], 'op': 'print_keys()', 'out': ['una línea por dataset']},
     {'t': 'code', 'ds': 'rans5', 'x': "h5.print_keys()"},
     {'t': 'code', 'ds': 'turbina', 'x': "malla.print_keys()"},
 
     # ── load_to_numpy ─────────────────────────────────────────────────────
     {'t': 'method', 'name': 'load_to_numpy', 'x': {
-        'es': "Carga un dataset entero como array de numpy `float32`.",
-        'en': "Loads a whole dataset as a `float32` numpy array."}},
+        'es': "Carga un dataset entero como array de numpy (`float32` por defecto).",
+        'en': "Loads a whole dataset as a numpy array (`float32` by default)."}},
     {'t': 'md', 'x': {
-        'es': "La clave es la ruta completa dentro del fichero. El resultado es **siempre "
-              "`float32`**, aunque el fichero guarde `float64` o enteros. `show_data=True` "
-              "imprime la forma.",
-        'en': "The key is the full path inside the file. The result is **always `float32`**, "
-              "even if the file stores `float64` or integers. `show_data=True` prints the shape."}},
+        'es': "La clave es la ruta completa dentro del fichero. Los datos numéricos se pasan a "
+              "`dtype` (`float32` por defecto, aunque el fichero guarde `float64` o enteros; "
+              "`dtype=None` conserva el tipo del fichero). `show_data=True` imprime la forma.",
+        'en': "The key is the full path inside the file. Numeric data are cast to `dtype` "
+              "(`float32` by default, even if the file stores `float64` or integers; "
+              "`dtype=None` keeps the file's type). `show_data=True` prints the shape."}},
     {'t': 'flow', 'in': ["'DATASET/xyz'"], 'op': 'load_to_numpy(key, show_data)',
-     'out': ['np.ndarray float32']},
+     'out': ['np.ndarray (dtype, o str si es texto)']},
     {'t': 'code', 'ds': 'rans5', 'x':
         "import h5py, numpy as np\n\n"
         "xyz = h5.load_to_numpy('DATASET/xyz', show_data=True)\n"
@@ -105,20 +106,17 @@ CELLS = [
         "    orig = f['DATASET/xyz'][:]\n"
         "print('en el fichero:', orig.dtype, '| error máx. por float32:', np.abs(xyz - orig).max())"},
     {'t': 'md', 'x': {
-        'es': "La malla de PyHOPE: coordenadas de nodos y `ElemInfo` (enteros, que vuelven como "
-              "`float32`). Un dataset de texto como `BCNames` **no se puede cargar**: la "
-              "conversión a `float32` falla.",
-        'en': "The PyHOPE mesh: node coordinates and `ElemInfo` (integers, returned as "
-              "`float32`). A text dataset such as `BCNames` **cannot be loaded**: the conversion "
-              "to `float32` fails."}},
+        'es': "La malla de PyHOPE: coordenadas de nodos, `ElemInfo` (enteros; con `dtype=None` "
+              "siguen siendo enteros) y `BCNames`, de texto, que sale como `str` sin los espacios "
+              "de relleno.",
+        'en': "The PyHOPE mesh: node coordinates, `ElemInfo` (integers; with `dtype=None` they "
+              "stay integers) and `BCNames`, a text dataset, which comes out as `str` without the "
+              "padding spaces."}},
     {'t': 'code', 'ds': 'turbina', 'x':
         "nodes = malla.load_to_numpy('NodeCoords', show_data=True)\n"
-        "info = malla.load_to_numpy('ElemInfo', show_data=True)\n"
+        "info = malla.load_to_numpy('ElemInfo', show_data=True, dtype=None)\n"
         "print('ElemInfo dtype:', info.dtype, '| primera fila:', info[0])\n"
-        "try:\n"
-        "    malla.load_to_numpy('BCNames')\n"
-        "except ValueError as err:\n"
-        "    print('ValueError:', str(err)[:45], '…')"},
+        "print('BCNames:', malla.load_to_numpy('BCNames').tolist())"},
     {'t': 'md', 'x': {
         'es': "Los nodos de la malla de la turbina en una franja fina alrededor de x = 4 (plano "
               "y–z), dentro de la zona refinada: se ve el bloque en O alrededor del rotor.",
@@ -162,4 +160,14 @@ CELLS = [
         "elem = malla.load_to_tensor('ElemInfo')\n"
         "tipos, n = torch.unique(elem[:, 0], return_counts=True)\n"
         "print(elem.shape, elem.dtype, '| tipos:', tipos.tolist(), '| elementos:', n.tolist())"},
+    {'t': 'md', 'x': {
+        'es': "Un dataset de texto no se convierte en tensor; el error lo dice y remite a "
+              "`load_to_numpy`:",
+        'en': "A text dataset does not become a tensor; the error says so and points to "
+              "`load_to_numpy`:"}},
+    {'t': 'code', 'ds': 'turbina', 'x':
+        "try:\n"
+        "    malla.load_to_tensor('BCNames')\n"
+        "except TypeError as err:\n"
+        "    print('TypeError:', err)"},
 ]

@@ -2293,7 +2293,7 @@
                 "text_sections": [
                   {
                     "title": "Notes",
-                    "text": "``self.labels`` ends up holding only the paths containing\n``'/'``, i.e. datasets nested inside a group; top-level\ndatasets are filtered out."
+                    "text": "``self.labels`` holds the path of every dataset in the file,\ntop-level ones included (groups are not listed)."
                   }
                 ],
                 "has_doc": true
@@ -2349,12 +2349,12 @@
               "id": "SAM.HDF5reader.load_to_numpy",
               "class": "SAM.HDF5reader",
               "name": "load_to_numpy",
-              "signature": "load_to_numpy(key: str, show_data: bool = False)",
+              "signature": "load_to_numpy(key: str, show_data: bool = False, dtype=np.float32)",
               "returns": "np.ndarray",
               "kind": "method",
               "is_private": false,
               "doc": {
-                "summary": "Load a dataset as a float32 numpy array.",
+                "summary": "Load a dataset as a numpy array.",
                 "description": "",
                 "params": [
                   {
@@ -2366,6 +2366,11 @@
                     "name": "show_data",
                     "type": "bool",
                     "desc": "If True, prints the array shape."
+                  },
+                  {
+                    "name": "dtype",
+                    "type": "numpy dtype or None",
+                    "desc": "Type numeric datasets are cast to. Default ``float32``; ``None`` keeps the file's type. Text datasets (e.g. the ``BCNames`` of a mesh) are returned as ``str`` arrays, whatever ``dtype`` says."
                   }
                 ],
                 "returns": [],
