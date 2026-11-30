@@ -1195,7 +1195,15 @@ class Horses3DReader(BaseReader):
             local = [c for c in group['case_idx_map'] if c in resolved_idx]
             if not local:
                 continue
-            n_points = group['Coord'].shape[0]
+            # A degree-p solution has (p+1)^3 nodes per element, whatever
+            # the geometric degree g of the mesh nodes in Coord.
+            if group.get('cellOrder') is not None and len(group['cellOrder']):
+                n_elems = len(group['cellOrder'])
+            elif group.get('Conec') is not None:
+                n_elems = np.asarray(group['Conec']).shape[0]
+            else:
+                n_elems = group['Coord'].shape[0] // (int(group.get('g', 1)) + 1) ** 3
+            n_points = n_elems * (int(p_common) + 1) ** 3
             group.setdefault('Vars', {}).setdefault(str(p_common), {})
             group.setdefault('hsol_meta', {})
 

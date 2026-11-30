@@ -2469,6 +2469,21 @@
                     "name": "",
                     "type": "Returns None if no file is found or multiple files exist.",
                     "desc": ""
+                  },
+                  {
+                    "name": "",
+                    "type": "Time stamps may carry any zone abbreviation; for UTC/GMT,",
+                    "desc": ""
+                  },
+                  {
+                    "name": "",
+                    "type": "WET/WEST, CET/CEST and EET/EEST the times are zone-aware, so",
+                    "desc": ""
+                  },
+                  {
+                    "name": "",
+                    "type": "``total_duration`` is right across a daylight-saving change.",
+                    "desc": ""
                   }
                 ],
                 "raises": [],
@@ -2493,13 +2508,18 @@
               "is_private": false,
               "doc": {
                 "summary": "Evaluate an arithmetic expression without ``eval``.",
-                "description": "Allowed: names from ``env`` (columns/externals/``pi``/``np``),\nnumeric constants, ``+ - * / ** %``, unary ``-``, and calls to\n``allowed_funcs`` or ``np.<attr>``. Anything else raises\n``ValueError``.",
+                "description": "Allowed: names from ``env`` plus ``pi`` (columns, externals…),\nnumeric constants, ``np.pi``/``np.e``, ``+ - * / ** %``, unary\n``-``, and calls to ``allowed_funcs`` or whitelisted\n``np.<func>``. Anything else raises ``ValueError``.",
                 "params": [],
                 "returns": [],
                 "raises": [],
                 "attributes": [],
                 "methods": [],
-                "text_sections": [],
+                "text_sections": [
+                  {
+                    "title": "Examples",
+                    "text": "::\n\n    SAM.Backpack.eval_formula('aoa * pi / 180', {'aoa': 4.0}, {})\n    SAM.Backpack.eval_formula('np.sin(a)', {'a': 0.5}, {})"
+                  }
+                ],
                 "has_doc": true
               }
             },
@@ -2669,8 +2689,8 @@
               "kind": "staticmethod",
               "is_private": false,
               "doc": {
-                "summary": "Load coordinates, sorting indices, flight conditions and variables from a FRODO-format HDF5 file.",
-                "description": "",
+                "summary": "Read back a file written by ``CODASets.save_to_h5``.",
+                "description": "Each top-level group is a CADGroup. Its geometry datasets\n(``Coord``, ``NodeCoord``, ``FlCc``, ``Conec``, ``eltype``,\n``cellOrder``, ``pointOrder``, whichever are present), its\n``Aux`` arrays and the variables of ``stage`` are returned with\nthe in-memory ``data_dict`` layout: scalars ``(n_points,\nn_cases)``, vectors ``(n_dim, n_points, n_cases)`` (the file\nstores them transposed). Files with the older\n``<group>/Mesh/{Coord, idx_sort}`` layout are read too.",
                 "params": [
                   {
                     "name": "file_path",
@@ -2680,25 +2700,40 @@
                   {
                     "name": "stage",
                     "type": "int",
-                    "desc": "Stage number to load variables from. Default 0."
+                    "desc": "Stage whose variables are loaded. Default 0."
                   }
                 ],
                 "returns": [
                   {
                     "name": "",
-                    "type": "dict keyed by CADGroup name, each value containing 'Coord',",
+                    "type": "dict keyed by CADGroup name; each value has the geometry keys",
                     "desc": ""
                   },
                   {
                     "name": "",
-                    "type": "'idx_sort', 'flcc', 'Vars'.",
+                    "type": "found, ``'Aux'`` (if any) and ``'Vars'`` (``{name: array}`` of",
+                    "desc": ""
+                  },
+                  {
+                    "name": "",
+                    "type": "that stage, empty if the stage is not in the file). ``'flcc'``",
+                    "desc": ""
+                  },
+                  {
+                    "name": "",
+                    "type": "is kept as an alias of ``'FlCc'``.",
                     "desc": ""
                   }
                 ],
                 "raises": [],
                 "attributes": [],
                 "methods": [],
-                "text_sections": [],
+                "text_sections": [
+                  {
+                    "title": "Examples",
+                    "text": "::\n\n    db.sets.save_to_h5('/out/base.h5')\n    groups = SAM.Backpack.create_tensors_from_h5('/out/base.h5', stage=1)\n    groups['CADGroup_3']['Vars']['BoundaryValues_CoefPressure'].shape"
+                  }
+                ],
                 "has_doc": true
               }
             },
@@ -2818,7 +2853,7 @@
               "is_private": false,
               "doc": {
                 "summary": "Lightweight header probe of a HORSES3D ``.hsol`` file.",
-                "description": "``.hsol`` is a Fortran unformatted binary (not HDF5) and\nsolution snapshots can be numerous (LES time series) and\nlarge (~50MB each), so this function intentionally reads\nonly file metadata — never the field data.",
+                "description": "``.hsol`` is a stream binary (not HDF5) and solution snapshots\ncan be numerous and large, so this reads only the 204-byte\nheader and the end marker (``solver_tools.horses3d.read_header``),\nnever the field data.",
                 "params": [
                   {
                     "name": "path",
@@ -2830,7 +2865,7 @@
                   {
                     "name": "",
                     "type": "dict with keys:",
-                    "desc": "'path', 'size_bytes', 'mtime', 'format' (``'horses-hsol-fortran-binary'``), 'is_hdf5' (False), 'note' (why full parsing is deferred)."
+                    "desc": "'path', 'size_bytes', 'mtime', 'format' (``'horses-hsol-binary'``), 'is_hdf5' (False), 'magic_head' (first 8 bytes), and from the header: 'file_type', 'node_type', 'n_elements', 'iteration', 'time', 'refs' (reference values) and 'complete' (the file ends with the end marker 99)."
                   }
                 ],
                 "raises": [
@@ -2838,11 +2873,21 @@
                     "name": "",
                     "type": "FileNotFoundError",
                     "desc": "If the file does not exist on disk."
+                  },
+                  {
+                    "name": "",
+                    "type": "ValueError",
+                    "desc": "If the file is not a HORSES3D binary file."
                   }
                 ],
                 "attributes": [],
                 "methods": [],
-                "text_sections": [],
+                "text_sections": [
+                  {
+                    "title": "Examples",
+                    "text": "::\n\n    h = SAM.Backpack.read_horses_hsol_header(\n        '/case/RESULTS/esfera_g2p2.hsol')\n    h['n_elements'], h['iteration'], h['complete']"
+                  }
+                ],
                 "has_doc": true
               }
             },
@@ -3057,13 +3102,13 @@
               "id": "SAM.Backpack.pattern_pocket.FilenamePattern.from_template",
               "class": "SAM.Backpack.pattern_pocket.FilenamePattern",
               "name": "from_template",
-              "signature": "from_template(template: str, *, numeric: bool = False)",
+              "signature": "from_template(template: str, *, numeric: Optional[bool] = None)",
               "returns": "'SAM.Backpack.pattern_pocket.FilenamePattern'",
               "kind": "classmethod",
               "is_private": false,
               "doc": {
                 "summary": "Build a FilenamePattern directly from a template string.",
-                "description": "Two template dialects are supported:\n\n- ``<number>``, ``<string>``, ``<identifier>``, ``<variable>``\nplaceholders (same vocabulary produced by ``from_files``).\n- ``{}`` placeholders (as used by the old ``folder_fmt_to_pattern``),\nenabled with ``numeric=True``, meaning \"signed decimal number\".\n\nCuando ``numeric=True``, además de ``{}`` se admiten placeholders\ncon nombre y formato, p.ej. ``{AoA:.4f}``, que se usan para\nreconstruir nombres con ``.format()`` respetando ese formato.",
+                "description": "Two template dialects are supported:\n\n- ``<number>``, ``<string>``, ``<identifier>``, ``<variable>``\nplaceholders (same vocabulary produced by ``from_files``).\n- ``{}`` placeholders (as used by the old ``folder_fmt_to_pattern``),\nenabled with ``numeric=True``, meaning \"signed decimal number\".\n\nCuando ``numeric=True``, además de ``{}`` se admiten placeholders\ncon nombre y formato, p.ej. ``{AoA:.4f}``, que se usan para\nreconstruir nombres con ``.format()`` respetando ese formato.\n\n``numeric=None`` (default) picks the ``{}`` dialect by itself\nwhen the template has ``{...}`` fields, so\n``from_template('aoa_{}_mach_{}')`` has two numeric slots.",
                 "params": [],
                 "returns": [],
                 "raises": [],
@@ -3107,7 +3152,7 @@
               "kind": "method",
               "is_private": false,
               "doc": {
-                "summary": "Return a Match if the pattern is found anywhere in `name`.",
+                "summary": "Return a Match if the pattern is found in the base name of `name` (the folder part is dropped, as in :meth:`match`).",
                 "description": "",
                 "params": [],
                 "returns": [],

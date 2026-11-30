@@ -137,8 +137,12 @@ def _write_control(
 
     results_dir = os.path.join(case_path, "RESULTS")
     os.makedirs(results_dir, exist_ok=True)
-    with open(os.path.join(results_dir, sol_name), "wb") as fh:
-        fh.write(b"FAKEHSOL" + (99).to_bytes(4, "little"))
+    # A real (tiny) solution: one element of degree p, ending with 99.
+    from FotR.tests.test_horses3d_hsol import write_horses_file
+    write_horses_file(
+        os.path.join(results_dir, sol_name), 3,
+        [np.zeros((5, p + 1, p + 1, p + 1))],
+    )
     open(
         os.path.join(results_dir, sol_name.replace(".hsol", ".residuals")),
         "w",
@@ -490,7 +494,9 @@ def test_extract_outputs_header_lazy_after_inputs(basic_dataset):
         "rho", "rhou", "rhov", "rhow", "rhoE"
     }
     lazy = grp["Vars"]["2"]["rho"][0]
-    assert lazy.shape == (4,)
+    # One element of degree p=2: (p+1)^3 solution nodes, not the 4 mesh
+    # nodes of Coord (they only coincide when g = p).
+    assert lazy.shape == (27,)
     with pytest.raises(NotImplementedError):
         lazy.load()
 

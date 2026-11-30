@@ -132,9 +132,9 @@
     "semantic_hash": "43b2eeb5330aa1686dee317c28efbb29"
   },
   "FotR/characters/sam.py": {
-    "mtime": 1796054580.3288043,
-    "seen": 1796054743.2068362,
-    "ast_hash": "c0320e25358eda5c0faac6c9321d619a",
+    "mtime": 1796054759.5504043,
+    "seen": 1796054917.8972318,
+    "ast_hash": "93e86e46047bdffb2e38627497115ad7",
     "semantic_hash": ""
   },
   "FotR/characters/sets/__init__.py": {
@@ -444,9 +444,9 @@
     "semantic_hash": ""
   },
   "doc/HANDOFF.md": {
-    "mtime": 1796054631.7314029,
-    "seen": 1796054743.2069259,
-    "ast_hash": "e1dff1d1f83a2537b8e92962f41d1855",
+    "mtime": 1796054817.075955,
+    "seen": 1796054917.8973284,
+    "ast_hash": "beedbc31cf982c61e455c0cdcffa81e5",
     "semantic_hash": ""
   },
   "doc/frodo_sam/ANALISIS.md": {
@@ -978,14 +978,14 @@
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/HDF5reader/01.png": {
-    "mtime": 1795780035.3515563,
-    "seen": 1795781318.2954237,
+    "mtime": 1796054806.6120365,
+    "seen": 1796054917.8973944,
     "ast_hash": "a57a08bb37add60df1931d5d2fc68251",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/HDF5reader/02.png": {
-    "mtime": 1795780038.1375399,
-    "seen": 1795781318.2954247,
+    "mtime": 1796054808.5080218,
+    "seen": 1796054917.8973956,
     "ast_hash": "409ffe1b1bf94651a0b9a8da6829cdaa",
     "semantic_hash": ""
   },
@@ -1149,6 +1149,12 @@
     "mtime": 1796054589.331734,
     "seen": 1796054743.206895,
     "ast_hash": "27dce54bb2303866ad9805f29f09dcb4",
+    "semantic_hash": ""
+  },
+  "FotR/tests/test_sam_hdf5reader.py": {
+    "mtime": 1796054773.154298,
+    "seen": 1796054917.8972976,
+    "ast_hash": "c0736dc4d529916cfd440ef07ea9a2fc",
     "semantic_hash": ""
   }
 }

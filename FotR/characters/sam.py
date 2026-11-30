@@ -1039,8 +1039,8 @@ class SAM:
                             regex.append(re.escape(token))
                             continue
 
-                        if all(v.isdigit() for v in values):
-                            kind, pat = "number", r"\d+"
+                        if all(re.fullmatch(r"\d+(?:\.\d+)?", v) for v in values):
+                            kind, pat = "number", r"\d+(?:\.\d+)?"
                         elif all(v.isalpha() for v in values):
                             kind, pat = "string", r"[A-Za-z]+"
                         elif all(re.fullmatch(r"\w+", v) for v in values):
@@ -1067,7 +1067,7 @@ class SAM:
                     cls,
                     template: str,
                     *,
-                    numeric: bool = False,
+                    numeric: Optional[bool] = None,
                 ) -> "SAM.Backpack.pattern_pocket.FilenamePattern":
                     """
                     Build a FilenamePattern directly from a template string.
@@ -1083,6 +1083,10 @@ class SAM:
                     con nombre y formato, p.ej. ``{AoA:.4f}``, que se usan para
                     reconstruir nombres con ``.format()`` respetando ese formato.
 
+                    ``numeric=None`` (default) picks the ``{}`` dialect by itself
+                    when the template has ``{...}`` fields, so
+                    ``from_template('aoa_{}_mach_{}')`` has two numeric slots.
+
                     Examples
                     --------
                     >>> FilenamePattern.from_template(
@@ -1090,6 +1094,9 @@ class SAM:
                     ... )
                     >>> FilenamePattern.from_template("cylinder_p<number>.control")
                     """
+
+                    if numeric is None:
+                        numeric = re.search(r"\{[^{}]*\}", template) is not None
 
                     placeholders = {
                         "<number>": r"\d+",
@@ -1158,8 +1165,9 @@ class SAM:
                     return self._compiled.fullmatch(os.path.basename(name)) is not None
 
                 def search(self, name: str) -> re.Match | None:
-                    """Return a Match if the pattern is found anywhere in `name`."""
-                    return self._compiled.search(name)
+                    """Return a Match if the pattern is found in the base name of
+                    `name` (the folder part is dropped, as in :meth:`match`)."""
+                    return self._compiled.search(os.path.basename(name))
 
                 def findall(self, path: str, **kwargs) -> list[str]:
                     """
@@ -1190,19 +1198,31 @@ class SAM:
                     'aoa_-3.5000_mach_0.7500'
                     """
 
-                    is_named = any(v.get("name") is not None for v in self.variables)
-
-                    if is_named:
+                    # ``{}`` dialect (from_template numeric): its variables carry a
+                    # format spec. Named fields take **named_values, the others
+                    # take *values in order.
+                    if any("spec" in v for v in self.variables):
 
                         field_re = re.compile(r"\{([^{}:]*)(:[^{}]*)?\}")
                         parts = []
                         pos = 0
+                        positional = iter(values)
 
                         for m in field_re.finditer(self.template):
                             parts.append(self.template[pos:m.start()])
                             name = m.group(1)
                             spec = m.group(2)[1:] if m.group(2) else ""
-                            parts.append(format(named_values[name], spec))
+                            if name and name in named_values:
+                                value = named_values[name]
+                            else:
+                                try:
+                                    value = next(positional)
+                                except StopIteration:
+                                    raise ValueError(
+                                        f"No value for field {m.group(0)!r} of "
+                                        f"template '{self.template}'."
+                                    ) from None
+                            parts.append(format(value, spec))
                             pos = m.end()
 
                         parts.append(self.template[pos:])
@@ -1252,7 +1272,10 @@ class SAM:
                 >>> _tokenize_filename("cylinder_p3.control")
                 ['cylinder', '_', 'p', '3', '.control']
                 """
-                return re.findall(r"[A-Za-z]+|\d+|[^A-Za-z\d]+", filename)
+                # A decimal number is one token ("0.75"), not "0", ".", "75".
+                return re.findall(
+                    r"[A-Za-z]+|\d+(?:\.\d+)?|[^A-Za-z\d]+", filename
+                )
 
             # -- find_files, unchanged except for the new `pattern=` shortcut --------
 
@@ -2000,6 +2023,9 @@ class SAM:
                 'start_time', 'end_time', 'total_duration',
                 'stage_times_hours', 'stage_total_hours'.
             Returns None if no file is found or multiple files exist.
+            Time stamps may carry any zone abbreviation; for UTC/GMT,
+            WET/WEST, CET/CEST and EET/EEST the times are zone-aware, so
+            ``total_duration`` is right across a daylight-saving change.
 
             Examples
             --------
@@ -2023,14 +2049,30 @@ class SAM:
             with open(files[0], 'r') as fh:
                 content = fh.read()
 
-            date_pat = r'\w{3} +(\w{3} +\d{1,2} +\d{2}:\d{2}:\d{2}) +CEST +(\d{4})'
+            # `date` stamps, any time-zone abbreviation (CEST in summer, CET
+            # in winter…). Known zones get their UTC offset, so a run that
+            # crosses a daylight-saving change still gives the right length.
+            date_pat = (
+                r'\w{3} +(\w{3} +\d{1,2} +\d{2}:\d{2}:\d{2}) +([A-Z]{2,5}) +(\d{4})'
+            )
             matches = re.findall(date_pat, content)
             if len(matches) < 2:
                 raise ValueError("Insufficient time stamps found.")
 
-            fmt = "%b %d %H:%M:%S %Y"
-            start_time = datetime.strptime(f"{matches[0][0]} {matches[0][1]}", fmt)
-            end_time   = datetime.strptime(f"{matches[-1][0]} {matches[-1][1]}", fmt)
+            from datetime import timedelta, timezone
+            offsets = {'UTC': 0, 'GMT': 0, 'WET': 0, 'WEST': 1,
+                       'CET': 1, 'CEST': 2, 'EET': 2, 'EEST': 3}
+
+            def _stamp(m):
+                t = datetime.strptime(f"{m[0]} {m[2]}", "%b %d %H:%M:%S %Y")
+                if m[1] in offsets:
+                    t = t.replace(tzinfo=timezone(timedelta(hours=offsets[m[1]])))
+                return t
+
+            start_time, end_time = _stamp(matches[0]), _stamp(matches[-1])
+            if (start_time.tzinfo is None) != (end_time.tzinfo is None):
+                start_time = start_time.replace(tzinfo=None)
+                end_time = end_time.replace(tzinfo=None)
 
             stage_pat = (
                 r'TimeIntegration::Iterate\(\)\s+([\d.]+)\s+\[(h|min|days)\] '
@@ -2057,10 +2099,17 @@ class SAM:
         def eval_formula(formula: str, env: dict, allowed_funcs: dict):
             """Evaluate an arithmetic expression without ``eval``.
 
-            Allowed: names from ``env`` (columns/externals/``pi``/``np``),
-            numeric constants, ``+ - * / ** %``, unary ``-``, and calls to
-            ``allowed_funcs`` or ``np.<attr>``. Anything else raises
-            ``ValueError``.
+            Allowed: names from ``env`` plus ``pi`` (columns, externals…),
+            numeric constants, ``np.pi``/``np.e``, ``+ - * / ** %``, unary
+            ``-``, and calls to ``allowed_funcs`` or whitelisted
+            ``np.<func>``. Anything else raises ``ValueError``.
+
+            Examples
+            --------
+            ::
+
+                SAM.Backpack.eval_formula('aoa * pi / 180', {'aoa': 4.0}, {})
+                SAM.Backpack.eval_formula('np.sin(a)', {'a': 0.5}, {})
             """
             import ast
 
@@ -2081,12 +2130,17 @@ class SAM:
                         return node.value
                     raise ValueError(f"Constants of type {type(node.value)} are not allowed.")
                 if isinstance(node, ast.Name):
-                    if node.id not in env:
+                    # full_env = env + pi/np (looked up at call time).
+                    if node.id not in full_env:
                         raise ValueError(
                             f"Unknown name '{node.id}' in formula. "
-                            f"Available: {sorted(env)}."
+                            f"Available: {sorted(full_env)}."
                         )
-                    return env[node.id]
+                    return full_env[node.id]
+                if (isinstance(node, ast.Attribute)
+                        and isinstance(node.value, ast.Name)
+                        and node.value.id == "np" and node.attr in ("pi", "e")):
+                    return getattr(np, node.attr)
                 if isinstance(node, ast.BinOp):
                     if not isinstance(node.op, allowed_binops):
                         raise ValueError(
@@ -2324,38 +2378,74 @@ class SAM:
         @staticmethod
         def create_tensors_from_h5(file_path: str, stage: int = 0) -> dict:
             """
-            Load coordinates, sorting indices, flight conditions and variables
-            from a FRODO-format HDF5 file.
+            Read back a file written by ``CODASets.save_to_h5``.
+
+            Each top-level group is a CADGroup. Its geometry datasets
+            (``Coord``, ``NodeCoord``, ``FlCc``, ``Conec``, ``eltype``,
+            ``cellOrder``, ``pointOrder``, whichever are present), its
+            ``Aux`` arrays and the variables of ``stage`` are returned with
+            the in-memory ``data_dict`` layout: scalars ``(n_points,
+            n_cases)``, vectors ``(n_dim, n_points, n_cases)`` (the file
+            stores them transposed). Files with the older
+            ``<group>/Mesh/{Coord, idx_sort}`` layout are read too.
 
             Parameters
             ----------
             file_path : str
                 Path to the .h5 file.
             stage : int
-                Stage number to load variables from. Default 0.
+                Stage whose variables are loaded. Default 0.
 
             Returns
             -------
-            dict keyed by CADGroup name, each value containing 'Coord',
-            'idx_sort', 'flcc', 'Vars'.
+            dict keyed by CADGroup name; each value has the geometry keys
+            found, ``'Aux'`` (if any) and ``'Vars'`` (``{name: array}`` of
+            that stage, empty if the stage is not in the file). ``'flcc'``
+            is kept as an alias of ``'FlCc'``.
+
+            Examples
+            --------
+            ::
+
+                db.sets.save_to_h5('/out/base.h5')
+                groups = SAM.Backpack.create_tensors_from_h5('/out/base.h5', stage=1)
+                groups['CADGroup_3']['Vars']['BoundaryValues_CoefPressure'].shape
             """
+            geometry = ("Coord", "NodeCoord", "FlCc", "Conec", "eltype",
+                        "cellOrder", "pointOrder", "idx_sort")
             results = {}
             with h5py.File(file_path, 'r') as hf:
                 for cad_key in hf:
                     if cad_key == "sim_metadata":
                         continue
                     cg = hf[cad_key]
-                    mesh = cg["Mesh"]
-                    vars_dict = {
-                        vname: cg["Vars"][str(stage)][vname][()]
-                        for vname in cg["Vars"][str(stage)]
-                    } if "Vars" in cg else {}
-                    results[cad_key] = {
-                        "Coord":    mesh["Coord"][()],
-                        "idx_sort": mesh["idx_sort"][()],
-                        "flcc":     cg["FlCc"][()],
-                        "Vars":     vars_dict,
-                    }
+                    out = {}
+                    src = cg["Mesh"] if "Mesh" in cg else cg      # old layout
+                    for k in geometry:
+                        if k in src:
+                            out[k] = src[k][()]
+                        elif k in cg:
+                            out[k] = cg[k][()]
+                    if "FlCc" in out:
+                        out["flcc"] = out["FlCc"]
+                    if "Aux" in cg:
+                        out["Aux"] = {k: cg["Aux"][k][()] for k in cg["Aux"]}
+
+                    vars_dict = {}
+                    sg = cg["Vars"].get(str(stage)) if "Vars" in cg else None
+                    if sg is not None:
+                        for name, obj in sg.items():
+                            if isinstance(obj, h5py.Dataset):          # old: flat
+                                vars_dict[name] = obj[()]
+                                continue
+                            for vname in obj:                          # Scalars/…
+                                arr = obj[vname][()]
+                                vars_dict[vname] = (
+                                    arr.T if arr.ndim == 2
+                                    else np.transpose(arr, (2, 1, 0))
+                                )
+                    out["Vars"] = vars_dict
+                    results[cad_key] = out
             return results
 
         @staticmethod
@@ -2396,7 +2486,7 @@ class SAM:
                 ]
                 df = pd.read_csv(
                     file_path,
-                    delim_whitespace=True,
+                    sep=r"\s+",
                     skiprows=2,
                     names=col_names,
                     dtype=np.float64,
@@ -2507,10 +2597,10 @@ class SAM:
             """
             Lightweight header probe of a HORSES3D ``.hsol`` file.
 
-            ``.hsol`` is a Fortran unformatted binary (not HDF5) and
-            solution snapshots can be numerous (LES time series) and
-            large (~50MB each), so this function intentionally reads
-            only file metadata — never the field data.
+            ``.hsol`` is a stream binary (not HDF5) and solution snapshots
+            can be numerous and large, so this reads only the 204-byte
+            header and the end marker (``solver_tools.horses3d.read_header``),
+            never the field data.
 
             Parameters
             ----------
@@ -2522,34 +2612,51 @@ class SAM:
             -------
             dict with keys:
                 'path', 'size_bytes', 'mtime', 'format'
-                (``'horses-hsol-fortran-binary'``), 'is_hdf5' (False),
-                'note' (why full parsing is deferred).
+                (``'horses-hsol-binary'``), 'is_hdf5' (False),
+                'magic_head' (first 8 bytes), and from the header:
+                'file_type', 'node_type', 'n_elements', 'iteration',
+                'time', 'refs' (reference values) and 'complete' (the
+                file ends with the end marker 99).
 
             Raises
             ------
             FileNotFoundError
                 If the file does not exist on disk.
+            ValueError
+                If the file is not a HORSES3D binary file.
+
+            Examples
+            --------
+            ::
+
+                h = SAM.Backpack.read_horses_hsol_header(
+                    '/case/RESULTS/esfera_g2p2.hsol')
+                h['n_elements'], h['iteration'], h['complete']
             """
             if not os.path.isfile(path):
                 raise FileNotFoundError(
                     f"HORSES3D solution file not found: {path}"
                 )
+            from ..solver_tools.horses3d import read_header   # light, numpy only
+
             st = os.stat(path)
             with open(path, 'rb') as fh:
                 magic = fh.read(8)
+            hdr = read_header(path)
             return {
                 'path':       path,
                 'size_bytes': st.st_size,
                 'mtime':      st.st_mtime,
-                'format':     'horses-hsol-fortran-binary',
+                'format':     'horses-hsol-binary',
                 'is_hdf5':    False,
                 'magic_head': magic,
-                'note': (
-                    'Full .hsol field parsing is deferred: Fortran '
-                    'binary, no embedded var-name header, snapshots are '
-                    'numerous. Use HorsesLazyField.load() once a '
-                    'validated HORSES3D field parser lands in SAM.'
-                ),
+                'file_type':  hdr.file_type,
+                'node_type':  hdr.node_type,
+                'n_elements': hdr.n_elements,
+                'iteration':  hdr.iteration,
+                'time':       hdr.time,
+                'refs':       dict(hdr.refs),
+                'complete':   hdr.complete,
             }
 
         class HorsesLazyField:

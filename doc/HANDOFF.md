@@ -500,10 +500,14 @@ gravedad:
 * ✅ SAM `HDF5reader`: comprueba el fichero antes de abrirlo, `labels` = todos los datasets (también
   los de la raíz), `load_to_numpy` devuelve texto como `str` y tiene `dtype=` (`None` conserva el
   tipo); `load_to_tensor` da `TypeError` claro con texto.
-* SAM:
-  `eval_formula` no expone `pi`/`np`; `read_cfd_times` solo CEST; `FilenamePattern.format`
-  falla con plantillas `{}` (el ejemplo de `examples.json`); `create_tensors_from_h5` espera un
-  formato que nadie escribe; `jacobian` no acepta listas; `sort_closed_curve_by_kdtree` deja
+* ✅ SAM Backpack: `eval_formula` ve `pi` y `np.pi`; `read_cfd_times` admite cualquier zona horaria
+  (con desfase para CET/CEST/UTC…, bien a través del cambio de hora); `FilenamePattern`: las
+  plantillas con `{}` eligen solas el dialecto numérico, `format` rellena `{}` en orden o por
+  nombre, `search` mira el nombre base como `match`, `from_files` no parte los decimales;
+  `create_tensors_from_h5` lee lo que escribe `save_to_h5` (y el formato `Mesh/` antiguo);
+  `read_horses_hsol_header` lee la cabecera real; `HorsesLazyField` del reader mide elementos ×
+  (p+1)³ (antes, nodos de malla); `delim_whitespace` → `sep=r"\s+"` (también en `xfoil_tools`).
+* SAM Weapons/DifferentialOperators: `jacobian` no acepta listas; `sort_closed_curve_by_kdtree` deja
   puntos fuera; `sort_points_by_hull_projection` es O(N²).
 * Docstrings que no dicen la verdad: `sort_lexsort` (clave principal), `finite_diff_derivative`
   (orden 2 solo en malla uniforme), `CODASingleSets.compute_var` (no lanza `ValueError`).

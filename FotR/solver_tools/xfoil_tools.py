@@ -166,14 +166,14 @@ class XFoilCase:
     def get_polar(self):
         return pd.read_csv(
             self._fullpath(self.polar_file),
-            delim_whitespace=True,
+            sep=r"\s+",
             skiprows=12
         )
     
     def get_cp(self):
         return pd.read_csv(
             self._fullpath(self.cp_file),
-            delim_whitespace=True,
+            sep=r"\s+",
             skiprows=2
         )
     
@@ -183,7 +183,7 @@ class XFoilCase:
     def get_bl(self):
         return pd.read_csv(
             self._fullpath(self.bl_file),
-            delim_whitespace=True
+            sep=r"\s+"
         )
 
     def get_clmax(self):
@@ -220,7 +220,7 @@ class XFoilCase:
             if os.path.exists(path):
                 cp_data[a] = pd.read_csv(
                     path,
-                    delim_whitespace=True,
+                    sep=r"\s+",
                     skiprows=2
                 )
 

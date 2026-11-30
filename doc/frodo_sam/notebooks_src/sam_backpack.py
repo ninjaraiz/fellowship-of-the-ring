@@ -94,11 +94,13 @@ CELLS = [
         'es': "Deduce el patrón común de una lista de nombres.",
         'en': "Infers the common pattern of a list of names."}},
     {'t': 'md', 'x': {
-        'es': "Parte cada nombre en trozos de letras, de dígitos y de separadores. Los trozos que "
+        'es': "Parte cada nombre en trozos de letras, de números (un decimal como `0.0222` es un "
+              "solo trozo) y de separadores. Los trozos que "
               "son iguales en todos los nombres se quedan fijos; los que cambian pasan a ser un "
               "hueco `<number>`, `<string>`, `<identifier>` o `<variable>`. Todos los nombres "
               "deben tener el mismo número de trozos.",
-        'en': "It splits every name into chunks of letters, digits and separators. Chunks equal "
+        'en': "It splits every name into chunks of letters, numbers (a decimal such as `0.0222` is "
+              "one chunk) and separators. Chunks equal "
               "in every name stay fixed; chunks that change become a `<number>`, `<string>`, "
               "`<identifier>` or `<variable>` slot. Every name must have the same number of "
               "chunks."}},
@@ -113,14 +115,14 @@ CELLS = [
         "for v in pat_f.variables:\n"
         "    print(v['index'], v['type'], v['values'][:3], '…', len(set(v['values'])), 'distintos')"},
     {'t': 'md', 'x': {
-        'es': "Ojo: un decimal se parte en **dos** huecos (`0` y `0222`), porque el punto es un "
-              "separador. El patrón deducido describe los nombres que vio; si un trozo hubiera "
-              "salido igual en todos, quedaría fijo en la plantilla. Con los autoguardados de "
+        'es': "Salen dos huecos `<number>`, `aoa` y `mach`, con sus valores. El patrón deducido "
+              "describe los nombres que vio; si un trozo hubiera salido igual en todos, quedaría "
+              "fijo en la plantilla. Con los autoguardados de "
               "HORSES3D sale un único hueco, y mezclar nombres con distinta estructura es un "
               "error:",
-        'en': "Watch out: a decimal is split into **two** slots (`0` and `0222`), because the dot "
-              "is a separator. The inferred pattern describes the names it saw; a chunk equal in "
-              "all of them would stay fixed in the template. With the HORSES3D autosaves there is "
+        'en': "Two `<number>` slots come out, `aoa` and `mach`, with their values. The inferred "
+              "pattern describes the names it saw; a chunk equal in all of them would stay fixed "
+              "in the template. With the HORSES3D autosaves there is "
               "a single slot, and mixing names of different structure is an error:"}},
     {'t': 'code', 'ds': 'esfera', 'x':
         f"RES = os.path.join({ESF}, 'RESULTS')\n"
@@ -137,12 +139,15 @@ CELLS = [
         'es': "Construye el patrón a partir de una plantilla escrita a mano.",
         'en': "Builds the pattern from a hand-written template."}},
     {'t': 'md', 'x': {
-        'es': "Dos dialectos. Con huecos `<number>`, `<string>`… (los mismos de `from_files`). O, "
-              "con `numeric=True`, huecos `{}` o `{nombre:formato}` que aceptan un número con "
-              "signo y decimales (`[-\\d\\.]+`). El regex resultante va anclado con `^…$`.",
-        'en': "Two dialects. With `<number>`, `<string>`… slots (the same as `from_files`). Or, "
-              "with `numeric=True`, `{}` or `{name:format}` slots that accept a signed decimal "
-              "number (`[-\\d\\.]+`). The resulting regex is anchored with `^…$`."}},
+        'es': "Dos dialectos. Con huecos `<number>`, `<string>`… (los mismos de `from_files`). O "
+              "huecos `{}` o `{nombre:formato}` que aceptan un número con signo y decimales "
+              "(`[-\\d\\.]+`); este dialecto se elige solo si la plantilla tiene llaves "
+              "(`numeric=None`), o a mano con `numeric=True`. El regex resultante va anclado con "
+              "`^…$`.",
+        'en': "Two dialects. With `<number>`, `<string>`… slots (the same as `from_files`). Or "
+              "`{}` or `{name:format}` slots that accept a signed decimal number (`[-\\d\\.]+`); "
+              "this dialect is picked by itself when the template has braces (`numeric=None`), "
+              "or by hand with `numeric=True`. The resulting regex is anchored with `^…$`."}},
     {'t': 'flow', 'in': ["'aoa_{aoa:.4f}_mach_{mach:.4f}'", 'numeric=True'],
      'op': 'FilenamePattern.from_template()', 'out': ['regex anclado ^…$', 'variables con nombre y formato']},
     {'t': 'code', 'ds': 'rans5', 'x':
@@ -172,12 +177,12 @@ CELLS = [
         'es': "Busca el patrón dentro del texto y devuelve el `re.Match`.",
         'en': "Looks for the pattern inside the text and returns the `re.Match`."}},
     {'t': 'md', 'x': {
-        'es': "A diferencia de `match`, `search` **no** quita la carpeta. Con un patrón de "
-              "`from_template` (anclado `^…$`) una ruta completa no encaja; con el de "
-              "`from_files` (sin anclas) sí se encuentra dentro de la ruta.",
-        'en': "Unlike `match`, `search` does **not** drop the folder. With a `from_template` "
-              "pattern (anchored `^…$`) a full path does not fit; with the `from_files` one (no "
-              "anchors) it is found inside the path."}},
+        'es': "Como `match`, mira el **nombre base** (quita la carpeta), pero no exige que encaje "
+              "entero si el patrón no está anclado. Con una ruta completa funciona con los dos "
+              "patrones, el de `from_template` (anclado `^…$`) y el de `from_files`.",
+        'en': "Like `match`, it looks at the **base name** (drops the folder), but does not "
+              "require a full fit if the pattern is not anchored. With a full path it works with "
+              "both patterns, the `from_template` one (anchored `^…$`) and the `from_files` one."}},
     {'t': 'flow', 'in': ['texto'], 'op': 'pattern.search()', 'out': ['re.Match | None']},
     {'t': 'code', 'ds': 'rans5', 'x':
         "print(pat.search('aoa_0.0222_mach_1.0715'))\n"
@@ -208,11 +213,12 @@ CELLS = [
         'es': "Rellena la plantilla con valores y devuelve un nombre concreto.",
         'en': "Fills the template with values and returns a concrete name."}},
     {'t': 'md', 'x': {
-        'es': "Con huecos con nombre (`{aoa:.4f}`) se pasan **por nombre** y se respeta el "
-              "formato. Con huecos `<number>`… se pasan **en orden**, y el número de valores "
-              "tiene que coincidir.",
-        'en': "With named slots (`{aoa:.4f}`) values go **by name** and the format is kept. With "
-              "`<number>`… slots they go **in order**, and the number of values must match."}},
+        'es': "En el dialecto `{}` los huecos con nombre (`{aoa:.4f}`) se rellenan **por nombre** "
+              "o, si no se da el nombre, **en orden**, respetando el formato. Con huecos "
+              "`<number>`… se pasan **en orden**, y el número de valores tiene que coincidir.",
+        'en': "In the `{}` dialect named slots (`{aoa:.4f}`) are filled **by name** or, if the "
+              "name is not given, **in order**, keeping the format. With `<number>`… slots values "
+              "go **in order**, and the number of values must match."}},
     {'t': 'flow', 'in': ['aoa=0.0222, mach=1.0715'], 'op': 'pattern.format()',
      'out': ["'aoa_0.0222_mach_1.0715'"]},
     {'t': 'code', 'ds': 'rans5', 'x':
@@ -224,14 +230,15 @@ CELLS = [
         "except ValueError as err:\n"
         "    print('ValueError:', err)"},
     {'t': 'md', 'x': {
-        'es': "Con huecos `{}` **sin nombre**, `format` no rellena nada: devuelve la plantilla tal "
-              "cual. Y sin `numeric=True`, las llaves `{}` ni siquiera son huecos:",
-        'en': "With **unnamed** `{}` slots, `format` fills nothing: it returns the template as "
-              "is. And without `numeric=True`, the `{}` braces are not even slots:"}},
+        'es': "Los huecos `{}` **sin nombre** se rellenan en orden; si faltan valores, el error "
+              "dice qué hueco quedó vacío:",
+        'en': "**Unnamed** `{}` slots are filled in order; if values are missing, the error says "
+              "which slot was left empty:"}},
     {'t': 'code', 'ds': 'sintetico', 'x':
-        "print(repr(FP.from_template('aoa_{}_mach_{}', numeric=True).format(3.5, 0.78)))\n"
+        "print(FP.from_template('aoa_{}_mach_{}').format(3.5, 0.78))\n"
+        "print(pat.format(0.0222, 1.0715))                       # con nombre, en orden\n"
         "try:\n"
-        "    FP.from_template('aoa_{}_mach_{}').format(3.5, 0.78)\n"
+        "    FP.from_template('aoa_{}_mach_{}').format(3.5)\n"
         "except ValueError as err:\n"
         "    print('ValueError:', err)"},
 
@@ -277,24 +284,27 @@ CELLS = [
         "for k, v in info.items():\n"
         "    print(f'{k:18s}', v)"},
     {'t': 'md', 'x': {
-        'es': "La expresión de las fechas exige la zona `CEST`. Un log escrito en invierno "
-              "(`CET`) no da fechas y lanza un error. Aquí, dos logs sintéticos de dos líneas:",
-        'en': "The date expression requires the `CEST` zone. A log written in winter (`CET`) "
-              "yields no dates and raises an error. Here, two synthetic two-line logs:"}},
+        'es': "Las fechas pueden llevar cualquier zona horaria. Con las conocidas (`CET`, `CEST`, "
+              "`UTC`…) se tiene en cuenta su desfase, así que un cálculo que cruza el cambio de "
+              "hora da la duración correcta. Aquí, tres logs sintéticos de dos líneas: verano, "
+              "invierno y uno que empieza en `CEST` y acaba en `CET` (el 25 de octubre a las 3 "
+              "vuelve a ser las 2):",
+        'en': "Dates may carry any time zone. For the known ones (`CET`, `CEST`, `UTC`…) their "
+              "offset is used, so a run crossing the clock change gets the right length. Here, "
+              "three synthetic two-line logs: summer, winter and one that starts in `CEST` and "
+              "ends in `CET` (on 25 October, 3 o'clock becomes 2 again):"}},
     {'t': 'code', 'ds': 'sintetico', 'x':
         "import tempfile\n"
         "tmp = tempfile.mkdtemp()\n"
-        "for zone in ('CEST', 'CET'):\n"
-        "    d = os.path.join(tmp, zone); os.makedirs(d)\n"
+        "logs = {'verano': ('Tue Oct 13 10:00:00 CEST 2026', 'Tue Oct 13 10:31:00 CEST 2026'),\n"
+        "        'invierno': ('Fri Nov 13 10:00:00 CET 2026', 'Fri Nov 13 10:31:00 CET 2026'),\n"
+        "        'cambio': ('Sun Oct 25 01:30:00 CEST 2026', 'Sun Oct 25 02:01:00 CET 2026')}\n"
+        "for name, (t0, t1) in logs.items():\n"
+        "    d = os.path.join(tmp, name); os.makedirs(d)\n"
         "    with open(os.path.join(d, 'job-1-out.txt'), 'w') as fh:\n"
-        "        fh.write(f'lun oct 13 10:00:00 {zone} 2026\\n'\n"
-        "                 '[0]\\t TimeIntegration::Iterate() 30 [min] (wall clock time)\\n'\n"
-        "                 f'lun oct 13 10:31:00 {zone} 2026\\n')\n"
-        "    try:\n"
-        "        r = SAM.Backpack.read_cfd_times(d)\n"
-        "        print(zone, r['total_duration'], r['stage_times_hours'])\n"
-        "    except ValueError as err:\n"
-        "        print(zone, 'ValueError:', err)\n"
+        "        fh.write(f'{t0}\\n[0]\\t TimeIntegration::Iterate() 30 [min] (wall clock time)\\n{t1}\\n')\n"
+        "    r = SAM.Backpack.read_cfd_times(d)\n"
+        "    print(f'{name:9s}', r['total_duration'], r['stage_times_hours'])\n"
         "print(SAM.Backpack.read_cfd_times(tmp))"},
 
     # ── get_df_from_csv ───────────────────────────────────────────────────
@@ -344,12 +354,12 @@ CELLS = [
         'en': "Evaluates an arithmetic formula without using `eval`."}},
     {'t': 'md', 'x': {
         'es': "Recorre el árbol sintáctico (`ast`) de la fórmula y solo acepta: nombres que "
-              "estén en `env`, números, `+ - * / ** %`, signo menos, funciones de "
+              "estén en `env` (más `pi`), números, `np.pi`, `+ - * / ** %`, signo menos, funciones de "
               "`allowed_funcs` y una lista corta de `np.<función>` (`sin`, `cos`, `sqrt`, "
               "`log`…). Todo lo demás es `ValueError`. Es lo que usan los rings y "
               "`CODA_SINGLE` para las variables derivadas.",
-        'en': "It walks the formula's syntax tree (`ast`) and only accepts: names in `env`, "
-              "numbers, `+ - * / ** %`, unary minus, functions in `allowed_funcs` and a short "
+        'en': "It walks the formula's syntax tree (`ast`) and only accepts: names in `env` (plus "
+              "`pi`), numbers, `np.pi`, `+ - * / ** %`, unary minus, functions in `allowed_funcs` and a short "
               "list of `np.<function>` (`sin`, `cos`, `sqrt`, `log`…). Anything else is a "
               "`ValueError`. Rings and `CODA_SINGLE` use it for derived variables."}},
     {'t': 'flow', 'in': ["'mach*np.cos(aoa*0.01745)'", "env = {'aoa': …, 'mach': …}", 'allowed_funcs'],
@@ -362,19 +372,17 @@ CELLS = [
         "print(mn.shape, mn[:3].round(4), mach[:3])\n"
         "print(SAM.Backpack.eval_formula('sq(mach) - 1', env, {'sq': np.square})[:3].round(4))"},
     {'t': 'md', 'x': {
-        'es': "Lo prohibido se rechaza con un mensaje claro. Y una sorpresa: el docstring dice que "
-              "`pi` está disponible, pero el código lo añade a una copia (`full_env`) que luego "
-              "no usa; si `env` no trae `pi`, la fórmula falla.",
-        'en': "Forbidden things are rejected with a clear message. And a surprise: the docstring "
-              "says `pi` is available, but the code adds it to a copy (`full_env`) that it then "
-              "does not use; if `env` does not bring `pi`, the formula fails."}},
+        'es': "Lo prohibido se rechaza con un mensaje claro; `pi` y `np.pi` están siempre:",
+        'en': "Forbidden things are rejected with a clear message; `pi` and `np.pi` are always "
+              "there:"}},
     {'t': 'code', 'ds': 'rans5', 'x':
-        "for f in (\"__import__('os')\", 'np.loadtxt(1)', 'mach > 1', 'aoa*pi/180'):\n"
+        "for f in (\"__import__('os')\", 'np.loadtxt(1)', 'mach > 1'):\n"
         "    try:\n"
         "        SAM.Backpack.eval_formula(f, env, {})\n"
         "    except ValueError as err:\n"
         "        print(f'{f!s:18s} ->', str(err)[:75])\n"
-        "print(SAM.Backpack.eval_formula('aoa*pi/180', {**env, 'pi': np.pi}, {})[:3].round(5))"},
+        "print(SAM.Backpack.eval_formula('aoa*pi/180', env, {})[:3].round(5))\n"
+        "print(SAM.Backpack.eval_formula('aoa*np.pi/180', env, {})[:3].round(5))"},
 
     # ── same_columns ──────────────────────────────────────────────────────
     {'t': 'method', 'name': 'same_columns', 'x': {
@@ -529,46 +537,32 @@ CELLS = [
 
     # ── create_tensors_from_h5 ────────────────────────────────────────────
     {'t': 'method', 'name': 'create_tensors_from_h5', 'x': {
-        'es': "Carga coordenadas, orden, condiciones y variables de un `.h5` con un formato fijo.",
-        'en': "Loads coordinates, ordering, conditions and variables from an `.h5` with a fixed "
-              "layout."}},
+        'es': "Lee un `.h5` escrito por `CODASets.save_to_h5` y lo devuelve con la forma de `data_dict`.",
+        'en': "Reads an `.h5` written by `CODASets.save_to_h5` and returns it shaped like `data_dict`."}},
     {'t': 'md', 'x': {
-        'es': "Espera, por cada grupo `CADGroup_*`: `Mesh/Coord`, `Mesh/idx_sort`, `FlCc` y "
-              "`Vars/<etapa>/<variable>`. Ningún código del paquete lo llama, y ese formato no "
-              "coincide con el que escribe hoy `save_to_h5` (que guarda `Coord` en el propio "
-              "grupo y las variables en `Vars/<etapa>/Scalars|Vectors|Gradients`). Primero, un "
-              "fichero sintético con el formato esperado:",
-        'en': "For every `CADGroup_*` group it expects `Mesh/Coord`, `Mesh/idx_sort`, `FlCc` and "
-              "`Vars/<stage>/<variable>`. Nothing in the package calls it, and that layout does "
-              "not match what `save_to_h5` writes today (it stores `Coord` in the group itself "
-              "and the variables in `Vars/<stage>/Scalars|Vectors|Gradients`). First, a "
-              "synthetic file with the expected layout:"}},
-    {'t': 'flow', 'in': ['CADGroup_*/Mesh/{Coord, idx_sort}', 'CADGroup_*/FlCc',
-                         'CADGroup_*/Vars/<etapa>/<var>'],
-     'op': 'create_tensors_from_h5(stage=…)', 'out': ["{grupo: {'Coord', 'idx_sort', 'flcc', 'Vars'}}"]},
-    {'t': 'code', 'ds': 'sintetico', 'x':
-        "import h5py\n"
-        "path = os.path.join(tmp, 'toy.h5')\n"
-        "with h5py.File(path, 'w') as hf:\n"
-        "    g = hf.create_group('CADGroup_3')\n"
-        "    g['Mesh/Coord'] = np.random.rand(100, 3)\n"
-        "    g['Mesh/idx_sort'] = np.arange(100)\n"
-        "    g['FlCc'] = np.array([[0.0222, 1.0715], [0.0222, 1.3858]])\n"
-        "    g['Vars/1/CoefPressure'] = np.random.rand(100, 2)\n"
-        "t = SAM.Backpack.create_tensors_from_h5(path, stage=1)\n"
-        "for k, v in t['CADGroup_3'].items():\n"
-        "    print(k, {n: a.shape for n, a in v.items()} if isinstance(v, dict) else v.shape)"},
-    {'t': 'md', 'x': {
-        'es': "Con un `.h5` real de rans5 (formato pyLOM, grupo `DATASET`) falla al no encontrar "
-              "`Mesh`:",
-        'en': "With a real rans5 `.h5` (pyLOM layout, group `DATASET`) it fails because `Mesh` "
-              "is not there:"}},
+        'es': "Por cada grupo devuelve la geometría que haya (`Coord`, `NodeCoord`, `FlCc`, "
+              "`Conec`…), el `Aux` y las variables de la etapa pedida, ya dadas la vuelta a "
+              "`(n_puntos, n_casos)` (el fichero las guarda `(casos, puntos)`). También lee el "
+              "formato antiguo `Mesh/{Coord, idx_sort}`. Ida y vuelta con dos casos de rans5:",
+        'en': "For every group it returns whatever geometry there is (`Coord`, `NodeCoord`, "
+              "`FlCc`, `Conec`…), the `Aux` and the variables of the requested stage, turned back "
+              "to `(n_points, n_cases)` (the file stores them `(cases, points)`). It also reads "
+              "the old `Mesh/{Coord, idx_sort}` layout. Round trip with two rans5 cases:"}},
+    {'t': 'flow', 'in': ['save_to_h5 → <grupo>/{Coord, FlCc, …, Aux, Vars/<etapa>/Scalars|Vectors}'],
+     'op': 'create_tensors_from_h5(stage=…)', 'out': ["{grupo: {'Coord', 'FlCc', …, 'Vars'}}"]},
     {'t': 'code', 'ds': 'rans5', 'x':
-        "try:\n"
-        "    SAM.Backpack.create_tensors_from_h5(\n"
-        "        '/home/m.jaraiz/Documentos/DATASETS/data_TIFON/rans5/pylom_format/CADGroup_3_stage_1.h5')\n"
-        "except KeyError as err:\n"
-        "    print('KeyError:', err)"},
+        "import tempfile\n"
+        "from FotR import FRODO\n"
+        "db = FRODO(root_dir=os.path.dirname(OUT), format='CODA')\n"
+        "db.extract_inputs(id_groups=3, cases_idx=[0, 1])\n"
+        "db.extract_outputs(stage=1, id_groups=3)\n"
+        "path = os.path.join(tempfile.mkdtemp(), 'dos_casos.h5')\n"
+        "db.sets.save_to_h5(path, verbose=False)\n"
+        "t = SAM.Backpack.create_tensors_from_h5(path, stage=1)['CADGroup_3']\n"
+        "print({k: v.shape for k, v in t.items() if hasattr(v, 'shape')})\n"
+        "cp = 'BoundaryValues_CoefPressure'\n"
+        "print(cp, t['Vars'][cp].shape, '| igual que en memoria:',\n"
+        "      np.array_equal(t['Vars'][cp], db.data_dict['CADGroup_3']['Vars']['1'][cp]))"},
 
     # ── read_horses_mesh_h5 ───────────────────────────────────────────────
     {'t': 'method', 'name': 'read_horses_mesh_h5', 'x': {
@@ -625,21 +619,24 @@ CELLS = [
         'es': "Datos del fichero `.hsol` sin leer el campo.",
         'en': "File data of an `.hsol` without reading the field."}},
     {'t': 'md', 'x': {
-        'es': "Pese al nombre, no interpreta la cabecera: devuelve tamaño, fecha de "
-              "modificación, los 8 primeros bytes y una nota fija. Así `extract_outputs` sigue "
-              "siendo barato aunque haya muchos autoguardados de ~58 MB.",
-        'en': "Despite the name, it does not parse the header: it returns size, modification "
-              "time, the first 8 bytes and a fixed note. That keeps `extract_outputs` cheap even "
-              "with many ~58 MB autosaves."}},
+        'es': "Lee solo la cabecera de 204 bytes y el marcador final: tipo de fichero y de "
+              "nodos, número de elementos, iteración, tiempo, valores de referencia y si el "
+              "fichero está completo (termina en 99). Más tamaño y fecha. Así `extract_outputs` "
+              "sigue siendo barato aunque haya muchos autoguardados de ~58 MB.",
+        'en': "It reads only the 204-byte header and the end marker: file and node type, number "
+              "of elements, iteration, time, reference values and whether the file is complete "
+              "(ends with 99). Plus size and date. That keeps `extract_outputs` cheap even with "
+              "many ~58 MB autosaves."}},
     {'t': 'flow', 'in': ['RESULTS/<tag>.hsol'], 'op': 'read_horses_hsol_header()',
-     'out': ['size_bytes · mtime · magic_head', "format · is_hdf5 · note"]},
+     'out': ['n_elements · iteration · time · refs · complete', 'size_bytes · mtime']},
     {'t': 'code', 'ds': 'esfera', 'x':
         "from datetime import datetime\n"
         "hsol = os.path.join(RES, 'my_esphere_v2g2p2.hsol')\n"
         "hdr = SAM.Backpack.read_horses_hsol_header(hsol)\n"
         "print(sorted(hdr))\n"
-        "print(hdr['size_bytes'], 'bytes |', datetime.fromtimestamp(hdr['mtime']), '|',\n"
-        "      hdr['format'], '|', hdr['magic_head'])"},
+        "print(hdr['size_bytes'], 'bytes |', datetime.fromtimestamp(hdr['mtime']))\n"
+        "print('elementos', hdr['n_elements'], '| iteración', hdr['iteration'], '| t =', round(hdr['time'], 3),\n"
+        "      '| completo', hdr['complete'], '| Mach', hdr['refs']['Mach'])"},
 
     # ── HorsesLazyField ───────────────────────────────────────────────────
     {'t': 'method', 'name': 'HorsesLazyField.shape', 'x': {
@@ -648,24 +645,26 @@ CELLS = [
     {'t': 'md', 'x': {
         'es': "`HorsesLazyField` es lo que el reader de HORSES3D guarda en "
               "`Vars[str(p)][var]` en lugar de un array: nombre, fichero, `p`, caso y número de "
-              "puntos. No lee nada al crearse. El reader le pasa como `n_points` el número de "
-              "`NodeCoords` de la malla; aquí se construye igual a mano:",
+              "puntos. No lee nada al crearse. El reader le pasa como `n_points` los nodos de la "
+              "solución, elementos × (p+1)³; aquí se construye igual a mano:",
         'en': "`HorsesLazyField` is what the HORSES3D reader stores in `Vars[str(p)][var]` "
               "instead of an array: name, file, `p`, case and number of points. It reads nothing "
-              "when created. The reader passes the number of mesh `NodeCoords` as `n_points`; "
-              "here it is built the same way by hand:"}},
+              "when created. The reader passes the solution nodes, elements × (p+1)³, as "
+              "`n_points`; here it is built the same way by hand:"}},
     {'t': 'flow', 'in': ['name · path · p · case · n_points'], 'op': 'HorsesLazyField(...)',
      'out': ['.shape', '.load()']},
     {'t': 'code', 'ds': 'esfera', 'x':
         "rho = SAM.Backpack.HorsesLazyField(name='rho', path=hsol, p=2, case='M_0.3_re_200',\n"
-        "                                   n_points=esf['Coord'].shape[0], flow_equations='NS')\n"
+        "                                   n_points=int(esf['attrs']['nElems']) * 3**3, flow_equations='NS')\n"
         "print(rho)\n"
-        "print(rho.shape, '| nodos de solución p=2:', int(esf['attrs']['nElems']) * 3**3)"},
+        "print(rho.shape, '| nodos de la malla (g = 2):', esf['Coord'].shape[0])"},
     {'t': 'md', 'x': {
-        'es': "Aquí la forma coincide con los nodos de solución porque g = p = 2. Con otro `p` la "
-              "forma declarada (nodos de malla) ya no sería la del campo.",
-        'en': "Here the shape matches the solution nodes because g = p = 2. With another `p` the "
-              "declared shape (mesh nodes) would no longer be that of the field."}},
+        'es': "Aquí coinciden con los nodos de la malla porque g = p = 2. Con otro `p` no: en "
+              "Mariño (g = 2), la solución p = 3 tiene 38 718 × 4³ = 2 477 952 nodos y la malla "
+              "1 045 386.",
+        'en': "Here they match the mesh nodes because g = p = 2. With another `p` they do not: "
+              "in Mariño (g = 2), the p = 3 solution has 38,718 × 4³ = 2,477,952 nodes and the "
+              "mesh 1,045,386."}},
     {'t': 'method', 'name': 'HorsesLazyField.load', 'x': {
         'es': "Debería leer el campo; hoy siempre lanza `NotImplementedError`.",
         'en': "Should read the field; today it always raises `NotImplementedError`."}},
