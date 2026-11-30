@@ -530,6 +530,10 @@ gravedad:
   título), quita los paneles vacíos, escribe el stage sin `.0`, deja la leyenda fuera de los ejes y
   `print_non_converged` también escribe el CSV (con las variables de diseño) en la vista 1-D;
   `stage_difference_stats_variable` mide 8×4 por defecto y documenta que sin `plots` no dibuja.
+* Aclaración (no es fallo): la columna `exist` de `df_cases`, que el reader copia a `df_state`, no
+  dice si el caso existe: la escribe `generate_folders` del ring y vale `True` si la carpeta **ya
+  existía** cuando iba a crearla (así `submit_cases` la salta). En `rans5` es `False` en los 280 casos
+  porque el ring los creó todos.
 * ✅ `GMM`: `format_to_save=None` no guarda la tabla y la carpeta se crea si falta; el análisis global
   solo escribe con `save_pictures`; ejes «(standardised)», componentes en enteros, `groupby` de un
   solo texto. `DictVisualizer.plot_graph`: nodos por ruta (ya no se funden), dibujo en árbol estable,
