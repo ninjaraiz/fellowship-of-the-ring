@@ -115,32 +115,22 @@ CELLS = [
         'en': "Stores an auxiliary array in `data_dict['CADGroup_<id>']['Aux']`."}},
     {'t': 'md', 'x': {
         'es': "Es la forma de añadir una entrada extra al tensor (normales, distancia a pared…). "
-              "`create_jset` la corta con `[:, idx_flcc]`, así que necesita forma "
-              "`(n_puntos, n_casos)`. Aquí, la distancia de cada celda al borde de ataque, repetida "
-              "para cada caso:",
-        'en': "It is the way to add an extra input to the tensor (normals, wall distance…). "
-              "`create_jset` cuts it with `[:, idx_flcc]`, so it needs shape `(n_points, n_cases)`. "
-              "Here, the distance of each cell to the leading edge, repeated for every case:"}},
+              "Acepta forma `(n_puntos, n_casos)` o `(n_puntos,)`; en el segundo caso "
+              "`create_jset` repite el array para cada caso. Aquí, la distancia de cada celda al "
+              "borde de ataque, que es la misma en todos los casos:",
+        'en': "It is the way to add an extra input to the tensor (normals, wall distance…). It "
+              "takes shape `(n_points, n_cases)` or `(n_points,)`; in the second case "
+              "`create_jset` repeats the array for every case. Here, the distance of each cell to "
+              "the leading edge, which is the same in every case:"}},
     {'t': 'flow', 'in': ['arr', 'id_group', 'array_name'], 'op': 'add_to_data_dict()',
      'out': ["data_dict['CADGroup_<id>']['Aux'][array_name]"]},
     {'t': 'code', 'ds': 'transonic', 'x':
         "g2 = npy2.data_dict['CADGroup_3']\n"
         "d_ba = g2['Coord'][:, 0] - g2['Coord'][:, 0].min()                  # (n_puntos,)\n"
-        "n_casos = g2['FlCc'].shape[0]\n"
-        "npy2.sets.add_to_data_dict(np.repeat(d_ba[:, None], n_casos, axis=1), '3', 'd_ba')\n"
+        "npy2.sets.add_to_data_dict(d_ba, '3', 'd_ba')\n"
         "res = npy2.sets.create_jset(stage='1', id_group='3', sol=0)\n"
-        "print({k: v.shape for k, v in g2['Aux'].items()}, '→', list(npy2.df_data.columns))"},
-    {'t': 'md', 'x': {
-        'es': "El docstring dice que también vale `(n_puntos,)`, pero con un array 1-D "
-              "`create_jset` falla al cortarlo por casos:",
-        'en': "The docstring says `(n_points,)` is fine too, but with a 1-D array `create_jset` "
-              "fails when cutting it by cases:"}},
-    {'t': 'code', 'ds': 'transonic', 'x':
-        "npy2.sets.add_to_data_dict(d_ba, '3', 'd_ba')                      # 1-D\n"
-        "try:\n"
-        "    npy2.sets.create_jset(stage='1', id_group='3', sol=0)\n"
-        "except IndexError as err:\n"
-        "    print('IndexError:', err)\n"
+        "print({k: v.shape for k, v in g2['Aux'].items()}, '→', list(npy2.df_data.columns))\n"
+        "print('d_ba igual en todos los casos:', np.allclose(npy2.df_data['d_ba'], npy2.df_data['x'] - g2['Coord'][:, 0].min()))\n"
         "del g2['Aux']"},
 
     # ── métodos de la malla ───────────────────────────────────────────────
@@ -258,18 +248,14 @@ CELLS = [
         'en': "Plots the wall-integral monitors. NUMPY has no monitors."}},
     {'t': 'md', 'x': {
         'es': "Lee los `*_monitors_wall_boundary_integrals.dat` de las carpetas de cada caso, que "
-              "el `.npy` no tiene. Además resuelve los casos con la firma del reader de CODA: en "
-              "NUMPY el primer argumento es el grupo, así que el error confunde la lista de casos "
-              "con un grupo.",
+              "el `.npy` no tiene. En un formato sin carpetas de caso lo dice así:",
         'en': "It reads the `*_monitors_wall_boundary_integrals.dat` files from the folder of each "
-              "case, which the `.npy` does not have. It also resolves the cases with the CODA "
-              "reader's signature: in NUMPY the first argument is the group, so the error mistakes "
-              "the case list for a group."}},
+              "case, which the `.npy` does not have. In a format without case folders it says so:"}},
     {'t': 'code', 'ds': 'rans5', 'x':
         "try:\n"
         "    npy.sets.plot_wall_integrals(cases_idx=[0])\n"
-        "except KeyError as err:\n"
-        "    print('KeyError:', err)"},
+        "except NotImplementedError as err:\n"
+        "    print('NotImplementedError:', err)"},
 
     # ── remove_data · summary ─────────────────────────────────────────────
     {'t': 'method', 'name': 'summary', 'x': {

@@ -241,8 +241,15 @@ class CODASets(BaseSets):
         tensor_ptos = dd['Coord']
         tensor_flcc = dd['FlCc'][idx_flcc]
 
+        # Aux is (n_points,) — shared by every case — or (n_points, n_cases).
+        def _aux_per_case(arr):
+            arr = np.asarray(arr)
+            if arr.ndim == 1:
+                return np.repeat(arr[:, None], len(idx_flcc), axis=1)
+            return arr[:, idx_flcc]
+
         tensors_aux = (
-            [dd['Aux'][n][:, idx_flcc] for n in dd['Aux']]
+            [_aux_per_case(dd['Aux'][n]) for n in dd['Aux']]
             if 'Aux' in dd else []
         )
 
@@ -1450,10 +1457,16 @@ class CODASets(BaseSets):
         Save the full ``data_dict`` to a compressed HDF5 file.
 
         Variables are stored under a three-level hierarchy:
-        ``<CADGroup_key>/Vars/<stage>/{Scalars,Vectors,Gradients}/<var>``.
-        Arrays with GZIP compression (level 4), shuffle filter and
+        ``<CADGroup_key>/Vars/<stage>/{Scalars,Vectors,Gradients}/<var>``,
+        next to the group geometry (``Coord``, ``FlCc`` and whichever of
+        ``NodeCoord``, ``Conec``, ``eltype``, ``cellOrder``, ``pointOrder``
+        the group has) and its ``Aux`` arrays under ``Aux/<name>``.
+        Entries of ``data_dict`` that are not CADGroups (no ``Coord``) are
+        skipped. Arrays with GZIP compression (level 4), shuffle filter and
         appropriate chunking are used throughout.  The file is opened in
-        SWMR mode for safer concurrent reading.
+        SWMR mode for safer concurrent reading. It is written under a
+        temporary name and moved into place at the end, so an error never
+        leaves a half-written file.
 
         Parameters
         ----------
@@ -1461,8 +1474,9 @@ class CODASets(BaseSets):
             Destination file path.  The extension ``.h5`` is appended if
             absent.
         overwrite : bool
-            If True (default), an existing file is removed before writing.
-            If False, raises ``FileExistsError``.
+            If True (default), an existing file is replaced. If False,
+            raises ``FileExistsError`` (checked on the final name, with
+            ``.h5``).
         verbose : bool
             Print group and variable names as they are written.
 
@@ -1482,14 +1496,12 @@ class CODASets(BaseSets):
             reader = SAM.HDF5reader('/output/database.h5')
             reader.print_keys()
         """
-        if os.path.exists(filepath):
-            if overwrite:
-                os.remove(filepath)
-            else:
-                raise FileExistsError(f"File already exists: {filepath}")
-
+        # Complete the name first, so the existence check looks at the
+        # file that is going to be written.
         if not filepath.endswith('.h5'):
             filepath += '.h5'
+        if os.path.exists(filepath) and not overwrite:
+            raise FileExistsError(f"File already exists: {filepath}")
 
         def _compressed(grp, name: str, data: np.ndarray) -> None:
             if isinstance(data, np.ndarray) and data.ndim in (2, 3):
@@ -1504,20 +1516,50 @@ class CODASets(BaseSets):
                 shuffle=True, chunks=chunks,
             )
 
-        with h5py.File(filepath, "w", libver="latest") as f:
-            for group_key, gd in self.db.data_dict.items():
+        groups = {
+            k: gd for k, gd in self.db.data_dict.items()
+            if isinstance(gd, dict) and gd.get('Coord') is not None
+        }
+        if not groups:
+            raise ValueError("data_dict has no CADGroup with 'Coord' to save.")
+
+        # Written to a temporary name and moved into place at the end, so a
+        # failure never leaves a half-written file at ``filepath``.
+        tmp_path = f"{filepath}.{os.getpid()}.tmp"
+        try:
+            self._write_h5(tmp_path, groups, _compressed, verbose)
+            os.replace(tmp_path, filepath)
+        finally:
+            if os.path.exists(tmp_path):
+                os.remove(tmp_path)
+
+        if verbose:
+            log.info("\nFile saved with GZIP compression, chunking and SWMR.")
+
+    @staticmethod
+    def _write_h5(path: str, groups: dict, _compressed, verbose: bool) -> None:
+        """Body of :meth:`save_to_h5`: one HDF5 group per CADGroup. Geometry
+        keys the group does not have (e.g. a group made by
+        ``interpolate_msh2msh`` with only ``Coord``) are left out."""
+        with h5py.File(path, "w", libver="latest") as f:
+            for group_key, gd in groups.items():
                 if verbose:
                     log.info("\nSaving group '%s'", group_key)
                 grp = f.create_group(group_key)
 
-                grp.create_dataset("Coord",     data=gd["Coord"])
-                grp.create_dataset("NodeCoord", data=gd["NodeCoord"])
-                grp.create_dataset("FlCc",      data=gd["FlCc"])
+                for attr in ("Coord", "NodeCoord", "FlCc"):
+                    if gd.get(attr) is not None:
+                        grp.create_dataset(attr, data=np.asarray(gd[attr]))
                 for attr in ("Conec", "eltype", "cellOrder", "pointOrder"):
-                    _compressed(grp, attr, gd[attr])
+                    if gd.get(attr) is not None:
+                        _compressed(grp, attr, np.asarray(gd[attr]))
+                if gd.get('Aux'):
+                    ag = grp.create_group("Aux")
+                    for aname, adata in gd['Aux'].items():
+                        ag.create_dataset(aname, data=np.asarray(adata))
 
                 vg = grp.create_group("Vars")
-                for stage, stage_vars in gd["Vars"].items():
+                for stage, stage_vars in gd.get("Vars", {}).items():
                     if verbose:
                         log.info("  Stage %s", stage)
                     sg         = vg.create_group(str(stage))
@@ -1544,9 +1586,6 @@ class CODASets(BaseSets):
                             log.info("    %s: %s", vname, to_save.shape)
 
             f.swmr_mode = True
-
-        if verbose:
-            log.info("\nFile saved with GZIP compression, chunking and SWMR.")
 
     # =========================================================================
     # Private helpers

@@ -96,14 +96,14 @@ CELLS = [
     {'t': 'md', 'x': {
         'es': "Sirve para añadir variables que CODA no da (normales, distancia, una coordenada "
               "adimensional…). Se guarda tal cual en `data_dict['CADGroup_<id>']['Aux'][nombre]`, "
-              "sin comprobar la forma. `create_jset` lo añade como columna, pero solo si tiene "
-              "forma (puntos, casos): un array (puntos,) no le vale. Aquí, `x/c` repetido para "
-              "los tres casos.",
+              "sin comprobar la forma. `create_jset` lo añade como columna: con forma (puntos, "
+              "casos) toma la columna de cada caso, y con forma (puntos,) repite el mismo valor "
+              "en todos. Aquí, `x/c` ya repetido para los tres casos.",
         'en': "It adds variables CODA does not give (normals, distance, a dimensionless "
               "coordinate…). It is stored as is in `data_dict['CADGroup_<id>']['Aux'][name]`, "
-              "with no shape check. `create_jset` adds it as a column, but only if it is shaped "
-              "(points, cases): a (points,) array does not work there. Here, `x/c` repeated for "
-              "the three cases."}},
+              "with no shape check. `create_jset` adds it as a column: with shape (points, cases) "
+              "it takes each case's column, and with shape (points,) it repeats the same value "
+              "for all of them. Here, `x/c` already repeated for the three cases."}},
     {'t': 'flow', 'in': ['np.ndarray (puntos, casos)'], 'op': 'add_to_data_dict(arr, id_group, array_name)',
      'out': ["data_dict['CADGroup_3']['Aux']['x_c']"]},
     {'t': 'code', 'ds': 'rans5', 'x':
@@ -451,15 +451,17 @@ CELLS = [
     {'t': 'md', 'x': {
         'es': "Un grupo HDF5 por grupo CAD con su geometría, y las variables en "
               "`Vars/<stage>/{Scalars, Vectors, Gradients}`, traspuestas a (casos, puntos) o "
-              "(casos, puntos, 3). Compresión GZIP 4. Cada grupo necesita `NodeCoord`, `Conec`, "
-              "`eltype`, `cellOrder` y `pointOrder`: por eso a `interpolate_msh2msh` se le pasó "
-              "el grupo completo de la otra base y no solo `Coord`.",
+              "(casos, puntos, 3), y el `Aux` en `Aux/<nombre>`. Compresión GZIP 4. De la "
+              "geometría guarda lo que el grupo tenga (un grupo de `interpolate_msh2msh` con solo "
+              "`Coord` también vale). Se escribe con un nombre temporal y se mueve al final: un "
+              "error no deja un fichero a medias. Con `overwrite=False` no pisa uno existente.",
         'en': "One HDF5 group per CAD group with its geometry, and the variables in "
               "`Vars/<stage>/{Scalars, Vectors, Gradients}`, transposed to (cases, points) or "
-              "(cases, points, 3). GZIP level 4 compression. Every group needs `NodeCoord`, "
-              "`Conec`, `eltype`, `cellOrder` and `pointOrder`: that is why "
-              "`interpolate_msh2msh` was given the other database's whole group and not just "
-              "`Coord`."}},
+              "(cases, points, 3), and `Aux` in `Aux/<name>`. GZIP level 4 compression. Of the "
+              "geometry it keeps whatever the group has (a group from `interpolate_msh2msh` with "
+              "only `Coord` works too). It is written under a temporary name and moved at the "
+              "end: an error never leaves a half-written file. With `overwrite=False` it does not "
+              "replace an existing one."}},
     {'t': 'flow', 'in': ['data_dict (todos los grupos)'], 'op': 'save_to_h5(filepath, overwrite)',
      'out': ['<filepath>.h5  (GZIP)']},
     {'t': 'code', 'ds': 'rans5', 'x':

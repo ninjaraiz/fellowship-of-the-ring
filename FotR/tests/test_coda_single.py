@@ -875,6 +875,43 @@ def test_id_groups_accepts_a_bare_integer(mixed_cell_root, fmt):
         db.extract_inputs(id_groups="3")
 
 
+def test_save_to_h5_partial_groups_and_overwrite(mixed_cell_root, tmp_path):
+    """save_to_h5 used to need every geometry key in every group, to leave
+    a half-written file when it failed, and to overwrite with
+    overwrite=False when the path had no '.h5'."""
+    h5py = pytest.importorskip("h5py")
+    db = FRODO(root_dir=mixed_cell_root, format="CODA", initial_parse=True)
+    db.extract_inputs(id_groups=3, cases_idx="all")
+    db.extract_outputs(stage=0, id_groups=3)
+    db.sets.add_to_data_dict(arr=np.arange(4.0), id_group="3", array_name="k")
+    db.data_dict["CADGroup_9"] = {          # like interpolate_msh2msh output
+        "Coord": np.zeros((2, 3)), "FlCc": np.zeros((1, 1)),
+        "Vars": {"0": {"p": np.ones((2, 1))}},
+    }
+    out = tmp_path / "h5"
+    out.mkdir()
+    path = str(out / "base")
+    db.sets.save_to_h5(path, verbose=False)
+    with h5py.File(path + ".h5") as f:
+        assert {"CADGroup_3", "CADGroup_9"} <= set(f)
+        assert "NodeCoord" in f["CADGroup_3"] and "NodeCoord" not in f["CADGroup_9"]
+        assert f["CADGroup_3/Aux/k"].shape == (4,)
+    with pytest.raises(FileExistsError):
+        db.sets.save_to_h5(path, overwrite=False, verbose=False)
+    assert sorted(os.listdir(out)) == ["base.h5"]
+
+
+def test_create_jset_accepts_a_1d_aux(mixed_cell_root):
+    db = FRODO(root_dir=mixed_cell_root, format="CODA", initial_parse=True)
+    db.extract_inputs(id_groups=3, cases_idx="all")
+    db.extract_outputs(stage=0, id_groups=3)
+    x = db.data_dict["CADGroup_3"]["Coord"][:, 0].copy()
+    db.sets.add_to_data_dict(arr=x, id_group="3", array_name="x_aux")
+    res = db.sets.create_jset(stage="0", id_group="3")
+    assert "x_aux" in db.df_data.columns
+    assert np.allclose(db.df_data["x_aux"], db.df_data["x"])
+
+
 def test_vtk_to_pylom_eltype_map():
     from FotR.characters.sets.coda import _vtk_to_pylom_eltype
 

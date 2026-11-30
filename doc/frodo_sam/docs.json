@@ -9174,7 +9174,7 @@
               "is_private": false,
               "doc": {
                 "summary": "Save the full ``data_dict`` to a compressed HDF5 file.",
-                "description": "Variables are stored under a three-level hierarchy:\n``<CADGroup_key>/Vars/<stage>/{Scalars,Vectors,Gradients}/<var>``.\nArrays with GZIP compression (level 4), shuffle filter and\nappropriate chunking are used throughout.  The file is opened in\nSWMR mode for safer concurrent reading.",
+                "description": "Variables are stored under a three-level hierarchy:\n``<CADGroup_key>/Vars/<stage>/{Scalars,Vectors,Gradients}/<var>``,\nnext to the group geometry (``Coord``, ``FlCc`` and whichever of\n``NodeCoord``, ``Conec``, ``eltype``, ``cellOrder``, ``pointOrder``\nthe group has) and its ``Aux`` arrays under ``Aux/<name>``.\nEntries of ``data_dict`` that are not CADGroups (no ``Coord``) are\nskipped. Arrays with GZIP compression (level 4), shuffle filter and\nappropriate chunking are used throughout.  The file is opened in\nSWMR mode for safer concurrent reading. It is written under a\ntemporary name and moved into place at the end, so an error never\nleaves a half-written file.",
                 "params": [
                   {
                     "name": "filepath",
@@ -9184,7 +9184,7 @@
                   {
                     "name": "overwrite",
                     "type": "bool",
-                    "desc": "If True (default), an existing file is removed before writing. If False, raises ``FileExistsError``."
+                    "desc": "If True (default), an existing file is replaced. If False, raises ``FileExistsError`` (checked on the final name, with ``.h5``)."
                   },
                   {
                     "name": "verbose",
@@ -9208,6 +9208,26 @@
                     "text": "::\n\n    db.sets.save_to_h5('/output/database.h5', verbose=True)\n\nLoading back::\n\n    reader = SAM.HDF5reader('/output/database.h5')\n    reader.print_keys()"
                   }
                 ],
+                "has_doc": true
+              }
+            },
+            {
+              "id": "CODASets._write_h5",
+              "class": "CODASets",
+              "name": "_write_h5",
+              "signature": "_write_h5(path: str, groups: dict, _compressed, verbose: bool)",
+              "returns": "None",
+              "kind": "staticmethod",
+              "is_private": true,
+              "doc": {
+                "summary": "Body of :meth:`save_to_h5`: one HDF5 group per CADGroup. Geometry keys the group does not have (e.g. a group made by ``interpolate_msh2msh`` with only ``Coord``) are left out.",
+                "description": "",
+                "params": [],
+                "returns": [],
+                "raises": [],
+                "attributes": [],
+                "methods": [],
+                "text_sections": [],
                 "has_doc": true
               }
             }

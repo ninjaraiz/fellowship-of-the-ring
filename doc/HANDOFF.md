@@ -489,8 +489,11 @@ gravedad:
 * ✅ `change_order_coord`: no reordenaba `Aux`, rechazaba permutaciones `ndarray`, copiaba todo
   `data_dict` y **no renumeraba los nodos de `Conec`** al permutar `NodeCoord` (salió al probar
   `create_pylom_mesh`). Arreglado; valida que las permutaciones lo sean.
-* `save_to_h5`: exige geometría en cada grupo y sobrescribe con `overwrite=False`
-  si la ruta no lleva `.h5`. `create_jset` no admite `Aux` 1-D.
+* ✅ `save_to_h5` guarda la geometría que tenga cada grupo (más su `Aux`), salta entradas que no
+  son grupos, escribe en un temporal y lo mueve (no deja ficheros a medias) y comprueba
+  `overwrite=False` sobre el nombre final con `.h5`. `create_jset` acepta `Aux` 1-D (lo repite por
+  caso). `plot_wall_integrals` en un formato sin carpetas de caso (NUMPY, PYLOM) da
+  `NotImplementedError` claro en vez de un `KeyError` sobre la lista de casos.
 * SAM: `create_final_tensor_scored` (`sol` entero, numpy); `reduce_dataset_per_frequency` usa
   la columna `-c` (con `c=0`, la x); `HDF5reader` (etiquetas solo con `/`, todo a float32);
   `eval_formula` no expone `pi`/`np`; `read_cfd_times` solo CEST; `FilenamePattern.format`

@@ -325,6 +325,13 @@ class BaseSets(ABC):
                 "cases_idx must be a non-empty list or tuple of global "
                 "case positions (no 'all': plot cases explicitly)."
             )
+        df_cases = (self.db.metadata or {}).get('df_cases')
+        if not isinstance(df_cases, pd.DataFrame) or 'folder' not in df_cases.columns:
+            raise NotImplementedError(
+                "plot_wall_integrals reads the monitor files in each case "
+                f"folder; format '{getattr(self.db, 'format', '?')}' has no "
+                "case folders (e.g. NUMPY / PYLOM keep only fields)."
+            )
         if not isinstance(stride, int) or stride < 1:
             raise ValueError(f"stride must be an int >= 1, got {stride!r}.")
         if x_axis not in ('Iteration', 'Time'):
