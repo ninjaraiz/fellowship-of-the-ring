@@ -26,6 +26,7 @@ unchanged from :class:`CODAReader`.
 import json
 import logging
 import os
+import re
 import warnings
 from typing import Literal, Union
 
@@ -153,6 +154,7 @@ class CODASingleReader(CODAReader):
         # BaseRing.recover_pending_jobs takes when it recomputes names
         # instead of trusting the column.
         by_generated = self._folders_from_fmt(df_cases)
+        mesh_by_pos = self._mesh_map_by_case(mesh_map, df_cases, design_vars)
         stale_join: list = []
 
         self.sim_metadata = {}
@@ -189,7 +191,13 @@ class CODASingleReader(CODAReader):
                 )
 
             stage_dict = self._scan_case_stages(full_path)
-            mesh_entry = self._resolve_case_mesh(folder, full_path, mesh_map)
+            # mesh_map keys may be written in another form than the folder
+            # ('f10.0' for 'f10'): fall back to the key whose design values
+            # are those of this case.
+            case_map = mesh_map
+            if folder not in mesh_map and pos in mesh_by_pos:
+                case_map = {folder: mesh_by_pos[pos]}
+            mesh_entry = self._resolve_case_mesh(folder, full_path, case_map)
 
             self.sim_metadata[folder] = {
                 "folder":            folder,
@@ -587,6 +595,38 @@ class CODASingleReader(CODAReader):
                     f"Variable '{var_name}' has unsupported "
                     f"ndim {data_masked.ndim}."
                 )
+        return out
+
+    def _mesh_map_by_case(self, mesh_map: dict, df_cases, design_vars) -> dict:
+        """``{df_cases position: mesh path}`` for every ``mesh_map`` key whose
+        design values, read with ``folder_fmt``, match one row of ``df_cases``.
+        Keys may be written in another form than the folders (``'f10.0'`` for
+        ``'f10'``); comparing values instead of names joins them anyway."""
+        fmt = self.metadata.get('folder_fmt')
+        if not mesh_map or not fmt or not design_vars:
+            return {}
+        try:
+            pat = SAM.Backpack.pattern_pocket.FilenamePattern.from_template(
+                fmt, numeric=True)
+        except Exception:
+            return {}
+        names = [v.get('name') for v in pat.variables]
+        if not names or any(n not in df_cases.columns for n in names):
+            return {}
+        rx = re.compile(pat.regex.replace(r"[-\d\.]+", r"([-\d\.]+)"))
+        table = df_cases[names].to_numpy(dtype=float)
+        out = {}
+        for key, path in mesh_map.items():
+            m = rx.match(str(key))
+            if not m:
+                continue
+            try:
+                vals = np.array([float(g) for g in m.groups()])
+            except ValueError:
+                continue
+            hit = np.where(np.isclose(table, vals).all(axis=1))[0]
+            if len(hit) == 1:
+                out[int(hit[0])] = path
         return out
 
     @staticmethod

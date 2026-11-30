@@ -437,10 +437,16 @@ class CODASingleSets(BaseSets):
         Raises
         ------
         ValueError
-            If ``name`` already exists and ``overwrite=False``, or the
-            formula references an unknown name.
+            If ``name`` already exists and ``overwrite=False``.
         KeyError
             If the group or the stage is missing.
+
+        Warns
+        -----
+        UserWarning
+            When the formula cannot be evaluated for a case (e.g. it uses
+            an unknown name): that case stores ``None`` and the others go
+            on, so one bad case does not stop the rest.
 
         Examples
         --------

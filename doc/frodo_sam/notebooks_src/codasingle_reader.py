@@ -92,14 +92,14 @@ CELLS = [
         "    print(f\"{case:6s} {info['source']:9s} {info['file']}\")\n"
         "print(sorted(sup.metadata['mesh_map'])[-4:])"},
     {'t': 'md', 'x': {
-        'es': "Las claves de `mesh_map` también tienen el nombre antiguo (`f1.0`, `f10.0`…), así "
-              "que para esas carpetas la ruta declarada no se encuentra y el reader cae al `.msh` "
-              "copiado dentro de la carpeta (`scan`). El resultado es el mismo fichero. El "
+        'es': "Las claves de `mesh_map` también tienen el nombre antiguo (`f1.0`, `f10.0`…). El "
+              "reader las une a cada caso por el valor de sus variables (leído con `folder_fmt`), "
+              "no por el nombre, así que todas las mallas salen de `mesh_map`. El "
               "segundo estudio, `GCI1`, está preparado pero sin correr: el reader lo dice con "
               "`stage = 0`, sin fallar.",
-        'en': "The `mesh_map` keys also carry the old name (`f1.0`, `f10.0`…), so for those "
-              "folders the declared path is not found and the reader falls back to the `.msh` "
-              "copied inside the folder (`scan`). The result is the same file. The second "
+        'en': "The `mesh_map` keys also carry the old name (`f1.0`, `f10.0`…). The reader joins "
+              "them to each case by the value of its variables (read with `folder_fmt`), not by "
+              "name, so every mesh comes from `mesh_map`. The second "
               "study, `GCI1`, is set up but not run: the reader says so with `stage = 0`, "
               "without failing."}},
     {'t': 'code', 'ds': 'gci1', 'x':

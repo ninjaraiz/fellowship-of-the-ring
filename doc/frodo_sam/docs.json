@@ -6052,6 +6052,26 @@
               }
             },
             {
+              "id": "CODASingleReader._mesh_map_by_case",
+              "class": "CODASingleReader",
+              "name": "_mesh_map_by_case",
+              "signature": "_mesh_map_by_case(mesh_map: dict, df_cases, design_vars)",
+              "returns": "dict",
+              "kind": "method",
+              "is_private": true,
+              "doc": {
+                "summary": "``{df_cases position: mesh path}`` for every ``mesh_map`` key whose design values, read with ``folder_fmt``, match one row of ``df_cases``. Keys may be written in another form than the folders (``'f10.0'`` for ``'f10'``); comparing values instead of names joins them anyway.",
+                "description": "",
+                "params": [],
+                "returns": [],
+                "raises": [],
+                "attributes": [],
+                "methods": [],
+                "text_sections": [],
+                "has_doc": true
+              }
+            },
+            {
               "id": "CODASingleReader._find_case_mesh",
               "class": "CODASingleReader",
               "name": "_find_case_mesh",
@@ -9952,12 +9972,17 @@
                   {
                     "name": "",
                     "type": "ValueError",
-                    "desc": "If ``name`` already exists and ``overwrite=False``, or the formula references an unknown name."
+                    "desc": "If ``name`` already exists and ``overwrite=False``."
                   },
                   {
                     "name": "",
                     "type": "KeyError",
                     "desc": "If the group or the stage is missing."
+                  },
+                  {
+                    "name": "",
+                    "type": "UserWarning",
+                    "desc": "When the formula cannot be evaluated for a case (e.g. it uses an unknown name): that case stores ``None`` and the others go on, so one bad case does not stop the rest."
                   }
                 ],
                 "attributes": [],

@@ -362,6 +362,25 @@ def test_mesh_map_is_loaded_and_used(gci_running):
     assert os.path.isfile(info["abspath"])
 
 
+def test_mesh_map_keys_in_another_form_are_joined_by_value(gci_running):
+    """Keys such as 'f10.0' / 'f1.0' (another format spec than the folders
+    'f10' / 'f1') used to miss and fall back to scanning the case folder."""
+    meta = os.path.join(gci_running, "metadata", "cases_metadata.json")
+    with open(meta) as fh:
+        cm = json.load(fh)
+    cm["mesh_map"] = {
+        ("f10.0" if k == "f10" else "f1.0" if k == "f1" else k): v
+        for k, v in cm["mesh_map"].items()
+    }
+    with open(meta, "w") as fh:
+        json.dump(cm, fh)
+    db = FRODO(root_dir=gci_running, format="CODA_SINGLE", initial_parse=True)
+    for folder in ("f1", "f10"):
+        info = db.sim_metadata[folder]["mesh_info"]
+        assert info["source"] == "mesh_map", folder
+        assert info["file"] == f"mesh_{folder}.msh"
+
+
 def test_mesh_map_falls_back_to_the_local_copy(gci_running):
     """A declared mesh that moved is recovered from the case folder."""
     db = FRODO(root_dir=gci_running, format="CODA_SINGLE", initial_parse=True)

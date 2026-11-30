@@ -514,8 +514,11 @@ gravedad:
   `finite_diff_derivative` usa la fórmula de tres puntos para espaciado irregular (1.ª derivada de
   segundo orden) y la segunda derivada de tres puntos (antes no convergía en nodos irregulares).
 * Docstrings que no dicen la verdad: ✅ `sort_lexsort` (clave principal: la primera columna),
-  ✅ `finite_diff_derivative` (ahora cierto), `CODASingleSets.compute_var` (no lanza `ValueError`).
-* Menores: `CODA_SINGLE` `mesh_map` con claves antiguas (cae al escaneo, mismo resultado);
+  ✅ `finite_diff_derivative` (ahora cierto), ✅ `CODASingleSets.compute_var` (documenta el aviso y el
+  `None` por caso).
+* ✅ `CODA_SINGLE` `mesh_map` con claves en otra forma (`f10.0` para `f10`): se unen a cada caso por
+  el valor de sus variables (`_mesh_map_by_case`), ya no caen al escaneo.
+* Menores:
   `PYLOMSets.to_pylom_dataset` renumera `idim`; `PYLOMSets.create_jset(sol=)` no significa lo
   mismo que en CODA; `CODAStats` numera casos por posición; nombre de fichero con espacio en
   `stage_difference_stats_variable`; ejes y tamaños de figura en varios `plot_*`.
