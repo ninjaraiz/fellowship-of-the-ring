@@ -11,7 +11,6 @@
   "55": "ClusterPlotter",
   "60": "HDF5reader",
   "61": "BaseClusterModel",
-  "66": "DictVisualizer",
   "69": ".create_final_tensor",
   "71": "_select_model_worker",
   "77": "server",

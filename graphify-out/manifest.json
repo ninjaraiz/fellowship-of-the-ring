@@ -132,9 +132,9 @@
     "semantic_hash": "43b2eeb5330aa1686dee317c28efbb29"
   },
   "FotR/characters/sam.py": {
-    "mtime": 1796055509.6305285,
-    "seen": 1796055784.4993396,
-    "ast_hash": "71f977287a2601c3347c5db914bffd52",
+    "mtime": 1796056974.2132308,
+    "seen": 1796057174.525611,
+    "ast_hash": "a1b39e4a42d8384eb101dd4dc8469758",
     "semantic_hash": ""
   },
   "FotR/characters/sets/__init__.py": {
@@ -444,9 +444,9 @@
     "semantic_hash": ""
   },
   "doc/HANDOFF.md": {
-    "mtime": 1796056809.6574526,
-    "seen": 1796056895.7474267,
-    "ast_hash": "9319a8811ce283024df1162ff1d594d8",
+    "mtime": 1796057069.417524,
+    "seen": 1796057174.525713,
+    "ast_hash": "2bae64f488de94dfaea4b4db47769816",
     "semantic_hash": ""
   },
   "doc/frodo_sam/ANALISIS.md": {
@@ -930,15 +930,15 @@
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/DictVisualizer/01.png": {
-    "mtime": 1795780136.051985,
-    "seen": 1795781318.295415,
-    "ast_hash": "74b559f01b405f871be6423776751c19",
+    "mtime": 1796057009.7359672,
+    "seen": 1796057174.5257702,
+    "ast_hash": "893a76480f3f5781050c9e715594d0bd",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/DictVisualizer/02.png": {
-    "mtime": 1795780136.1459844,
-    "seen": 1795781318.2954164,
-    "ast_hash": "dae6c03c9aa6f9e088f32fc88ce74683",
+    "mtime": 1796057009.7959666,
+    "seen": 1796057174.5257714,
+    "ast_hash": "e3ecc7aa0277cc5f3da318e32e1d07ff",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/DifferentialOperators/01.png": {
@@ -1080,50 +1080,50 @@
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/Weapons/01.png": {
-    "mtime": 1796055653.895387,
-    "seen": 1796055784.4995282,
+    "mtime": 1796057019.3558958,
+    "seen": 1796057174.5257998,
     "ast_hash": "fcc764bd023b3370981931d602139b0a",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/Weapons/02.png": {
-    "mtime": 1796055653.9983861,
-    "seen": 1796055784.4995294,
+    "mtime": 1796057019.462895,
+    "seen": 1796057174.525801,
     "ast_hash": "2f8aba20ed59adce45852301ae34ad16",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/Weapons/03.png": {
-    "mtime": 1796055668.8492687,
-    "seen": 1796055784.4995306,
+    "mtime": 1796057034.5837827,
+    "seen": 1796057174.5258021,
     "ast_hash": "1800fd55dec2643a499a60cc815155ea",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/Weapons/04.png": {
-    "mtime": 1796055672.9382362,
-    "seen": 1796055784.499532,
+    "mtime": 1796057038.445754,
+    "seen": 1796057174.5258033,
     "ast_hash": "c2ba2e0e3bc3d4b2ec42741f32476d3f",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/Weapons/05.png": {
-    "mtime": 1796055675.0702195,
-    "seen": 1796055784.499533,
+    "mtime": 1796057040.5717382,
+    "seen": 1796057174.5258043,
     "ast_hash": "ad28091efb9ef45ae7422ac090989353",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/Weapons/06.png": {
-    "mtime": 1796055680.3331778,
-    "seen": 1796055784.4995344,
+    "mtime": 1796057045.7586997,
+    "seen": 1796057174.5258055,
     "ast_hash": "515b9039d43216bcda2baf6a68f60ef1",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/Weapons/07.png": {
-    "mtime": 1796055682.0631642,
-    "seen": 1796055784.4995356,
+    "mtime": 1796057047.0606902,
+    "seen": 1796057174.5258067,
     "ast_hash": "afe64d1006fad566c4ceafcf2ac0e2dc",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/Weapons/08.png": {
-    "mtime": 1796055687.758119,
-    "seen": 1796055784.499537,
+    "mtime": 1796057052.3806505,
+    "seen": 1796057174.5258079,
     "ast_hash": "f9b385b5e536e3328aac7cb28bde522e",
     "semantic_hash": ""
   },
@@ -1134,9 +1134,9 @@
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/Weapons/09.png": {
-    "mtime": 1796055687.8601182,
-    "seen": 1796055784.4995384,
-    "ast_hash": "75391ccd1bb0354f6623449195aa8ae2",
+    "mtime": 1796057052.591649,
+    "seen": 1796057174.525809,
+    "ast_hash": "8afda93ec1826bd1f49186e4b321766f",
     "semantic_hash": ""
   },
   "FotR/tests/test_coda_residuals_consistency.py": {
@@ -1179,6 +1179,18 @@
     "mtime": 1796056452.3981047,
     "seen": 1796056552.3859773,
     "ast_hash": "cbef981371c074fe9202186ca771fbd2",
+    "semantic_hash": ""
+  },
+  "FotR/tests/test_sam_dictvisualizer.py": {
+    "mtime": 1796056974.2292306,
+    "seen": 1796057174.5256755,
+    "ast_hash": "1097c1df876afe6072dc199d104a7726",
+    "semantic_hash": ""
+  },
+  "FotR/tests/test_sam_gmm.py": {
+    "mtime": 1796056952.631391,
+    "seen": 1796057174.525679,
+    "ast_hash": "cc6daba64e9cb9d903bc4dcfdd97a7f5",
     "semantic_hash": ""
   }
 }

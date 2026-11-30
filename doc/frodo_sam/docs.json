@@ -4021,7 +4021,7 @@
               "id": "SAM.Weapons.GMM",
               "class": "SAM.Weapons",
               "name": "GMM",
-              "signature": "GMM(df_data: pd.DataFrame, BIC_study: bool = False, groupby: Union[str, list, tuple] = None, nclusters: int = 2, features: list = None, save_pictures: bool = True, folder_to_save: str = './GMM_study/', format_to_save: Literal['csv', 'hdf', 'pkl'] = 'csv', n_components_range: range = range(1, 7), random_state: int = 42, return_metrics_table: bool = False, plot_global_analysis: bool = True, verbose: bool = False, **kwargs)",
+              "signature": "GMM(df_data: pd.DataFrame, BIC_study: bool = False, groupby: Union[str, list, tuple] = None, nclusters: int = 2, features: list = None, save_pictures: bool = True, folder_to_save: str = './GMM_study/', format_to_save: Optional[Literal['csv', 'hdf', 'pkl']] = 'csv', n_components_range: range = range(1, 7), random_state: int = 42, return_metrics_table: bool = False, plot_global_analysis: bool = True, verbose: bool = False, **kwargs)",
               "returns": "Union[pd.DataFrame, tuple]",
               "kind": "staticmethod",
               "is_private": false,
@@ -4057,7 +4057,7 @@
                   {
                     "name": "save_pictures",
                     "type": "bool",
-                    "desc": "Save BIC curves and scatter plots to *folder_to_save*."
+                    "desc": "Save BIC curves and scatter plots to *folder_to_save*. The global analysis (figures and ``GMM_BIC_AIC_summary.csv``) is written only when this is True; nothing is written otherwise."
                   },
                   {
                     "name": "folder_to_save",
@@ -4066,8 +4066,8 @@
                   },
                   {
                     "name": "format_to_save",
-                    "type": "str",
-                    "desc": "Format for saving df_result: 'csv', 'hdf' or 'pkl'."
+                    "type": "'csv', 'hdf', 'pkl' or None",
+                    "desc": "Format for saving df_result (``df_data_complete.*``, plus ``df_metrics.csv`` with ``return_metrics_table``) in *folder_to_save*, which is created if needed. ``None`` saves no table."
                   },
                   {
                     "name": "n_components_range",
@@ -4087,7 +4087,7 @@
                   {
                     "name": "plot_global_analysis",
                     "type": "bool",
-                    "desc": "Generate global BIC/AIC boxplots and heatmaps (requires BIC_study=True and groupby with two columns)."
+                    "desc": "Generate global BIC/AIC boxplots and heatmaps (requires BIC_study=True and save_pictures=True; the heatmap also needs groupby with two columns)."
                   },
                   {
                     "name": "verbose",
@@ -4646,21 +4646,37 @@
               "id": "SAM.DictVisualizer.plot_graph",
               "class": "SAM.DictVisualizer",
               "name": "plot_graph",
-              "signature": "plot_graph(d: dict)",
+              "signature": "plot_graph(d: dict, figsize: tuple = (8, 6), max_label: int = 25)",
               "returns": "",
               "kind": "staticmethod",
               "is_private": false,
               "doc": {
-                "summary": "Render a nested dictionary as a directed graph with networkx.",
-                "description": "",
+                "summary": "Render a nested dictionary as a tree with networkx.",
+                "description": "Every key and every leaf value is its own node, identified by its\npath in the dictionary, so equal texts in different branches stay\napart. The layout is a tree (one row per level, leaves in\norder), the same on every call.",
                 "params": [
                   {
                     "name": "d",
                     "type": "dict",
                     "desc": ""
+                  },
+                  {
+                    "name": "figsize",
+                    "type": "tuple",
+                    "desc": "Figure size. Default ``(8, 6)``."
+                  },
+                  {
+                    "name": "max_label",
+                    "type": "int",
+                    "desc": "Labels longer than this are cut with ``…``. Default 25."
                   }
                 ],
-                "returns": [],
+                "returns": [
+                  {
+                    "name": "",
+                    "type": "matplotlib.figure.Figure",
+                    "desc": ""
+                  }
+                ],
                 "raises": [],
                 "attributes": [],
                 "methods": [],

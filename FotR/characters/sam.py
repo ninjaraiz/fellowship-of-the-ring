@@ -3685,7 +3685,7 @@ class SAM:
             features: list = None,
             save_pictures: bool = True,
             folder_to_save: str = './GMM_study/',
-            format_to_save: Literal['csv', 'hdf', 'pkl'] = 'csv',
+            format_to_save: Optional[Literal['csv', 'hdf', 'pkl']] = 'csv',
             n_components_range: range = range(1, 7),
             random_state: int = 42,
             return_metrics_table: bool = False,
@@ -3713,11 +3713,16 @@ class SAM:
             features : list[str]
                 Feature columns used for clustering. Mandatory.
             save_pictures : bool
-                Save BIC curves and scatter plots to *folder_to_save*.
+                Save BIC curves and scatter plots to *folder_to_save*. The
+                global analysis (figures and ``GMM_BIC_AIC_summary.csv``) is
+                written only when this is True; nothing is written otherwise.
             folder_to_save : str
                 Output directory. Default './GMM_study/'.
-            format_to_save : str
-                Format for saving df_result: 'csv', 'hdf' or 'pkl'.
+            format_to_save : 'csv', 'hdf', 'pkl' or None
+                Format for saving df_result (``df_data_complete.*``, plus
+                ``df_metrics.csv`` with ``return_metrics_table``) in
+                *folder_to_save*, which is created if needed. ``None`` saves
+                no table.
             n_components_range : range
                 Range of component counts for BIC sweep. Default range(1, 7).
             random_state : int
@@ -3727,7 +3732,8 @@ class SAM:
                 df_result. df_metrics is empty when BIC_study=False.
             plot_global_analysis : bool
                 Generate global BIC/AIC boxplots and heatmaps (requires
-                BIC_study=True and groupby with two columns).
+                BIC_study=True and save_pictures=True; the heatmap also needs
+                groupby with two columns).
             verbose : bool
                 Print progress information.
 
@@ -3765,8 +3771,15 @@ class SAM:
                 print(f'  N clusters : {nclusters}')
                 print(f'  Output dir : {folder_to_save}\n')
 
-            def fmt(x, _):
-                return f"{x:.2f}"
+            def _group_name(key) -> str:
+                """'0.50_1.00' for a tuple of numbers, 'a' for a scalar."""
+                if key is None:
+                    return "global"
+                keys = key if isinstance(key, tuple) else (key,)
+                return "_".join(
+                    f"{k:.2f}" if isinstance(k, (int, float, np.number)) else str(k)
+                    for k in keys
+                )
 
             df_result = df_data.copy()
             df_result["clusters_GMM"] = -1
@@ -3861,17 +3874,19 @@ class SAM:
                         title=f"BIC ({group_key})" if group_key else "BIC",
                         xlabel="Components", ylabel="BIC",
                     )
-                    axes[0].xaxis.set_major_formatter(
-                        mticker.FuncFormatter(fmt)
+                    axes[0].xaxis.set_major_locator(
+                        mticker.MaxNLocator(integer=True)
                     )
                     axes[0].grid(True)
 
                     X_plot = X
+                    # X is standardised (zero mean, unit variance).
                     if len(features) == 1:
-                        xlabel = features[0]
-                        ylabel = "Density"
+                        xlabel = f"{features[0]} (standardised)"
+                        ylabel = ""
                     elif len(features) == 2:
-                        xlabel, ylabel = features[0], features[1]
+                        xlabel = f"{features[0]} (standardised)"
+                        ylabel = f"{features[1]} (standardised)"
                     elif len(features) > 2:
                         pca    = PCA(n_components=2)
                         X_plot = pca.fit_transform(X)
@@ -3902,10 +3917,7 @@ class SAM:
                         plt.ylabel(ylabel)
                         
                     plt.grid(True)
-                    group_str = (
-                        "_".join(f"{x:.2f}" for x in group_key)
-                        if group_key is not None else "global"
-                    )
+                    group_str = _group_name(group_key)
                     plt.title(f"GMM Clusters ({group_str})")
                     fig.suptitle(f"GMM Study — Group: {group_str}")
                     plt.savefig(
@@ -3926,8 +3938,10 @@ class SAM:
             if (
                 BIC_study
                 and plot_global_analysis
+                and save_pictures
                 and not df_metrics.empty
             ):
+                os.makedirs(folder_to_save, exist_ok=True)
                 n_values = sorted(df_metrics["n_components"].unique())
                 bic_data = [
                     df_metrics.loc[
@@ -3967,7 +3981,7 @@ class SAM:
                         title=f"{label} distribution vs components",
                         xlabel="Components", ylabel=label,
                     )
-                    ax.xaxis.set_major_formatter(mticker.FuncFormatter(fmt))
+                    ax.xaxis.set_major_locator(mticker.MaxNLocator(integer=True))
                     ax.grid(True, linestyle="--", alpha=0.4)
 
                 fig.suptitle("Global GMM model selection (BIC / AIC)", fontsize=13)
@@ -4083,7 +4097,11 @@ class SAM:
                     plt.show()
 
             # ── Save results ─────────────────────────────────────────────────
-            if format_to_save == 'csv':
+            if format_to_save is not None:
+                os.makedirs(folder_to_save, exist_ok=True)
+            if format_to_save is None:
+                pass
+            elif format_to_save == 'csv':
                 df_result.to_csv(
                     os.path.join(folder_to_save, 'df_data_complete.csv'),
                     sep=';', index=True,
@@ -4107,7 +4125,7 @@ class SAM:
                     print(
                         "WARNING: df_metrics is empty because BIC_study=False."
                     )
-                else:
+                elif format_to_save is not None:
                     df_metrics.to_csv(
                         os.path.join(folder_to_save, 'df_metrics.csv'),
                         sep=';', index=True,
@@ -4726,35 +4744,72 @@ class SAM:
             Console().print(root)
 
         @staticmethod
-        def plot_graph(d: dict):
+        def plot_graph(d: dict, figsize: tuple = (8, 6), max_label: int = 25):
             """
-            Render a nested dictionary as a directed graph with networkx.
+            Render a nested dictionary as a tree with networkx.
+
+            Every key and every leaf value is its own node, identified by its
+            path in the dictionary, so equal texts in different branches stay
+            apart. The layout is a tree (one row per level, leaves in
+            order), the same on every call.
 
             Parameters
             ----------
             d : dict
+            figsize : tuple
+                Figure size. Default ``(8, 6)``.
+            max_label : int
+                Labels longer than this are cut with ``…``. Default 25.
+
+            Returns
+            -------
+            matplotlib.figure.Figure
             """
             import networkx as nx
 
-            def to_graph(data, G=None, parent=None):
-                if G is None:
-                    G = nx.DiGraph()
-                for k, v in data.items():
-                    G.add_node(k)
-                    if parent:
-                        G.add_edge(parent, k)
-                    if isinstance(v, dict):
-                        to_graph(v, G, k)
-                    else:
-                        node_val = str(v)
-                        G.add_node(node_val)
-                        G.add_edge(k, node_val)
-                return G
+            G = nx.DiGraph()
+            labels, depth = {}, {}
 
-            G = to_graph(SAM.DictVisualizer._simplify(d))
-            plt.figure(figsize=(8, 6))
+            def short(text):
+                text = str(text)
+                return text if len(text) <= max_label else text[:max_label - 1] + "…"
+
+            def add(data, parent, level):
+                for k, v in data.items():
+                    node = parent + (str(k),)
+                    G.add_node(node)
+                    labels[node], depth[node] = short(k), level
+                    if parent:
+                        G.add_edge(parent, node)
+                    if isinstance(v, dict):
+                        add(v, node, level + 1)
+                    else:
+                        leaf = node + ("=",)
+                        G.add_edge(node, leaf)
+                        labels[leaf], depth[leaf] = short(v), level + 1
+
+            add(SAM.DictVisualizer._simplify(d), (), 0)
+
+            # Tree layout: leaves spread in visit order, parents centred.
+            pos, next_x = {}, [0]
+
+            def place(node):
+                kids = list(G.successors(node))
+                if not kids:
+                    pos[node] = (next_x[0], -depth[node])
+                    next_x[0] += 1
+                else:
+                    xs = [place(k) for k in kids]
+                    pos[node] = (sum(xs) / len(xs), -depth[node])
+                return pos[node][0]
+
+            for root in [n for n in G.nodes if G.in_degree(n) == 0]:
+                place(root)
+
+            fig = plt.figure(figsize=figsize)
             nx.draw(
-                G, with_labels=True, font_size=8,
-                node_size=2000, node_color="lightblue",
+                G, pos, labels=labels, font_size=8,
+                node_size=1200, node_color="lightblue", arrows=False,
             )
             plt.show()
+            return fig

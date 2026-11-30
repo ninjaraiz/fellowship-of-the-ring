@@ -164,8 +164,8 @@
    {
     "t": "md",
     "x": {
-     "es": "Cada clave y cada hoja simplificada es un nodo, y cada nivel apunta al siguiente. La figura es fija (8 × 6) y la disposición de `networkx` es aleatoria: fija la semilla de numpy para repetirla. Las etiquetas largas se salen del dibujo. Sirve para diccionarios pequeños.",
-     "en": "Every key and every simplified leaf is a node, and each level points to the next. The figure is fixed (8 × 6) and the `networkx` layout is random: set the numpy seed to repeat it. Long labels spill out of the drawing. It suits small dictionaries."
+     "es": "Cada clave y cada hoja simplificada es un nodo, identificado por su ruta en el diccionario, y se dibuja como árbol: una fila por nivel, la misma en cada llamada. Las etiquetas de más de `max_label` caracteres (25) se cortan con `…`; el tamaño, con `figsize`. Devuelve la figura. Sirve para diccionarios pequeños.",
+     "en": "Every key and every simplified leaf is a node, identified by its path in the dictionary, and it is drawn as a tree: one row per level, the same on every call. Labels longer than `max_label` characters (25) are cut with `…`; the size, with `figsize`. It returns the figure. It suits small dictionaries."
     }
    },
    {
@@ -181,7 +181,7 @@
    {
     "t": "code",
     "ds": "esfera",
-    "x": "import numpy as np\nnp.random.seed(0)\nSAM.DictVisualizer.plot_graph({'grupo': {k: grp[k] for k in ['Coord', 'FlCc', 'Conec', 'g']}})"
+    "x": "SAM.DictVisualizer.plot_graph({'grupo': {k: grp[k] for k in ['Coord', 'FlCc', 'Conec', 'g']}},\n                              figsize=(8, 3.5))"
    },
    {
     "t": "img",
@@ -190,14 +190,14 @@
    {
     "t": "md",
     "x": {
-     "es": "**Ojo:** los nodos se identifican por su texto. Si dos ramas tienen la misma clave o la misma hoja, se funden en un solo nodo y el árbol deja de serlo. Con los dos casos de la esfera, `M`, `re`, `mesh`, `file`, `g` y los valores `0.3` y `2` son compartidos: `re` apunta a la vez a `200.0` y a `400.0` y no se sabe de qué caso es cada uno.",
-     "en": "**Watch out:** nodes are identified by their text. If two branches share a key or a leaf, they merge into one node and the tree stops being a tree. With the two sphere cases, `M`, `re`, `mesh`, `file`, `g` and the values `0.3` and `2` are shared: `re` points both to `200.0` and to `400.0` and you cannot tell which case each one belongs to."
+     "es": "Como cada nodo es su ruta, dos ramas con las mismas claves o los mismos valores siguen separadas. Con los dos casos de la esfera, `M`, `re`, `mesh`, `file`, `g` y el valor `0.3` salen en las dos ramas, y cada `re` cuelga de su caso:",
+     "en": "Since every node is its path, two branches with the same keys or values stay apart. With the two sphere cases, `M`, `re`, `mesh`, `file`, `g` and the value `0.3` show up in both branches, and each `re` hangs from its own case:"
     }
    },
    {
     "t": "code",
     "ds": "esfera",
-    "x": "sm = esfera.sim_metadata\ndos = {c: {k: sm[c][k] for k in ['design_vars', 'mesh']} for c in sm}\nnp.random.seed(0)\nSAM.DictVisualizer.plot_graph(dos)"
+    "x": "sm = esfera.sim_metadata\ndos = {c: {k: sm[c][k] for k in ['design_vars', 'mesh']} for c in sm}\nSAM.DictVisualizer.plot_graph(dos, figsize=(9, 4));"
    },
    {
     "t": "img",

@@ -477,16 +477,18 @@ CELLS = [
               "por separado (aquí, cada caso `aoa`/`mach`). Estandariza las features, ajusta un "
               "`GaussianMixture` de `nclusters` componentes y añade la columna `clusters_GMM`. "
               "Con `BIC_study=True` antes barre `n_components_range` y guarda el mejor `n` según "
-              "BIC y AIC. **Siempre escribe en `folder_to_save`** (por defecto `./GMM_study/`): "
-              "el DataFrame completo y, con `save_pictures`, una figura por grupo. Como features, "
+              "BIC y AIC. Escribe en `folder_to_save` (por defecto `./GMM_study/`, se crea si "
+              "falta) el DataFrame completo en el formato de `format_to_save` (`None` no lo guarda) "
+              "y, con `save_pictures`, una figura por grupo. Como features, "
               "las del ejemplo del repositorio: `log10|dCp/ds|` y `log10|d²Cp/ds²|`.",
         'en': "It takes a DataFrame and a list of `features`. With `groupby` it clusters each "
               "group separately (here, each `aoa`/`mach` case). It standardises the features, "
               "fits a `GaussianMixture` with `nclusters` components and adds the column "
               "`clusters_GMM`. With `BIC_study=True` it first sweeps `n_components_range` and "
-              "stores the best `n` by BIC and AIC. **It always writes to `folder_to_save`** "
-              "(default `./GMM_study/`): the full DataFrame and, with `save_pictures`, one figure "
-              "per group. As features, those of the repository example: `log10|dCp/ds|` and "
+              "stores the best `n` by BIC and AIC. It writes to `folder_to_save` (default "
+              "`./GMM_study/`, created if missing) the full DataFrame in the `format_to_save` "
+              "format (`None` does not save it) and, with `save_pictures`, one figure per group. "
+              "As features, those of the repository example: `log10|dCp/ds|` and "
               "`log10|d²Cp/ds²|`."}},
     {'t': 'flow', 'in': ['df_data', 'features', 'groupby'],
      'op': 'GMM(df_data, features=[...], nclusters=2, BIC_study=True)',
@@ -548,12 +550,10 @@ CELLS = [
         "fig, ax = plt.subplots(figsize=(8, 3.6))\n"
         "ax.imshow(plt.imread(os.path.join(out, 'pictures_case', png))); ax.axis('off')"},
     {'t': 'md', 'x': {
-        'es': "Dos detalles de esa figura: la nube de la derecha está en las features "
-              "**estandarizadas** (media 0, desviación 1) aunque los ejes llevan su nombre, y el "
-              "eje de componentes se rotula con decimales (1.00, 2.00…).",
-        'en': "Two details of that figure: the right-hand cloud is in the **standardised** "
-              "features (mean 0, std 1) although the axes carry their names, and the components "
-              "axis is labelled with decimals (1.00, 2.00…)."}},
+        'es': "La nube de la derecha está en las features **estandarizadas** (media 0, "
+              "desviación 1), y así lo dicen sus ejes; el de componentes va en enteros.",
+        'en': "The right-hand cloud is in the **standardised** features (mean 0, std 1), and its "
+              "axes say so; the components axis uses whole numbers."}},
     {'t': 'note', 'x': {
         'es': "Los núcleos de interpolación (`_interpolate_idw`, `_interpolate_idw_tree`, "
               "`_interpolate_griddata`, `_interpolate_pyvista`) son privados: se usan a través de "

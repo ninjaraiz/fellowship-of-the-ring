@@ -530,6 +530,7 @@ gravedad:
   título), quita los paneles vacíos, escribe el stage sin `.0`, deja la leyenda fuera de los ejes y
   `print_non_converged` también escribe el CSV (con las variables de diseño) en la vista 1-D;
   `stage_difference_stats_variable` mide 8×4 por defecto y documenta que sin `plots` no dibuja.
-* Menores: `GMM` (CSV siempre, ejes estandarizados con nombres crudos, eje de componentes con
-  decimales, `groupby` de un solo texto); `DictVisualizer.plot_graph` funde nodos con el mismo texto
-  y su disposición es aleatoria.
+* ✅ `GMM`: `format_to_save=None` no guarda la tabla y la carpeta se crea si falta; el análisis global
+  solo escribe con `save_pictures`; ejes «(standardised)», componentes en enteros, `groupby` de un
+  solo texto. `DictVisualizer.plot_graph`: nodos por ruta (ya no se funden), dibujo en árbol estable,
+  `figsize`/`max_label`, devuelve la figura.
