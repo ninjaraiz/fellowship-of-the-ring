@@ -11922,6 +11922,26 @@
               }
             },
             {
+              "id": "CODAStats._df_case_idx",
+              "class": "CODAStats",
+              "name": "_df_case_idx",
+              "signature": "_df_case_idx(key_group: str, positions)",
+              "returns": "list",
+              "kind": "method",
+              "is_private": true,
+              "doc": {
+                "summary": "Translate positions among a group's extracted cases (the ``case_idx`` every CODAStats table uses, and what ``cases_idx`` takes) into ``df_cases`` case numbers, via the reader's ``active_cases_idx``. Falls back to the positions themselves.",
+                "description": "",
+                "params": [],
+                "returns": [],
+                "raises": [],
+                "attributes": [],
+                "methods": [],
+                "text_sections": [],
+                "has_doc": true
+              }
+            },
+            {
               "id": "CODAStats._select_variables",
               "class": "CODAStats",
               "name": "_select_variables",

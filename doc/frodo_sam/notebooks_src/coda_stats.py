@@ -56,11 +56,12 @@ CELLS = [
         "print(sorted(grp['Vars']['1']))"},
     {'t': 'note', 'x': {
         'es': "En los stats, `cases_idx` y la columna `case_idx` de las tablas son **posiciones de "
-              "columna** dentro del grupo (0…11 aquí), no el `case_idx` de `df_cases`. Para "
-              "traducirlas, `reader.active_cases_idx['CADGroup_3']`.",
+              "columna** dentro del grupo (0…11 aquí). Las tablas por caso traen además "
+              "`df_case_idx`, el número del caso en `df_cases` (lo traducen con "
+              "`reader.active_cases_idx`).",
         'en': "In stats, `cases_idx` and the `case_idx` column of the tables are **column positions** "
-              "inside the group (0…11 here), not the `df_cases` `case_idx`. To translate them, "
-              "`reader.active_cases_idx['CADGroup_3']`."}},
+              "inside the group (0…11 here). The per-case tables also carry `df_case_idx`, the "
+              "case number in `df_cases` (translated with `reader.active_cases_idx`)."}},
 
     # ── compute_stats ─────────────────────────────────────────────────────
     {'t': 'method', 'name': 'compute_stats', 'x': {
@@ -239,29 +240,31 @@ CELLS = [
         "    kwargs_plots={'boxplot': {'marker_size': 2}})\n"
         "r = sv['0_vs_1']\n"
         "print({k: v.shape for k, v in r.items()})\n"
-        "print(r['by_case'][['case_idx', 'aoa', 'mach', 'max_abs_diff', 'L_2_diff', 'mean_diff']]\n"
+        "print(r['by_case'][['case_idx', 'df_case_idx', 'aoa', 'mach', 'max_abs_diff', 'L_2_diff']]\n"
         "      .to_string(index=False, float_format='{:.3g}'.format))"},
     {'t': 'md', 'x': {
         'es': "El boxplot reparte los puntos de todos los casos en 10 tramos de x con casi el mismo "
               "número de celdas cada uno: los cambios grandes se concentran en el primer tramo, el "
               "del borde de ataque, donde está el pico de succión. El scatter pone cada caso en "
-              "(α, M) coloreado por su `max_abs_diff`; sus etiquetas son posiciones de columna "
-              "(la 9 es el caso 255). La tabla por tramos, con algunas de sus columnas:",
+              "(α, M) coloreado por su `max_abs_diff`, con el número del caso en `df_cases` "
+              "(`df_case_idx`). La tabla por tramos, con algunas de sus columnas:",
         'en': "The boxplot splits the points of every case into 10 slices of x with almost the same "
               "number of cells each: the large changes gather in the first slice, the leading edge, "
               "where the suction peak is. The scatter places every case in (α, M) coloured by its "
-              "`max_abs_diff`; its labels are column positions (9 is case 255). The per-slice "
+              "`max_abs_diff`, with its case number in `df_cases` (`df_case_idx`). The per-slice "
               "table, with some of its columns:"}},
     {'t': 'code', 'ds': 'rans5', 'x':
         "print(r['by_bin_stats'][['coord_bin', 'n_points', 'median', 'iqr', 'abs_max', 'rms', 'outlier_percent']]\n"
         "      .to_string(index=False, float_format='{:.3g}'.format))"},
     {'t': 'md', 'x': {
         'es': "Con `save_dir` las figuras no se muestran: se guardan en esa carpeta, y además se "
-              "escribe un `.npz` con las tres tablas, cuyo nombre lleva `db.name` (por defecto "
-              "`FRODO Database`, con un espacio). Aquí con el histograma, en una carpeta temporal:",
+              "escribe un `.npz` con las tres tablas, cuyo nombre lleva `db.name` con los espacios "
+              "y signos cambiados por `_` (`FRODO_Database` por defecto). Aquí con el histograma, "
+              "en una carpeta temporal:",
         'en': "With `save_dir` the figures are not shown: they are saved in that folder, and an "
-              "`.npz` with the three tables is written too, named after `db.name` (by default "
-              "`FRODO Database`, with a space). Here with the histogram, in a temporary folder:"}},
+              "`.npz` with the three tables is written too, named after `db.name` with spaces and "
+              "signs turned into `_` (`FRODO_Database` by default). Here with the histogram, in a "
+              "temporary folder:"}},
     {'t': 'code', 'ds': 'rans5', 'x':
         "import os, tempfile\n"
         "tmp = tempfile.mkdtemp()\n"

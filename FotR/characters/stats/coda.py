@@ -58,6 +58,7 @@ Typical workflow
 
 import os
 import logging
+import re
 import warnings
 from itertools import combinations
 from typing import Literal, Optional, Union, TYPE_CHECKING
@@ -277,6 +278,9 @@ class CODAStats(BaseStats):
 
         index_cols = ['variable', 'case_idx'] if per_case else ['variable']
         table = pd.DataFrame.from_records(records).set_index(index_cols)
+        if per_case:
+            table['df_case_idx'] = self._df_case_idx(
+                key_group, table.index.get_level_values('case_idx'))
 
         result = {'table': table, 'variables': list(fields.keys())}
 
@@ -582,6 +586,8 @@ class CODAStats(BaseStats):
                 pd.DataFrame.from_records(per_case_records)
                 .set_index(['variable', 'case_idx'])
             )
+            per_case_df['df_case_idx'] = self._df_case_idx(
+                key_group, per_case_df.index.get_level_values('case_idx'))
             global_df = (
                 pd.DataFrame.from_records(global_records)
                 .set_index('variable')
@@ -1001,6 +1007,7 @@ class CODAStats(BaseStats):
                     record = {
                         'label':        label,
                         'case_idx':     case_i,
+                        'df_case_idx':  self._df_case_idx(key_group, [case_i])[0],
                         'max_diff':     float(np.max(finite))                               if finite.size else np.nan,
                         'min_diff':     float(np.min(finite))                               if finite.size else np.nan,
                         'max_abs_diff': float(np.max(np.abs(finite)))                       if finite.size else np.nan,
@@ -1104,6 +1111,7 @@ class CODAStats(BaseStats):
                 ).astype({
                     'label': 'str',
                     'case_idx': 'int32',
+                    'df_case_idx': 'int32',
                     'max_diff': 'float32',
                     'min_diff': 'float32',
                     'max_abs_diff': 'float32',
@@ -1145,7 +1153,11 @@ class CODAStats(BaseStats):
             
             if save_dir:
                 np.savez_compressed(
-                    os.path.join(save_dir, f"dict_results_db_{self.db.name}_{pair_key}.npz"),
+                    os.path.join(
+                        save_dir,
+                        "dict_results_db_"
+                        f"{re.sub(r'[^A-Za-z0-9._-]+', '_', str(self.db.name))}_{pair_key}.npz",
+                    ),
                     **{k: v.to_numpy() for k, v in results[pair_key].items()},
                 )
 
@@ -1215,6 +1227,19 @@ class CODAStats(BaseStats):
             raise IndexError("cases_idx contains out-of-range values.")
 
         return cases_idx
+
+    def _df_case_idx(self, key_group: str, positions) -> list:
+        """Translate positions among a group's extracted cases (the
+        ``case_idx`` every CODAStats table uses, and what ``cases_idx``
+        takes) into ``df_cases`` case numbers, via the reader's
+        ``active_cases_idx``. Falls back to the positions themselves."""
+        reader = getattr(self.db, 'reader', None)
+        active = (getattr(reader, 'active_cases_idx', None)
+                  or getattr(reader, '_active_cases_idx', None) or {})
+        cases = active.get(key_group)
+        if cases is None:
+            return [int(p) for p in positions]
+        return [int(cases[int(p)]) for p in positions]
 
     @staticmethod
     def _select_variables(
@@ -1863,7 +1888,9 @@ class CODAStats(BaseStats):
                 ys = Xred[:, 1]
 
         if annotate_case_idx:
-            for x, y, ci in zip(xs, ys, df_case['case_idx']):
+            labels = (df_case['df_case_idx'] if 'df_case_idx' in df_case
+                      else df_case['case_idx'])
+            for x, y, ci in zip(xs, ys, labels):
                 ax.annotate(
                     str(int(ci)), (x, y), textcoords="offset points",
                     xytext=(0, 6), ha='center', fontsize=7,

@@ -522,5 +522,7 @@ gravedad:
   lista de casos en una malla y `mach` desaparecía al reabrir); `extract_inputs` sin `keys_aux`
   obligatorio; `extract_outputs` añade campos en vez de vaciar `outputs`; el docstring de
   `create_jset` explica que `sol` elige componentes dentro de cada campo.
-* Menores: `CODAStats` numera casos por posición; nombre de fichero con espacio en
-  `stage_difference_stats_variable`; ejes y tamaños de figura en varios `plot_*`.
+* ✅ `CODAStats`: las tablas por caso llevan `df_case_idx` (número en `df_cases`; `case_idx` sigue
+  siendo la posición) y el scatter lo usa de etiqueta; el `.npz` de `save_dir` ya no lleva el
+  espacio de `db.name`.
+* Menores: ejes y tamaños de figura en varios `plot_*`.
