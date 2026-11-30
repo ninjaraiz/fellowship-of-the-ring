@@ -116,9 +116,11 @@ class PYLOMSets(BaseSets):
         Parameters
         ----------
         sol : 'all', int or list[int]
-            Which output channel(s) to include.  ``'all'`` keeps every
-            output; an int selects a single channel; a list selects
-            multiple channels. Default ``'all'``.
+            Component(s) kept **within each output field** (e.g. ``0`` keeps
+            the x component of a vector and leaves a scalar as is), passed
+            to ``SAM.Gardener.create_final_tensor``. It does not select
+            fields, unlike ``CODASets.create_jset``; to leave a field out,
+            do not extract it (``keys_outputs``). Default ``'all'``.
         save_path : bool or str
             Destination file path.  Supported extensions:
 
@@ -549,14 +551,21 @@ class PYLOMSets(BaseSets):
         )
 
         # ── Parametric variables ──────────────────────────────────────────
-        # idim counts only stored variables, so it stays dense (0, 1, …)
-        # after skipping the coordinate aliases.
+        # Keep each variable's idim from the source file: variables sharing
+        # an idim vary together along one axis (aoa and mach of a case list
+        # are both idim 0); numbering them 0, 1, … would turn them into a
+        # grid. Variables with no source (added by hand) are case-level, 0.
+        src_of = (self.db.reader.sim_metadata or {}).get("keys_inputs", {}) \
+            if hasattr(self.db, "reader") else {}
+        src_vars = (self.db.reader.sim_metadata or {}).get("Vars", {}) \
+            if hasattr(self.db, "reader") else {}
         var_dict: dict = {}
         for alias, arr in inputs.items():
-            if alias in ("ptos", "xyz"):
+            if alias in ("ptos", "xyz") or src_of.get(alias) == "xyz":
                 continue
+            src = src_of.get(alias, alias)
             var_dict[alias] = {
-                "idim":  len(var_dict),
+                "idim":  int(src_vars.get(src, {}).get("idim", 0)),
                 "value": np.asarray(arr).ravel(),
             }
 

@@ -289,7 +289,7 @@ class PYLOMReader(BaseReader):
     def extract_inputs(
         self,
         keys_inputs: dict,
-        keys_aux: dict,
+        keys_aux: Optional[dict] = None,
         filter_by_vars=None,
         filter_by_fields=None,
     ) -> None:
@@ -330,10 +330,10 @@ class PYLOMReader(BaseReader):
                     'mach': 'Mach',    # case-level variable
                 }
 
-        keys_aux : dict
+        keys_aux : dict or None
             Mapping from alias to a field name in ``ds.fields``.  These
             are spatial fields used as auxiliary features (not prediction
-            targets).
+            targets). Default None: no auxiliary fields.
 
             Example::
 
@@ -398,6 +398,7 @@ class PYLOMReader(BaseReader):
                 )
 
         # ── Auxiliary fields ──────────────────────────────────────────────
+        keys_aux = keys_aux or {}
         for alias, field_key in keys_aux.items():
             if field_key not in ds.fields:
                 raise KeyError(
@@ -467,7 +468,8 @@ class PYLOMReader(BaseReader):
 
         Side-effects
         ------------
-        * Populates ``self.data_dict['outputs']``.
+        * Adds to ``self.data_dict['outputs']``: fields from earlier calls
+          stay, an alias given again is replaced.
         * Stores ``keys_outputs`` in ``self.sim_metadata``.
 
         Examples
@@ -484,7 +486,8 @@ class PYLOMReader(BaseReader):
         ds      = self._load_dataset()
         npoints = len(ds)
 
-        self.data_dict["outputs"] = {}
+        # Successive calls add fields (an alias given again is replaced).
+        self.data_dict.setdefault("outputs", {})
 
         for alias, field_key in keys_outputs.items():
             if field_key not in ds.fields:

@@ -103,19 +103,19 @@ CELLS = [
     {'t': 'md', 'x': {
         'es': "`keys_inputs` es `{alias: origen}`. El origen especial `'xyz'` son las coordenadas; "
               "cualquier otro tiene que ser una variable del dataset, y se guarda como "
-              "`(n_casos, 1)`. `keys_aux` (obligatorio, aunque sea `{}`) hace lo mismo con campos "
+              "`(n_casos, 1)`. `keys_aux` (opcional) hace lo mismo con campos "
               "del dataset que quieres como entrada y no como objetivo. Cada llamada vacía "
               "`inputs` y `aux` y rehace `df_state` con los alias.",
         'en': "`keys_inputs` is `{alias: source}`. The special source `'xyz'` is the coordinates; "
               "any other has to be a dataset variable, and it is stored as `(n_cases, 1)`. "
-              "`keys_aux` (mandatory, even if `{}`) does the same with dataset fields that you want "
+              "`keys_aux` (optional) does the same with dataset fields that you want "
               "as inputs, not targets. Every call empties `inputs` and `aux` and rebuilds "
               "`df_state` with the aliases."}},
     {'t': 'flow', 'in': ["keys_inputs = {'ptos': 'xyz', 'aoa': 'aoa', …}", "keys_aux = {alias: campo}"],
      'op': 'extract_inputs(keys_inputs, keys_aux)',
      'out': ["data_dict['inputs'][alias]", "data_dict['aux'][alias]", 'df_state']},
     {'t': 'code', 'ds': 'rans5', 'x':
-        "db.extract_inputs(keys_inputs={'ptos': 'xyz', 'aoa': 'aoa', 'mach': 'mach'}, keys_aux={})\n"
+        "db.extract_inputs(keys_inputs={'ptos': 'xyz', 'aoa': 'aoa', 'mach': 'mach'})\n"
         "for k, v in db.data_dict['inputs'].items():\n"
         "    print(f'{k:<5}', v.shape)\n"
         "print(list(db.df_state.columns), db.sim_metadata['keys_inputs'])"},
@@ -143,12 +143,12 @@ CELLS = [
     {'t': 'md', 'x': {
         'es': "`keys_outputs` es `{alias: campo}`. Un escalar queda `(n_puntos, n_casos)`; un "
               "vector, que pyLOM guarda entrelazado como `(n_dim·n_puntos, n_casos)`, queda "
-              "`(n_dim, n_puntos, n_casos)`. Cada llamada **sustituye** `outputs` entero: los "
-              "alias de la llamada anterior desaparecen.",
+              "`(n_dim, n_puntos, n_casos)`. Cada llamada **añade** campos a `outputs`: los de "
+              "llamadas anteriores se quedan, y un alias repetido se sustituye.",
         'en': "`keys_outputs` is `{alias: field}`. A scalar ends up `(n_points, n_cases)`; a "
               "vector, which pyLOM stores interleaved as `(n_dim·n_points, n_cases)`, ends up "
-              "`(n_dim, n_points, n_cases)`. Every call **replaces** the whole `outputs`: the "
-              "aliases of the previous call are gone."}},
+              "`(n_dim, n_points, n_cases)`. Every call **adds** fields to `outputs`: those of "
+              "earlier calls stay, and a repeated alias is replaced."}},
     {'t': 'flow', 'in': ["keys_outputs = {'cp': 'BoundaryValues_CoefPressure', …}"],
      'op': 'extract_outputs(keys_outputs)',
      'out': ["data_dict['outputs'][alias]  (n_pt, n_casos)"]},

@@ -232,19 +232,19 @@ CELLS = [
         "ds.save(os.path.join(tmp, 'rans5_subsonico.h5'))\n"
         "print(sorted(os.listdir(tmp)))"},
     {'t': 'md', 'x': {
-        'es': "Ojo al `idim`: `to_pylom_dataset` numera las variables 0, 1, … mientras que el "
-              "fichero original tiene `aoa` y `mach` las dos con `idim` 0. Al reabrir, el reader "
-              "monta `df_state` solo con las de `idim` 0, así que `mach` no aparece hasta que se "
-              "pide en `extract_inputs`:",
-        'en': "Watch the `idim`: `to_pylom_dataset` numbers the variables 0, 1, … while the "
-              "original file has both `aoa` and `mach` with `idim` 0. On reopening, the reader "
-              "builds `df_state` only with the `idim` 0 ones, so `mach` does not show up until it "
-              "is asked for in `extract_inputs`:"}},
+        'es': "`to_pylom_dataset` conserva el `idim` de cada variable del fichero de origen: "
+              "`aoa` y `mach` son las dos `idim` 0, porque varían juntas, un valor por caso. Al "
+              "reabrir, el reader monta `df_state` con las variables de `idim` 0, así que ya "
+              "salen las dos:",
+        'en': "`to_pylom_dataset` keeps each variable's `idim` from the source file: `aoa` and "
+              "`mach` are both `idim` 0, since they vary together, one value per case. On "
+              "reopening, the reader builds `df_state` from the `idim` 0 variables, so both "
+              "show up already:"}},
     {'t': 'code', 'ds': 'subsonic', 'x':
         "sub_db = FRODO(root_dir=tmp, format='PYLOM', file='rans5_subsonico.h5')\n"
         "print(sub_db.sim_metadata['Vars'])\n"
         "print('df_state al abrir:', list(sub_db.df_state.columns), sub_db.df_state.shape)\n"
-        "sub_db.extract_inputs({'ptos': 'xyz', 'aoa': 'aoa', 'mach': 'mach'}, keys_aux={})\n"
+        "sub_db.extract_inputs({'ptos': 'xyz', 'aoa': 'aoa', 'mach': 'mach'})\n"
         "sub_db.extract_outputs({'cp': 'cp'})\n"
         "print('tras extract_inputs:', list(sub_db.df_state.columns), sub_db.df_state.shape)\n"
         "print('Cp idéntico:', np.array_equal(sub_db.sets.get_field('cp'), dd['outputs']['cp']))"},

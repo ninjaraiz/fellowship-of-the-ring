@@ -8172,7 +8172,7 @@
               "id": "PYLOMReader.extract_inputs",
               "class": "PYLOMReader",
               "name": "extract_inputs",
-              "signature": "extract_inputs(keys_inputs: dict, keys_aux: dict, filter_by_vars=None, filter_by_fields=None)",
+              "signature": "extract_inputs(keys_inputs: dict, keys_aux: Optional[dict] = None, filter_by_vars=None, filter_by_fields=None)",
               "returns": "None",
               "kind": "method",
               "is_private": false,
@@ -8187,8 +8187,8 @@
                   },
                   {
                     "name": "keys_aux",
-                    "type": "dict",
-                    "desc": "Mapping from alias to a field name in ``ds.fields``.  These are spatial fields used as auxiliary features (not prediction targets). Example:: keys_aux = { 'wall_dist': 'WallDistance', }"
+                    "type": "dict or None",
+                    "desc": "Mapping from alias to a field name in ``ds.fields``.  These are spatial fields used as auxiliary features (not prediction targets). Default None: no auxiliary fields. Example:: keys_aux = { 'wall_dist': 'WallDistance', }"
                   },
                   {
                     "name": "filter_by_vars",
@@ -8260,7 +8260,7 @@
                 "text_sections": [
                   {
                     "title": "Side-effects",
-                    "text": "* Populates ``self.data_dict['outputs']``.\n* Stores ``keys_outputs`` in ``self.sim_metadata``."
+                    "text": "* Adds to ``self.data_dict['outputs']``: fields from earlier calls\n  stay, an alias given again is replaced.\n* Stores ``keys_outputs`` in ``self.sim_metadata``."
                   },
                   {
                     "title": "Examples",
@@ -10712,7 +10712,7 @@
                   {
                     "name": "sol",
                     "type": "'all', int or list[int]",
-                    "desc": "Which output channel(s) to include.  ``'all'`` keeps every output; an int selects a single channel; a list selects multiple channels. Default ``'all'``."
+                    "desc": "Component(s) kept **within each output field** (e.g. ``0`` keeps the x component of a vector and leaves a scalar as is), passed to ``SAM.Gardener.create_final_tensor``. It does not select fields, unlike ``CODASets.create_jset``; to leave a field out, do not extract it (``keys_outputs``). Default ``'all'``."
                   },
                   {
                     "name": "save_path",

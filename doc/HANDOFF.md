@@ -518,7 +518,9 @@ gravedad:
   `None` por caso).
 * ✅ `CODA_SINGLE` `mesh_map` con claves en otra forma (`f10.0` para `f10`): se unen a cada caso por
   el valor de sus variables (`_mesh_map_by_case`), ya no caen al escaneo.
-* Menores:
-  `PYLOMSets.to_pylom_dataset` renumera `idim`; `PYLOMSets.create_jset(sol=)` no significa lo
-  mismo que en CODA; `CODAStats` numera casos por posición; nombre de fichero con espacio en
+* ✅ PYLOM: `to_pylom_dataset` conserva el `idim` del fichero de origen (antes 0, 1, … convertía la
+  lista de casos en una malla y `mach` desaparecía al reabrir); `extract_inputs` sin `keys_aux`
+  obligatorio; `extract_outputs` añade campos en vez de vaciar `outputs`; el docstring de
+  `create_jset` explica que `sol` elige componentes dentro de cada campo.
+* Menores: `CODAStats` numera casos por posición; nombre de fichero con espacio en
   `stage_difference_stats_variable`; ejes y tamaños de figura en varios `plot_*`.

@@ -54,9 +54,9 @@
     "semantic_hash": ""
   },
   "FotR/characters/readers/coda_single.py": {
-    "mtime": 1796036645.7436452,
-    "seen": 1796037461.394844,
-    "ast_hash": "f3e9559d328d64bc58314d73339e4221",
+    "mtime": 1796055843.0148907,
+    "seen": 1796055983.0161905,
+    "ast_hash": "e0d58299e8041da475970e9b6392e71f",
     "semantic_hash": ""
   },
   "FotR/characters/readers/horses3d.py": {
@@ -156,10 +156,10 @@
     "semantic_hash": ""
   },
   "FotR/characters/sets/coda_single.py": {
-    "mtime": 1790007617.831215,
-    "seen": 1794326686.379626,
-    "ast_hash": "4ca9e6de377cc2a7bcaf54db755e56d7",
-    "semantic_hash": "4ca9e6de377cc2a7bcaf54db755e56d7"
+    "mtime": 1796055807.1021748,
+    "seen": 1796055983.0162165,
+    "ast_hash": "9a52e7036edc800c7efbde1cafc3330c",
+    "semantic_hash": ""
   },
   "FotR/characters/sets/numpy_file.py": {
     "mtime": 1790006819.2259881,
@@ -264,9 +264,9 @@
     "semantic_hash": "6cce0c0de58bb7b792893a89c4ad3606"
   },
   "FotR/tests/test_coda_single.py": {
-    "mtime": 1796054018.7512038,
-    "seen": 1796054544.9634686,
-    "ast_hash": "62611d34df7f1c6374c0243162c6755b",
+    "mtime": 1796055850.810829,
+    "seen": 1796055983.0162446,
+    "ast_hash": "df4d82773942c5ed3b86f37b62d69a9e",
     "semantic_hash": ""
   },
   "FotR/tests/test_coda_single_sets.py": {
@@ -444,9 +444,9 @@
     "semantic_hash": ""
   },
   "doc/HANDOFF.md": {
-    "mtime": 1796055688.4651134,
-    "seen": 1796055784.4994369,
-    "ast_hash": "3cd1f60d6759928c41b6ed79c0a45561",
+    "mtime": 1796055886.0785499,
+    "seen": 1796055983.0163074,
+    "ast_hash": "691928ee47af9b92384b70a45800babc",
     "semantic_hash": ""
   },
   "doc/frodo_sam/ANALISIS.md": {
@@ -744,26 +744,26 @@
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/CODA_SINGLE_reader/01.png": {
-    "mtime": 1796036857.5560615,
-    "seen": 1796037461.39499,
+    "mtime": 1796055881.259588,
+    "seen": 1796055983.016326,
     "ast_hash": "933bf6a905007d04798ed588b385728f",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/CODA_SINGLE_reader/02.png": {
-    "mtime": 1796036859.517047,
-    "seen": 1796037461.3949914,
+    "mtime": 1796055881.8345835,
+    "seen": 1796055983.0163271,
     "ast_hash": "4ae8f7f4c9e08a9494e03c58d27774ca",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/CODA_SINGLE_reader/03.png": {
-    "mtime": 1796036870.745964,
-    "seen": 1796037461.3949924,
+    "mtime": 1796055884.566562,
+    "seen": 1796055983.016328,
     "ast_hash": "88f42f9d2e006c340889bc5c44e190ee",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/CODA_SINGLE_reader/04.png": {
-    "mtime": 1796036872.393952,
-    "seen": 1796037461.394994,
+    "mtime": 1796055885.7775524,
+    "seen": 1796055983.0163295,
     "ast_hash": "0a3c2c4e0df2b34aab25adc11237a111",
     "semantic_hash": ""
   },

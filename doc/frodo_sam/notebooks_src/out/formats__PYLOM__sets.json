@@ -320,23 +320,23 @@
    },
    {
     "t": "out",
-    "x": "Dataset of 2 variables:\n  > aoa  - max = 4.983091831207275, min = 0.033082443160319\n  > mach  - max = 0.6968758070786317, min = 0.3043437898159027\nand 1 fields with 8181 points:\n  > cp - max = 3.6852267239394974, min = -4.0350192901101885, avg = -0.10139886177607528\n\n{'aoa': 0, 'mach': 1}\n['rans5_subsonico.h5', 'train.h5']"
+    "x": "Dataset of 2 variables:\n  > aoa  - max = 4.983091831207275, min = 0.033082443160319\n  > mach  - max = 0.6968758070786317, min = 0.3043437898159027\nand 1 fields with 8181 points:\n  > cp - max = 3.6852267239394974, min = -4.0350192901101885, avg = -0.10139886177607528\n\n{'aoa': 0, 'mach': 0}\n['rans5_subsonico.h5', 'train.h5']"
    },
    {
     "t": "md",
     "x": {
-     "es": "Ojo al `idim`: `to_pylom_dataset` numera las variables 0, 1, … mientras que el fichero original tiene `aoa` y `mach` las dos con `idim` 0. Al reabrir, el reader monta `df_state` solo con las de `idim` 0, así que `mach` no aparece hasta que se pide en `extract_inputs`:",
-     "en": "Watch the `idim`: `to_pylom_dataset` numbers the variables 0, 1, … while the original file has both `aoa` and `mach` with `idim` 0. On reopening, the reader builds `df_state` only with the `idim` 0 ones, so `mach` does not show up until it is asked for in `extract_inputs`:"
+     "es": "`to_pylom_dataset` conserva el `idim` de cada variable del fichero de origen: `aoa` y `mach` son las dos `idim` 0, porque varían juntas, un valor por caso. Al reabrir, el reader monta `df_state` con las variables de `idim` 0, así que ya salen las dos:",
+     "en": "`to_pylom_dataset` keeps each variable's `idim` from the source file: `aoa` and `mach` are both `idim` 0, since they vary together, one value per case. On reopening, the reader builds `df_state` from the `idim` 0 variables, so both show up already:"
     }
    },
    {
     "t": "code",
     "ds": "subsonic",
-    "x": "sub_db = FRODO(root_dir=tmp, format='PYLOM', file='rans5_subsonico.h5')\nprint(sub_db.sim_metadata['Vars'])\nprint('df_state al abrir:', list(sub_db.df_state.columns), sub_db.df_state.shape)\nsub_db.extract_inputs({'ptos': 'xyz', 'aoa': 'aoa', 'mach': 'mach'}, keys_aux={})\nsub_db.extract_outputs({'cp': 'cp'})\nprint('tras extract_inputs:', list(sub_db.df_state.columns), sub_db.df_state.shape)\nprint('Cp idéntico:', np.array_equal(sub_db.sets.get_field('cp'), dd['outputs']['cp']))"
+    "x": "sub_db = FRODO(root_dir=tmp, format='PYLOM', file='rans5_subsonico.h5')\nprint(sub_db.sim_metadata['Vars'])\nprint('df_state al abrir:', list(sub_db.df_state.columns), sub_db.df_state.shape)\nsub_db.extract_inputs({'ptos': 'xyz', 'aoa': 'aoa', 'mach': 'mach'})\nsub_db.extract_outputs({'cp': 'cp'})\nprint('tras extract_inputs:', list(sub_db.df_state.columns), sub_db.df_state.shape)\nprint('Cp idéntico:', np.array_equal(sub_db.sets.get_field('cp'), dd['outputs']['cp']))"
    },
    {
     "t": "out",
-    "x": "{'aoa': {'shape': (91,), 'idim': 0}, 'mach': {'shape': (91,), 'idim': 1}}\ndf_state al abrir: ['aoa'] (91, 1)\ntras extract_inputs: ['aoa', 'mach'] (91, 2)\nCp idéntico: True"
+    "x": "{'aoa': {'shape': (91,), 'idim': 0}, 'mach': {'shape': (91,), 'idim': 0}}\ndf_state al abrir: ['aoa', 'mach'] (91, 2)\ntras extract_inputs: ['aoa', 'mach'] (91, 2)\nCp idéntico: True"
    },
    {
     "t": "md",

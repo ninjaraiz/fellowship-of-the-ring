@@ -78,10 +78,10 @@
     "semantic_hash": "5680d52f6aab36c888fe087435acda8a"
   },
   "FotR/characters/readers/pylom.py": {
-    "mtime": 1789741735.4362965,
-    "seen": 1794326686.37961,
-    "ast_hash": "dac04dda1660b3def3b38b89eee7c838",
-    "semantic_hash": "dac04dda1660b3def3b38b89eee7c838"
+    "mtime": 1796056032.152394,
+    "seen": 1796056321.0743763,
+    "ast_hash": "1810907e91ee0e2f59b02451ee6ff715",
+    "semantic_hash": ""
   },
   "FotR/characters/residuals/__init__.py": {
     "mtime": 1791626725.8325295,
@@ -168,10 +168,10 @@
     "semantic_hash": "851a0140096537b776d7fd659ff25718"
   },
   "FotR/characters/sets/pylom.py": {
-    "mtime": 1791626725.9995282,
-    "seen": 1794326686.3796282,
-    "ast_hash": "8758633abd09908e75649a3c9533b192",
-    "semantic_hash": "8758633abd09908e75649a3c9533b192"
+    "mtime": 1796056032.175394,
+    "seen": 1796056321.0744,
+    "ast_hash": "27954c13491bda62899469c35b546818",
+    "semantic_hash": ""
   },
   "FotR/characters/stats/__init__.py": {
     "mtime": 1791626726.003528,
@@ -444,9 +444,9 @@
     "semantic_hash": ""
   },
   "doc/HANDOFF.md": {
-    "mtime": 1796055886.0785499,
-    "seen": 1796055983.0163074,
-    "ast_hash": "691928ee47af9b92384b70a45800babc",
+    "mtime": 1796056130.4826162,
+    "seen": 1796056321.0744889,
+    "ast_hash": "9f5699d0dea57c6b54818f8878de9578",
     "semantic_hash": ""
   },
   "doc/frodo_sam/ANALISIS.md": {
@@ -1050,32 +1050,32 @@
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/PYLOM_reader/01.png": {
-    "mtime": 1795780076.3533163,
-    "seen": 1795781318.2954404,
+    "mtime": 1796056118.7287092,
+    "seen": 1796056321.074571,
     "ast_hash": "5a283a5804e4e285dd993ef190e65d7f",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/PYLOM_reader/02.png": {
-    "mtime": 1795780076.6253147,
-    "seen": 1795781318.2954416,
+    "mtime": 1796056118.9577074,
+    "seen": 1796056321.0745726,
     "ast_hash": "edcaf711e57b6587fd36366d639f756f",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/PYLOM_sets/01.png": {
-    "mtime": 1795780020.6216424,
-    "seen": 1795781318.2954426,
+    "mtime": 1796056122.641678,
+    "seen": 1796056321.0745735,
     "ast_hash": "30ef9d7aadacb8d99a01ba563c44efbd",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/PYLOM_sets/02.png": {
-    "mtime": 1795780021.0676398,
-    "seen": 1795781318.2954438,
+    "mtime": 1796056123.0026753,
+    "seen": 1796056321.0745747,
     "ast_hash": "f9def2a4ce7306613dfe8195607b2839",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/PYLOM_sets/03.png": {
-    "mtime": 1795780024.263621,
-    "seen": 1795781318.295445,
+    "mtime": 1796056125.4006565,
+    "seen": 1796056321.0745757,
     "ast_hash": "23ddbbcf6e3052514117e1e4329d8496",
     "semantic_hash": ""
   },
@@ -1167,6 +1167,12 @@
     "mtime": 1796055509.6595283,
     "seen": 1796055784.499406,
     "ast_hash": "bbedd12eaed54e324a02b82f7177af49",
+    "semantic_hash": ""
+  },
+  "FotR/tests/test_pylom_fixes.py": {
+    "mtime": 1796056052.0512366,
+    "seen": 1796056321.074448,
+    "ast_hash": "af40f6c7f445a1b93954d2be5e66af3e",
     "semantic_hash": ""
   }
 }
