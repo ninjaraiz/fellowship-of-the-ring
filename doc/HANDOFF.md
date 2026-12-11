@@ -484,8 +484,8 @@ gravedad:
   `get_all_final_residuals`; `plot_all_final_residuals` tiene `exclude_residuals` con el mismo
   defecto que `update_converged_state` (ya no quita SA a mano), así que clasifican igual, y su
   `mode='absolute'` ya encuentra columnas; `plot_state_calculation` lleva la marca CI con su caso y
-  busca `<ci_name>.h5` según el script (`_case_ci_file`). Pendiente menor: en la rama 1-D,
-  `plot_all_final_residuals` vuelve antes de `print_non_converged` y no escribe el CSV.
+  busca `<ci_name>.h5` según el script (`_case_ci_file`). En la vista 1-D,
+  `print_non_converged` también escribe el CSV (ver «Figuras»).
 * ✅ `change_order_coord`: no reordenaba `Aux`, rechazaba permutaciones `ndarray`, copiaba todo
   `data_dict` y **no renumeraba los nodos de `Conec`** al permutar `NodeCoord` (salió al probar
   `create_pylom_mesh`). Arreglado; valida que las permutaciones lo sean.
