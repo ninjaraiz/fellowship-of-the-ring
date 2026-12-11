@@ -434,6 +434,25 @@ def test_queued_after_a_prepared_restart(tmp_path):
     assert s['status'] == 'running' and s['rows'] == 4 and s['stages'] == [1]
 
 
+def test_queued_with_the_ci_name_of_the_case_script(tmp_path):
+    # The case script reads 'inicio.h5': restart_stalled_cases renames the
+    # stage output to that name, and the monitor has to find it too.
+    text = log_text(two_stages(n1=15, max1=14), end=END)
+    path = make_case(tmp_path, text=text, files=['output_0.h5'])
+    with open(os.path.join(path, 'run_sst_v5.py'), 'w') as fh:
+        fh.write("stages = [0, 1]\nci_name = 'inicio'\n")
+    case = CodaCase(path)
+    assert _status(case) != 'queued' and case.summary()['ci_file'] is None
+
+    # ci.h5 is not the file this case reads.
+    open(os.path.join(path, 'ci.h5'), 'w').close()
+    assert _status(case) != 'queued' and case.summary()['ci'] is False
+
+    open(os.path.join(path, 'inicio.h5'), 'w').close()
+    assert _status(case) == 'queued'
+    assert case.summary()['ci'] is True and case.summary()['ci_file'] == 'inicio.h5'
+
+
 def test_summary_reads_run_sh_and_is_json_safe(tmp_path):
     path = make_case(tmp_path, text=log_text(two_stages()))
     case = CodaCase(path, info={'case_idx': 3, 'aoa': 4.3})

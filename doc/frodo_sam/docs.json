@@ -13547,7 +13547,7 @@
               "is_private": false,
               "doc": {
                 "summary": "Open a live web monitor that follows a list of cases while they run.",
-                "description": "Unlike ``plot_state_calculation``, which draws every case once, the\npage refreshes itself every ``interval`` seconds and shows one case\nat a time (with a table of all of them a key away): status, stage,\niteration against the limit, time per iteration, and each stop\ncriterion against its threshold. Its plot stacks the residual\nreductions, every integral (``CoefLift``, ``CoefDrag``…) with its\nCauchy window, and the CFL.\n\nEverything comes from the Slurm ``-out.txt`` log, the only file\nCODA writes while it runs (the ``.dat`` monitors appear at the end\nof each stage), so cases on another cluster sharing the file\nsystem can be followed too. See ``FotR.solver_tools.coda_log``.\n\nGive the cases with exactly one of ``cases``, ``subset`` or\n``query``.",
+                "description": "This is how cases are watched in FotR (``plot_state_calculation``,\na static matplotlib grid of the same logs, was removed on\n11/12/2026). The page refreshes itself every ``interval`` seconds and shows one case\nat a time (with a table of all of them a key away): status, stage,\niteration against the limit, time per iteration, and each stop\ncriterion against its threshold. Its plot stacks the residual\nreductions, every integral (``CoefLift``, ``CoefDrag``…) with its\nCauchy window, and the CFL.\n\nEverything comes from the Slurm ``-out.txt`` log, the only file\nCODA writes while it runs (the ``.dat`` monitors appear at the end\nof each stage), so cases on another cluster sharing the file\nsystem can be followed too. See ``FotR.solver_tools.coda_log``.\n\nGive the cases with exactly one of ``cases``, ``subset`` or\n``query``.",
                 "params": [
                   {
                     "name": "cases",
@@ -13614,7 +13614,7 @@
                 "text_sections": [
                   {
                     "title": "Notes",
-                    "text": "The server listens on 127.0.0.1 of the machine running Python.\nFrom VS Code with Remote-SSH the port is forwarded automatically\n(check the *Ports* panel); for a window of its own, open the URL\nwith ``brave --app=<url>`` (or chrome/chromium) on your computer.\nPlotly is loaded from cdnjs, so that browser needs internet.\n\nStatuses: ``pending`` (no log yet), ``queued`` (the last log\nended and the ``output_<stage>.h5`` of its last stage became\n``ci.h5``, as ``restart_stalled_cases`` leaves it), ``starting``,\n``running``, ``quiet``, ``finished``, ``limit`` (ended at the\niteration limit), ``diverged`` (NaN), ``cancelled`` and ``error``\n(non-empty ``-err.txt``).\n\nThe Cauchy check is ``max |x_i - x_k|`` over the current value and\nthe ``number of samples`` before it. It was deduced from the logs,\nand reproduces CODA's own ``Cauchy convergence achieved`` message\nat every iteration of the rans5 logs."
+                    "text": "The server listens on 127.0.0.1 of the machine running Python, so\nthe port has to be forwarded to your computer. VS Code with\nRemote-SSH does it by itself when the call runs in one of its\nnotebooks or terminals; otherwise open the *Ports* panel\n(``Ctrl+J``), *Forward a Port* with the port of ``mon.url`` and\nopen the forwarded address. Without VS Code:\n``ssh -L 8765:127.0.0.1:8765 <host>``. For a window of its own,\n``brave --app=<url>`` (or chrome/chromium) on your computer.\nPlotly is loaded from cdnjs, so that browser needs internet.\n\nStatuses: ``pending`` (no log yet), ``queued`` (the last log\nended and the ``output_<stage>.h5`` of its last stage became\n``<ci_name>.h5``, as ``restart_stalled_cases`` leaves it; the name\nis read from the case scripts, see\n:func:`FotR.solver_tools.coda_log.case_ci_file`), ``starting``,\n``running``, ``quiet``, ``finished``, ``limit`` (ended at the\niteration limit), ``diverged`` (NaN), ``cancelled`` and ``error``\n(non-empty ``-err.txt``).\n\nThe Cauchy check is ``max |x_i - x_k|`` over the current value and\nthe ``number of samples`` before it. It was deduced from the logs,\nand reproduces CODA's own ``Cauchy convergence achieved`` message\nat every iteration of the rans5 logs."
                   },
                   {
                     "title": "Examples",
@@ -13823,47 +13823,6 @@
                 "attributes": [],
                 "methods": [],
                 "text_sections": [],
-                "has_doc": true
-              }
-            },
-            {
-              "id": "CODAResiduals.plot_state_calculation",
-              "class": "CODAResiduals",
-              "name": "plot_state_calculation",
-              "signature": "plot_state_calculation(num_stages: int = 1, txt_from_end: int = 1, figsize: Optional[tuple] = None)",
-              "returns": "None",
-              "kind": "method",
-              "is_private": false,
-              "doc": {
-                "summary": "Plot one residual panel per simulation that has exactly ``num_stages`` completed stages, reading from the ``-out.txt`` log.",
-                "description": "Simulations are arranged in a two-column grid.  Each panel shows\ndensity, momentum and energy residuals on a log scale together with\na CFL sub-panel below, and says whether the case starts from an\ninitial condition: ``<ci_name>.h5`` in its folder, with ``ci_name``\nread from the case's run script (``'ci'`` if it does not set one).",
-                "params": [
-                  {
-                    "name": "num_stages",
-                    "type": "int",
-                    "desc": "Number of completed stages required for a simulation to be included. Default 1."
-                  },
-                  {
-                    "name": "txt_from_end",
-                    "type": "int",
-                    "desc": "Which ``-out.txt`` file to read (from the end of the sorted list). Default 1 (last file)."
-                  },
-                  {
-                    "name": "figsize",
-                    "type": "tuple or None",
-                    "desc": "Custom figure size. If None, uses ``(15, 6 × n_rows)``."
-                  }
-                ],
-                "returns": [],
-                "raises": [],
-                "attributes": [],
-                "methods": [],
-                "text_sections": [
-                  {
-                    "title": "Examples",
-                    "text": "::\n\n    db.residuals.plot_state_calculation(num_stages=2)"
-                  }
-                ],
                 "has_doc": true
               }
             },

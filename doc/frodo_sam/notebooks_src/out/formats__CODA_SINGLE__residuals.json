@@ -6,8 +6,8 @@
  ],
  "entry": {
   "intro": {
-   "es": "CODA_SINGLE usa **la misma clase de residuals que CODA** (`CODAResiduals`): los monitores `.dat` de cada carpeta no dependen de que la malla sea común o no. Aquí cada caso es una malla, así que estas herramientas responden a la pregunta previa a todo GCI: **¿convergió cada malla?** Las que lanzan o vigilan cálculos (`plot_state_calculation`, `restart_stalled_cases`, `monitor_cases`) se documentan en la pestaña CODA.",
-   "en": "CODA_SINGLE uses **the same residuals class as CODA** (`CODAResiduals`): each folder's `.dat` monitors do not care whether the mesh is shared. Here every case is one mesh, so these tools answer the question that comes before any GCI: **did each mesh converge?** Those that launch or watch runs (`plot_state_calculation`, `restart_stalled_cases`, `monitor_cases`) are documented in the CODA tab."
+   "es": "CODA_SINGLE usa **la misma clase de residuals que CODA** (`CODAResiduals`): los monitores `.dat` de cada carpeta no dependen de que la malla sea común o no. Aquí cada caso es una malla, así que estas herramientas responden a la pregunta previa a todo GCI: **¿convergió cada malla?** Las que lanzan o vigilan cálculos (`restart_stalled_cases`, `monitor_cases`) se documentan en la pestaña CODA.",
+   "en": "CODA_SINGLE uses **the same residuals class as CODA** (`CODAResiduals`): each folder's `.dat` monitors do not care whether the mesh is shared. Here every case is one mesh, so these tools answer the question that comes before any GCI: **did each mesh converge?** Those that launch or watch runs (`restart_stalled_cases`, `monitor_cases`) are documented in the CODA tab."
   },
   "datasets": [
    {
@@ -304,8 +304,8 @@
    {
     "t": "note",
     "x": {
-     "es": "`plot_state_calculation` (paneles leídos de los `-out.txt`), `restart_stalled_cases` (relanza casos atascados) y `monitor_cases` (monitor web en directo) funcionan igual en CODA_SINGLE; están documentados en la pestaña residuals de CODA.",
-     "en": "`plot_state_calculation` (panels read from the `-out.txt` logs), `restart_stalled_cases` (relaunches stalled cases) and `monitor_cases` (live web monitor) work the same in CODA_SINGLE; they are documented in CODA's residuals tab."
+     "es": "`restart_stalled_cases` (relanza casos atascados) y `monitor_cases` (la página web en directo con la que se ven los casos) funcionan igual en CODA_SINGLE; están documentados en la [pestaña residuals de CODA](#frodo/CODA/residuals).",
+     "en": "`restart_stalled_cases` (relaunches stalled cases) and `monitor_cases` (the live web page cases are looked at with) work the same in CODA_SINGLE; they are documented in [CODA's residuals tab](#frodo/CODA/residuals)."
     }
    }
   ]

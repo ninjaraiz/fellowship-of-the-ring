@@ -1827,41 +1827,6 @@
           },
           {
             "t": "method",
-            "name": "plot_state_calculation",
-            "x": {
-              "es": "Un panel de residuos por caso, sacado del log `-out.txt`.",
-              "en": "One residual panel per case, taken from the `-out.txt` log."
-            }
-          },
-          {
-            "t": "md",
-            "x": {
-              "es": "Dibuja todos los casos con exactamente `num_stages` stages terminados, dos por fila, con `get_df_residuals_from_txt`. Cada panel dice si el caso tiene condición inicial (`CI: Yes`), es decir, si se reinició: el fichero `<ci_name>.h5`, con el `ci_name` de su script (`ci.h5` si no lo fija). En rans5 los 280 casos tienen dos stages: para que la página sea corta, aquí se usa una copia de la base con solo dos casos en `sim_metadata`, uno normal y uno reiniciado.",
-              "en": "It draws every case with exactly `num_stages` finished stages, two per row, with `get_df_residuals_from_txt`. Each panel says whether the case has an initial condition (`CI: Yes`), that is, whether it was restarted: the file `<ci_name>.h5`, with the `ci_name` of its script (`ci.h5` if it sets none). In rans5 all 280 cases have two stages: to keep the page short, a copy of the database with only two cases in `sim_metadata` is used here, one normal and one restarted."
-            }
-          },
-          {
-            "t": "flow",
-            "in": [
-              "<caso>/*-out.txt",
-              "<caso>/ci.h5 ?"
-            ],
-            "op": "plot_state_calculation(num_stages)",
-            "out": [
-              "figura: un panel por caso"
-            ]
-          },
-          {
-            "t": "code",
-            "ds": "rans5",
-            "x": "dos = rans5.copy()\ndos.sim_metadata = {k: dos.sim_metadata[k] for k in ('aoa_0.0222_mach_1.3858', 'aoa_0.1003_mach_0.9233')}\ndos.residuals.plot_state_calculation(num_stages=2, figsize=(9, 4))"
-          },
-          {
-            "t": "img",
-            "src": "img/CODA_residuals/06.png"
-          },
-          {
-            "t": "method",
             "name": "restart_stalled_cases",
             "x": {
               "es": "Prepara (y si se pide, relanza) los casos cuyo último stage se atascó.",
@@ -1907,15 +1872,290 @@
             "t": "method",
             "name": "monitor_cases",
             "x": {
-              "es": "Una página web en directo que sigue una lista de casos mientras corren.",
-              "en": "A live web page that follows a list of cases while they run."
+              "es": "Una página web en directo que sigue una lista de casos mientras corren. Es **la forma de ver los casos** de una campaña CODA.",
+              "en": "A live web page that follows a list of cases while they run. It is **the way to look at the cases** of a CODA campaign."
             }
           },
           {
             "t": "md",
             "x": {
-              "es": "Arranca un servidor pequeño en un proceso aparte (127.0.0.1) que relee el `-out.txt` de cada caso cada `interval` segundos. La página enseña estado, stage, iteración frente al límite, s/iteración y cada criterio de parada frente a su umbral. Los casos se dan con uno de `cases`, `subset` o `query`. Aquí se arranca con `port=0` (puerto libre), se pide su resumen JSON (`/api/summary`) y se para en la misma celda.",
-              "en": "It starts a small server in a separate process (127.0.0.1) that re-reads the `-out.txt` of every case every `interval` seconds. The page shows status, stage, iteration against the limit, s/iteration and each stop criterion against its threshold. Cases are given with one of `cases`, `subset` or `query`. Here it is started with `port=0` (a free port), its JSON summary (`/api/summary`) is requested and it is stopped in the same cell."
+              "es": "¿Quieres saber cómo va una campaña sin abrir cuarenta `-out.txt` a mano? Esto. Arranca un servidor pequeño en un proceso aparte, que relee el log de Slurm de cada caso cada 5 s, y te da una página para el navegador: un caso cada vez, con su estado, sus criterios de parada y sus gráficas, y una tabla con todos. Sustituye a `plot_state_calculation`, que pintaba los mismos logs en una rejilla de matplotlib estática y se retiró el 11/12/2026. Funciona igual con casos que corren (en flexo o donde sea, mientras la carpeta se vea desde aquí) que con casos terminados.",
+              "en": "Want to know how a campaign is doing without opening forty `-out.txt` files by hand? This. It starts a small server in a separate process that re-reads the Slurm log of every case every 5 s, and gives you a page for the browser: one case at a time, with its status, its stop criteria and its plots, and a table of all of them. It replaces `plot_state_calculation`, which drew the same logs in a static matplotlib grid and was removed on 11/12/2026. It works the same with running cases (on flexo or anywhere else, as long as the folder is visible from here) and with finished ones."
+            }
+          },
+          {
+            "t": "md",
+            "x": {
+              "es": "**1. Lanzarlo.** Los casos se eligen con uno solo de `cases` (números `case_idx`, nombres de carpeta, un DataFrame filtrado de `df_cases` o `'all'`), `subset` (un subconjunto de `define_subset`) o `query` (una consulta sobre `df_cases`). La llamada vuelve enseguida: el servidor sigue vivo aunque cierres el notebook.",
+              "en": "**1. Start it.** Cases are picked with exactly one of `cases` (`case_idx` numbers, folder names, a filtered `df_cases` DataFrame or `'all'`), `subset` (a subset from `define_subset`) or `query` (a query on `df_cases`). The call returns at once: the server stays alive even if you close the notebook."
+            }
+          },
+          {
+            "t": "code",
+            "ds": "rans5",
+            "x": "mon = rans5.residuals.monitor_cases([219, 228, 243])         # case_idx o carpetas\n# mon = rans5.residuals.monitor_cases(query='mach > 0.78 and aoa > 4')\n# mon = rans5.residuals.monitor_cases('all')\nmon            # <CODA monitor http://127.0.0.1:8765/ pid=... running>"
+          },
+          {
+            "t": "md",
+            "x": {
+              "es": "**2. Abrirlo en tu navegador.** El servidor escucha en `127.0.0.1` de nibbler, así que hay que reenviar el puerto a tu PC. Si lanzaste la celda desde un notebook o una terminal de VS Code, normalmente lo hace solo; si no:",
+              "en": "**2. Open it in your browser.** The server listens on nibbler's `127.0.0.1`, so the port has to be forwarded to your computer. If you ran the cell from a VS Code notebook or terminal, it usually happens by itself; if not:"
+            }
+          },
+          {
+            "t": "table",
+            "head": [
+              {
+                "es": "paso",
+                "en": "step"
+              },
+              {
+                "es": "qué hacer",
+                "en": "what to do"
+              }
+            ],
+            "rows": [
+              [
+                {
+                  "es": "**a**",
+                  "en": "**a**"
+                },
+                {
+                  "es": "Comprueba que abajo a la izquierda de VS Code pone `SSH: nibbler`.",
+                  "en": "Check that the bottom left of VS Code says `SSH: nibbler`."
+                }
+              ],
+              [
+                {
+                  "es": "**b**",
+                  "en": "**b**"
+                },
+                {
+                  "es": "`Ctrl+J` y pestaña **PUERTOS** (**PORTS**), junto a TERMINAL. Si no sale: `Ctrl+Shift+P` → *Focus on Ports View*.",
+                  "en": "`Ctrl+J` and the **PORTS** tab, next to TERMINAL. Not there: `Ctrl+Shift+P` → *Focus on Ports View*."
+                }
+              ],
+              [
+                {
+                  "es": "**c**",
+                  "en": "**c**"
+                },
+                {
+                  "es": "Si `8765` (el puerto de `mon.url`) no está en la lista: **Reenviar un puerto** (*Forward a Port*), `8765`, Enter.",
+                  "en": "If `8765` (the port of `mon.url`) is not listed: **Forward a Port**, `8765`, Enter."
+                }
+              ],
+              [
+                {
+                  "es": "**d**",
+                  "en": "**d**"
+                },
+                {
+                  "es": "`Ctrl+clic` en la **Dirección reenviada** (*Forwarded Address*), normalmente `http://localhost:8765/`. Necesita internet en tu PC (carga Plotly).",
+                  "en": "`Ctrl+click` the **Forwarded Address**, usually `http://localhost:8765/`. It needs internet on your computer (it loads Plotly)."
+                }
+              ]
+            ]
+          },
+          {
+            "t": "md",
+            "x": {
+              "es": "¿No carga? Lo que suele pasar (servidor apagado, otro puerto en nibbler o en tu PC) y cómo hacerlo sin VS Code está al final de la [guía de FRODO](#frodo/_guide). Para una ventana propia, sin pestañas: `brave --app=http://localhost:8765/`.",
+              "en": "Does not load? The usual reasons (server stopped, another port on nibbler or on your computer) and how to do it without VS Code are at the end of the [FRODO guide](#frodo/_guide). For a window of its own, without tabs: `brave --app=http://localhost:8765/`."
+            }
+          },
+          {
+            "t": "md",
+            "x": {
+              "es": "**3. Leer la página.** Así se ve un caso de rans5 que llegó al límite de iteraciones sin cumplir los residuos:",
+              "en": "**3. Read the page.** This is a rans5 case that hit the iteration limit without meeting the residual criteria:"
+            }
+          },
+          {
+            "t": "img",
+            "src": "img/coda_monitor/caso.png",
+            "alt": {
+              "es": "Monitor de CODA: vista de un caso",
+              "en": "CODA monitor: one case"
+            }
+          },
+          {
+            "t": "table",
+            "head": [
+              {
+                "es": "zona",
+                "en": "area"
+              },
+              {
+                "es": "qué dice",
+                "en": "what it says"
+              }
+            ],
+            "rows": [
+              [
+                {
+                  "es": "**barra de arriba**",
+                  "en": "**top bar**"
+                },
+                {
+                  "es": "‹ › o el desplegable cambian de caso; **Tabla** pasa a la vista de todos.",
+                  "en": "‹ › or the drop-down change case; **Table** switches to the view of all."
+                }
+              ],
+              [
+                {
+                  "es": "**cabecera**",
+                  "en": "**header**"
+                },
+                {
+                  "es": "estado (en color), stage, iteración frente al límite, s/iteración, tiempo hasta el límite, tiempo transcurrido, última escritura, job y nodo, y si arrancó de una condición inicial (`<ci_name>.h5`) o de corriente libre.",
+                  "en": "status (coloured), stage, iteration against the limit, s/iteration, time to the limit, elapsed time, last write, job and node, and whether it started from an initial condition (`<ci_name>.h5`) or from free stream."
+                }
+              ],
+              [
+                {
+                  "es": "**chips**",
+                  "en": "**chips**"
+                },
+                {
+                  "es": "un criterio de parada cada uno, valor / umbral: ✓ verde si se cumple, ✗ si no. Los `Δ` son los de Cauchy. El gris dice si los residuos se estancaron.",
+                  "en": "one stop criterion each, value / threshold: green ✓ if met, ✗ if not. The `Δ` ones are Cauchy. The grey one says whether the residuals stagnated."
+                }
+              ],
+              [
+                {
+                  "es": "**stage**",
+                  "en": "**stage**"
+                },
+                {
+                  "es": "elige el stage de las gráficas y de los chips.",
+                  "en": "picks the stage of the plots and chips."
+                }
+              ],
+              [
+                {
+                  "es": "**gráficas**",
+                  "en": "**plots**"
+                },
+                {
+                  "es": "residuos relativos con su umbral (línea discontinua); un panel por coeficiente, con la ventana de Cauchy sombreada (**coef.:** alterna entre el tramo final y la serie entera); y la CFL.",
+                  "en": "relative residuals with their threshold (dashed line); one panel per coefficient, with the Cauchy window shaded (**coef.:** toggles between the final stretch and the whole series); and the CFL."
+                }
+              ]
+            ]
+          },
+          {
+            "t": "md",
+            "x": {
+              "es": "La tecla `t` (o el botón **Tabla**) enseña todos los casos a la vez; las flechas ← → cambian de caso. Un clic en una fila abre ese caso.",
+              "en": "The `t` key (or the **Table** button) shows every case at once; the ← → arrows change case. A click on a row opens that case."
+            }
+          },
+          {
+            "t": "img",
+            "src": "img/coda_monitor/tabla.png",
+            "alt": {
+              "es": "Monitor de CODA: tabla de casos",
+              "en": "CODA monitor: table of cases"
+            }
+          },
+          {
+            "t": "table",
+            "head": [
+              {
+                "es": "estado",
+                "en": "status"
+              },
+              {
+                "es": "qué significa",
+                "en": "what it means"
+              }
+            ],
+            "rows": [
+              [
+                {
+                  "es": "○ sin log",
+                  "en": "○ no log"
+                },
+                {
+                  "es": "todavía no hay `-out.txt` (el job no ha empezado).",
+                  "en": "no `-out.txt` yet (the job has not started)."
+                }
+              ],
+              [
+                {
+                  "es": "◌ relanzado, en cola",
+                  "en": "◌ restarted, queued"
+                },
+                {
+                  "es": "el último log acabó y la salida de su stage ya es `<ci_name>.h5`: `restart_stalled_cases` lo dejó listo y el job nuevo aún no escribe.",
+                  "en": "the last log ended and its stage output is already `<ci_name>.h5`: `restart_stalled_cases` prepared it and the new job has not written yet."
+                }
+              ],
+              [
+                {
+                  "es": "▷ arrancando · ▶ corriendo",
+                  "en": "▷ starting · ▶ running"
+                },
+                {
+                  "es": "hay log; con iteraciones, corriendo.",
+                  "en": "there is a log; with iterations, running."
+                }
+              ],
+              [
+                {
+                  "es": "… sin señales",
+                  "en": "… quiet"
+                },
+                {
+                  "es": "más de 15 min (`stale_after`) sin escribir: ¿colgado, o el nodo se cayó?",
+                  "en": "more than 15 min (`stale_after`) without writing: hung, or the node died?"
+                }
+              ],
+              [
+                {
+                  "es": "✓ terminado",
+                  "en": "✓ finished"
+                },
+                {
+                  "es": "acabó cumpliendo los criterios.",
+                  "en": "ended meeting the criteria."
+                }
+              ],
+              [
+                {
+                  "es": "⚠ límite de iteraciones",
+                  "en": "⚠ iteration limit"
+                },
+                {
+                  "es": "acabó en el máximo de iteraciones sin cumplirlos.",
+                  "en": "ended at the iteration limit without meeting them."
+                }
+              ],
+              [
+                {
+                  "es": "✗ NaN · cancelado · error",
+                  "en": "✗ NaN · cancelled · error"
+                },
+                {
+                  "es": "divergió, Slurm lo canceló, o acabó con el `-err.txt` no vacío.",
+                  "en": "diverged, Slurm cancelled it, or it ended with a non-empty `-err.txt`."
+                }
+              ]
+            ]
+          },
+          {
+            "t": "note",
+            "x": {
+              "es": "Todo se deduce de los ficheros: el monitor no habla con Slurm (desde nibbler no se ve el de flexo). El servidor se para solo a los 30 minutos sin la página abierta (`idle_timeout`); para pararlo antes, `mon.stop()` o `kill <pid>`.",
+              "en": "Everything is worked out from the files: the monitor does not talk to Slurm (flexo's cannot be seen from nibbler). The server stops by itself 30 minutes after the page was closed (`idle_timeout`); to stop it earlier, `mon.stop()` or `kill <pid>`."
+            }
+          },
+          {
+            "t": "md",
+            "x": {
+              "es": "**Sin navegador.** Lo que enseña la página también se puede pedir en JSON (`/api/summary`). Aquí se arranca con `port=0` (puerto libre), se lee el resumen y se para en la misma celda.",
+              "en": "**Without a browser.** What the page shows can also be requested as JSON (`/api/summary`). Here it is started with `port=0` (a free port), the summary is read and it is stopped in the same cell."
             }
           },
           {
@@ -1936,20 +2176,13 @@
           },
           {
             "t": "out",
-            "x": "<CODA monitor http://127.0.0.1:41273/ pid=733873 stopped>\naoa_1.5456_mach_1.4895  finished  stage 1  it 6412/10000  2.14 s/it  ci=False\n   MomentumResidual                 9.99e-06 < 1e-05  True\n   EnergyStagnationDensityResidual  6.90e-06 < 1e-05  True\n   Cauchy CoefLift                  1.15e-04 < 0.001  True\n   Cauchy CoefDrag                  6.41e-05 < 0.0001  True\n   Cauchy CoefMomentY               3.15e-05 < 0.001  True\naoa_3.8554_mach_1.4882  finished  stage 1  it 6644/10000  2.13 s/it  ci=False\n   MomentumResidual                 9.97e-06 < 1e-05  True\n   EnergyStagnationDensityResidual  8.68e-06 < 1e-05  True\n   Cauchy CoefLift                  1.23e-04 < 0.001  True\n   Cauchy CoefDrag                  4.06e-05 < 0.0001  True\n   Cauchy CoefMomentY               2.72e-05 < 0.001  True"
+            "x": "<CODA monitor http://127.0.0.1:42733/ pid=1859088 stopped>\naoa_1.5456_mach_1.4895  finished  stage 1  it 6412/10000  2.14 s/it  ci=False\n   MomentumResidual                 9.99e-06 < 1e-05  True\n   EnergyStagnationDensityResidual  6.90e-06 < 1e-05  True\n   Cauchy CoefLift                  1.15e-04 < 0.001  True\n   Cauchy CoefDrag                  6.41e-05 < 0.0001  True\n   Cauchy CoefMomentY               3.15e-05 < 0.001  True\naoa_3.8554_mach_1.4882  finished  stage 1  it 6644/10000  2.13 s/it  ci=False\n   MomentumResidual                 9.97e-06 < 1e-05  True\n   EnergyStagnationDensityResidual  8.68e-06 < 1e-05  True\n   Cauchy CoefLift                  1.23e-04 < 0.001  True\n   Cauchy CoefDrag                  4.06e-05 < 0.0001  True\n   Cauchy CoefMomentY               2.72e-05 < 0.001  True"
           },
           {
             "t": "md",
             "x": {
               "es": "Es lo mismo que enseña la página para cada caso. El criterio de Cauchy es `max |x_i − x_actual|` sobre las últimas `samples` iteraciones (aquí 1000). En los dos casos, al terminar, se cumplían todos los criterios del stage 1, muy antes del límite de 10 000 iteraciones.",
               "en": "It is the same the page shows for each case. The Cauchy criterion is `max |x_i − x_current|` over the last `samples` iterations (1000 here). In both cases, when they ended, every stage 1 criterion was met, well before the 10,000 iteration limit."
-            }
-          },
-          {
-            "t": "md",
-            "x": {
-              "es": "Para mirar la página tú, lánzalo sin `port=0` ni `stop()`: `mon = db.residuals.monitor_cases([219, 228])` y sigue vivo hasta 30 minutos después de cerrar la página. Para abrirla desde VS Code: `Ctrl+J`, pestaña **PUERTOS** (**PORTS**), **Reenviar un puerto** con el `8765` si no está ya, y `Ctrl+clic` en la dirección reenviada. Paso a paso, con lo que hacer si no carga, al final de la [guía de FRODO](#frodo/_guide).",
-              "en": "To look at the page yourself, start it without `port=0` or `stop()`: `mon = db.residuals.monitor_cases([219, 228])` stays alive until 30 minutes after the page is closed. To open it from VS Code: `Ctrl+J`, **PORTS** tab, **Forward a Port** with `8765` if it is not there yet, and `Ctrl+click` the forwarded address. Step by step, with what to do when it does not load, at the end of the [FRODO guide](#frodo/_guide)."
             }
           }
         ]
@@ -3035,8 +3268,8 @@
       },
       "residuals": {
         "intro": {
-          "es": "CODA_SINGLE usa **la misma clase de residuals que CODA** (`CODAResiduals`): los monitores `.dat` de cada carpeta no dependen de que la malla sea común o no. Aquí cada caso es una malla, así que estas herramientas responden a la pregunta previa a todo GCI: **¿convergió cada malla?** Las que lanzan o vigilan cálculos (`plot_state_calculation`, `restart_stalled_cases`, `monitor_cases`) se documentan en la pestaña CODA.",
-          "en": "CODA_SINGLE uses **the same residuals class as CODA** (`CODAResiduals`): each folder's `.dat` monitors do not care whether the mesh is shared. Here every case is one mesh, so these tools answer the question that comes before any GCI: **did each mesh converge?** Those that launch or watch runs (`plot_state_calculation`, `restart_stalled_cases`, `monitor_cases`) are documented in the CODA tab."
+          "es": "CODA_SINGLE usa **la misma clase de residuals que CODA** (`CODAResiduals`): los monitores `.dat` de cada carpeta no dependen de que la malla sea común o no. Aquí cada caso es una malla, así que estas herramientas responden a la pregunta previa a todo GCI: **¿convergió cada malla?** Las que lanzan o vigilan cálculos (`restart_stalled_cases`, `monitor_cases`) se documentan en la pestaña CODA.",
+          "en": "CODA_SINGLE uses **the same residuals class as CODA** (`CODAResiduals`): each folder's `.dat` monitors do not care whether the mesh is shared. Here every case is one mesh, so these tools answer the question that comes before any GCI: **did each mesh converge?** Those that launch or watch runs (`restart_stalled_cases`, `monitor_cases`) are documented in the CODA tab."
         },
         "datasets": [
           {
@@ -3333,8 +3566,8 @@
           {
             "t": "note",
             "x": {
-              "es": "`plot_state_calculation` (paneles leídos de los `-out.txt`), `restart_stalled_cases` (relanza casos atascados) y `monitor_cases` (monitor web en directo) funcionan igual en CODA_SINGLE; están documentados en la pestaña residuals de CODA.",
-              "en": "`plot_state_calculation` (panels read from the `-out.txt` logs), `restart_stalled_cases` (relaunches stalled cases) and `monitor_cases` (live web monitor) work the same in CODA_SINGLE; they are documented in CODA's residuals tab."
+              "es": "`restart_stalled_cases` (relanza casos atascados) y `monitor_cases` (la página web en directo con la que se ven los casos) funcionan igual en CODA_SINGLE; están documentados en la [pestaña residuals de CODA](#frodo/CODA/residuals).",
+              "en": "`restart_stalled_cases` (relaunches stalled cases) and `monitor_cases` (the live web page cases are looked at with) work the same in CODA_SINGLE; they are documented in [CODA's residuals tab](#frodo/CODA/residuals)."
             }
           }
         ]

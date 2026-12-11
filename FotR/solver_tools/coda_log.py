@@ -60,7 +60,7 @@ __all__ = ['STATUSES', 'find_logs', 'CodaLog', 'CodaCase']
 STATUSES = (
     'loading',    # not read yet
     'pending',    # no log in the folder
-    'queued',     # last log ended and its stage output became ci.h5 (restart)
+    'queued',     # last log ended and its stage output became <ci_name>.h5 (restart)
     'starting',   # log growing, no iteration yet
     'running',
     'quiet',      # no write for longer than ``stale_after``
@@ -170,6 +170,64 @@ def find_logs(case_dir: str, suffix: str = '-out.txt') -> list:
         return (1, 0, mtime)
 
     return [os.path.join(case_dir, n) for n in sorted(names, key=key)]
+
+
+_RE_CI_NAME = re.compile(r"^ci_name\s*=\s*[\"']([^\"']+)[\"']", re.MULTILINE)
+
+
+def case_ci_file(case_dir: str) -> str:
+    """Path of the initial-condition file a case would read.
+
+    It is ``<ci_name>.h5``, with ``ci_name`` taken from the first ``.py`` of
+    the folder (in name order) that assigns it at the start of a line, the
+    same assignment ``CODAResiduals.restart_stalled_cases`` reads when it
+    renames ``output_<s>.h5``; ``ci.h5`` if no script sets one. The file
+    does not have to exist.
+
+    Parameters
+    ----------
+    case_dir : str
+        Case folder.
+
+    Returns
+    -------
+    str
+        Full path of ``<ci_name>.h5``.
+
+    Examples
+    --------
+    ::
+
+        os.path.isfile(case_ci_file('outputs/aoa_4.3363_mach_0.7247'))
+    """
+    try:
+        scripts = sorted(f for f in os.listdir(case_dir) if f.endswith('.py'))
+    except OSError:
+        scripts = []
+    for fname in scripts:
+        try:
+            with open(os.path.join(case_dir, fname), errors='replace') as fh:
+                m = _RE_CI_NAME.search(fh.read())
+        except OSError:
+            continue
+        if m:
+            return os.path.join(case_dir, f"{m.group(1)}.h5")
+    return os.path.join(case_dir, 'ci.h5')
+
+
+def _py_signature(case_dir: str) -> tuple:
+    """(name, mtime) of the ``.py`` files of a folder, to notice edits."""
+    try:
+        names = sorted(f for f in os.listdir(case_dir) if f.endswith('.py'))
+    except OSError:
+        return ()
+    sig = []
+    for n in names:
+        try:
+            sig.append((n, os.path.getmtime(os.path.join(case_dir, n))))
+        except OSError:
+            pass
+    return tuple(sig)
 
 
 class CodaLog:
@@ -579,6 +637,8 @@ class CodaCase:
         self._sbatch: dict = {}
         self._run_sh_mtime: Optional[float] = None
         self._ci = False
+        self._py_sig: Optional[tuple] = None
+        self._ci_path = os.path.join(path, 'ci.h5')
         self._restart_prepared = False
 
     @property
@@ -634,9 +694,15 @@ class CodaCase:
             if mtime is not None:
                 with open(run_sh, errors='replace') as fh:
                     self._sbatch = dict(_RE_SBATCH.findall(fh.read()))
-        self._ci = os.path.isfile(os.path.join(self.path, 'ci.h5'))
+        # <ci_name>.h5 comes from the case scripts; a restart may rewrite
+        # them, so the name is looked up again when a .py changes.
+        sig = _py_signature(self.path)
+        if sig != self._py_sig:
+            self._py_sig = sig
+            self._ci_path = case_ci_file(self.path)
+        self._ci = os.path.isfile(self._ci_path)
         # restart_stalled_cases (or the manual procedure) renames the
-        # output_<s>.h5 of the stage that stalled to ci.h5: the last log is
+        # output_<s>.h5 of the stage that stalled to <ci_name>.h5: the last log is
         # over and the next job has not written its own yet.
         self._restart_prepared = bool(
             self._ci and self.log is not None and self.log.ended is not None
@@ -716,8 +782,9 @@ class CodaCase:
             write), ``elapsed``, ``sec_per_iter`` and ``rate_source``,
             ``eta`` (seconds to the iteration limit, an upper bound),
             ``checks`` (:meth:`CodaLog.checks` per stage, keys as str),
-            ``initial_residual``, ``ci``, ``job_id``, ``node``, ``ntasks``,
-            ``err_bytes`` and ``has_nan``.
+            ``initial_residual``, ``ci`` (whether :func:`case_ci_file`
+            exists) and ``ci_file`` (its name, or None), ``job_id``,
+            ``node``, ``ntasks``, ``err_bytes`` and ``has_nan``.
         """
         now = time.time() if now is None else now
         log = self.log
@@ -728,6 +795,7 @@ class CodaCase:
             'max_iterations': None, 'rows': 0, 'age': None, 'elapsed': None,
             'sec_per_iter': None, 'rate_source': None, 'eta': None,
             'checks': {}, 'initial_residual': {}, 'ci': self._ci,
+            'ci_file': os.path.basename(self._ci_path) if self._ci else None,
             'job_id': None, 'node': self._sbatch.get('nodelist'),
             'ntasks': self._sbatch.get('ntasks'), 'err_bytes': self._err_size,
             'has_nan': False,

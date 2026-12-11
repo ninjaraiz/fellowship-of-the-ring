@@ -279,7 +279,7 @@ function renderSingle(s, c) {
     ['transcurrido', fmtDur(s.elapsed)],
     ['última escritura', s.age === null ? '—' : `hace ${fmtDur(s.age)}`],
     ['job · nodo', `${s.job_id || '—'} · ${s.node || '—'}${s.ntasks ? ' ×' + s.ntasks : ''}`],
-    ['condición inicial', s.ci ? 'ci.h5' : 'corriente libre'],
+    ['condición inicial', s.ci ? (s.ci_file || 'ci.h5') : 'corriente libre'],
   ];
   if (s.err_bytes) meta.push(['-err.txt', `${s.err_bytes} B`]);
   const box = $('meta');

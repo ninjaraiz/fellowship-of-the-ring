@@ -1264,8 +1264,9 @@ class CODAResiduals(BaseResiduals):
         """
         Open a live web monitor that follows a list of cases while they run.
 
-        Unlike ``plot_state_calculation``, which draws every case once, the
-        page refreshes itself every ``interval`` seconds and shows one case
+        This is how cases are watched in FotR (``plot_state_calculation``,
+        a static matplotlib grid of the same logs, was removed on
+        11/12/2026). The page refreshes itself every ``interval`` seconds and shows one case
         at a time (with a table of all of them a key away): status, stage,
         iteration against the limit, time per iteration, and each stop
         criterion against its threshold. Its plot stacks the residual
@@ -1325,15 +1326,21 @@ class CODAResiduals(BaseResiduals):
 
         Notes
         -----
-        The server listens on 127.0.0.1 of the machine running Python.
-        From VS Code with Remote-SSH the port is forwarded automatically
-        (check the *Ports* panel); for a window of its own, open the URL
-        with ``brave --app=<url>`` (or chrome/chromium) on your computer.
+        The server listens on 127.0.0.1 of the machine running Python, so
+        the port has to be forwarded to your computer. VS Code with
+        Remote-SSH does it by itself when the call runs in one of its
+        notebooks or terminals; otherwise open the *Ports* panel
+        (``Ctrl+J``), *Forward a Port* with the port of ``mon.url`` and
+        open the forwarded address. Without VS Code:
+        ``ssh -L 8765:127.0.0.1:8765 <host>``. For a window of its own,
+        ``brave --app=<url>`` (or chrome/chromium) on your computer.
         Plotly is loaded from cdnjs, so that browser needs internet.
 
         Statuses: ``pending`` (no log yet), ``queued`` (the last log
         ended and the ``output_<stage>.h5`` of its last stage became
-        ``ci.h5``, as ``restart_stalled_cases`` leaves it), ``starting``,
+        ``<ci_name>.h5``, as ``restart_stalled_cases`` leaves it; the name
+        is read from the case scripts, see
+        :func:`FotR.solver_tools.coda_log.case_ci_file`), ``starting``,
         ``running``, ``quiet``, ``finished``, ``limit`` (ended at the
         iteration limit), ``diverged`` (NaN), ``cancelled`` and ``error``
         (non-empty ``-err.txt``).
@@ -1790,107 +1797,6 @@ class CODAResiduals(BaseResiduals):
                 " ".join(f"{row[col]:.2E}" for col in columns),
             )
 
-    def plot_state_calculation(
-        self,
-        num_stages: int = 1,
-        txt_from_end: int = 1,
-        figsize: Optional[tuple] = None,
-    ) -> None:
-        """
-        Plot one residual panel per simulation that has exactly
-        ``num_stages`` completed stages, reading from the ``-out.txt`` log.
-
-        Simulations are arranged in a two-column grid.  Each panel shows
-        density, momentum and energy residuals on a log scale together with
-        a CFL sub-panel below, and says whether the case starts from an
-        initial condition: ``<ci_name>.h5`` in its folder, with ``ci_name``
-        read from the case's run script (``'ci'`` if it does not set one).
-
-        Parameters
-        ----------
-        num_stages : int
-            Number of completed stages required for a simulation to be
-            included. Default 1.
-        txt_from_end : int
-            Which ``-out.txt`` file to read (from the end of the sorted
-            list). Default 1 (last file).
-        figsize : tuple or None
-            Custom figure size. If None, uses ``(15, 6 × n_rows)``.
-
-        Examples
-        --------
-        ::
-
-            db.residuals.plot_state_calculation(num_stages=2)
-        """
-        # (name, residuals, has_initial_condition): the CI flag travels with
-        # its case, so cases without a log cannot shift the labels.
-        data_to_plot = []
-        for name, case in self.db.sim_metadata.items():
-            if len(case['stages']) == num_stages:
-                has_ci = os.path.exists(_case_ci_file(case['path']))
-                df = CODAResiduals.get_df_residuals_from_txt(
-                    case_path=case['path'],
-                    verbose=False,
-                    txt_from_end=txt_from_end,
-                )
-                if df is not None:
-                    data_to_plot.append((name, df, has_ci))
-                else:
-                    warnings.warn(
-                        f"Case '{name}' has not started yet.",
-                        UserWarning,
-                    )
-
-        if not data_to_plot:
-            warnings.warn(
-                "No data found for the specified criteria.",
-                UserWarning,
-            )
-            return
-
-        ncols = 2 if len(data_to_plot) > 1 else 1
-        nrows = (len(data_to_plot) + 1) // 2
-        if figsize is None:
-            figsize = (15, 6 * nrows)
-
-        fig, ax = plt.subplots(nrows, ncols, figsize=figsize, squeeze=False)
-        ax_flat = ax.flatten()
-
-        for i, (name, df_txt, has_ci) in enumerate(data_to_plot):
-            cur = ax_flat[i]
-            for res, color in zip(
-                df_txt.columns.tolist()[2:], ['blue', 'orange', 'green']
-            ):
-                cur.scatter(df_txt['iters'], df_txt[res],
-                            color=color, label=res, s=1.5)
-            cur.set_yscale('log')
-            cur.set(title=name, ylabel="Residuals")
-            cur.grid(which='both', linestyle='-', linewidth=0.5, alpha=0.3)
-            cur.legend(loc='upper right', fontsize='small', markerscale=4)
-            cur.text(0.05, 0.05, f"CI: {'Yes' if has_ci else 'No'}",
-                     transform=cur.transAxes, fontsize=10, verticalalignment='top',
-                        horizontalalignment='right', bbox=dict(boxstyle='round', facecolor='white', alpha=0.5))
-            cur.tick_params(labelbottom=False)
-
-            from mpl_toolkits.axes_grid1 import make_axes_locatable   # deferred
-            divider = make_axes_locatable(cur)
-            ax_cfl  = divider.append_axes(
-                "bottom", size="35%", pad=0.1, sharex=cur
-            )
-            if 'cfl' in df_txt.columns:
-                ax_cfl.scatter(df_txt['iters'], df_txt['cfl'],
-                               color='black', s=1.5)
-            ax_cfl.set(ylabel="CFL", xlabel="Iterations")
-            ax_cfl.set_yscale('log')
-            ax_cfl.grid(which='both', linestyle='-', linewidth=0.5, alpha=0.3)
-
-        for j in range(i + 1, len(ax_flat)):
-            ax_flat[j].axis('off')
-
-        plt.tight_layout()
-        plt.show()
-
     # =========================================================================
     # Private helpers
     # =========================================================================
@@ -2226,26 +2132,6 @@ def _stage_label(stage) -> str:
         return str(int(f)) if f.is_integer() else str(stage)
     except (TypeError, ValueError):
         return str(stage)
-
-
-def _case_ci_file(case_dir: str) -> str:
-    """Path of the initial-condition file a case would read: ``<ci_name>.h5``,
-    with ``ci_name`` taken from the first ``.py`` of the folder that sets it
-    (the same assignment :func:`_restart_script_text` reads), else ``ci``."""
-    pattern = re.compile(r"^ci_name\s*=\s*[\"']([^\"']+)[\"']", re.MULTILINE)
-    try:
-        scripts = sorted(f for f in os.listdir(case_dir) if f.endswith('.py'))
-    except OSError:
-        scripts = []
-    for fname in scripts:
-        try:
-            with open(os.path.join(case_dir, fname)) as fh:
-                m = pattern.search(fh.read())
-        except OSError:
-            continue
-        if m:
-            return os.path.join(case_dir, f"{m.group(1)}.h5")
-    return os.path.join(case_dir, 'ci.h5')
 
 
 def _restart_script_text(text: str, stage: int) -> Tuple[str, list, str]:

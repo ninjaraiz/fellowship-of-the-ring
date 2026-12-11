@@ -9,8 +9,9 @@ Fixes of 30/11/2026 in ``CODAResiduals`` (HANDOFF §14):
 * ``plot_all_final_residuals`` dropped the SA residual by hand while
   ``update_converged_state`` kept it, so they disagreed on which cases had
   converged; ``mode="absolute"`` matched no column;
-* ``plot_state_calculation`` kept the CI flags in a list that did not skip
-  cases without a log, and only looked for ``ci.h5``.
+* ``plot_state_calculation`` only looked for ``ci.h5``. The method was
+  removed on 11/12/2026 (the live monitor replaces it); the lookup of
+  ``<ci_name>.h5`` lives on in ``coda_log.case_ci_file``.
 """
 
 import os
@@ -25,7 +26,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from FotR.characters.residuals.coda import CODAResiduals, _case_ci_file
+from FotR.characters.residuals.coda import CODAResiduals
+from FotR.solver_tools.coda_log import case_ci_file
 
 def _write_monitor(path, columns, rows):
     with open(path, "w") as fh:
@@ -106,9 +108,14 @@ def test_plot_absolute_mode_finds_the_unsuffixed_columns(res, tmp_path):
 def test_ci_file_follows_the_run_script(tmp_path):
     case = tmp_path / "c"
     case.mkdir()
-    assert _case_ci_file(str(case)) == str(case / "ci.h5")
+    assert case_ci_file(str(case)) == str(case / "ci.h5")
     (case / "run.py").write_text("x = 1\nci_name = 'inicio'\n")
-    assert _case_ci_file(str(case)) == str(case / "inicio.h5")
+    assert case_ci_file(str(case)) == str(case / "inicio.h5")
+
+
+def test_plot_state_calculation_is_gone():
+    # Replaced by monitor_cases (11/12/2026).
+    assert not hasattr(CODAResiduals, "plot_state_calculation")
 
 
 def test_print_non_converged_in_the_1d_view(res, tmp_path):

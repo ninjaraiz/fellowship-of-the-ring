@@ -145,10 +145,10 @@ del repo), solo se tocó `alt = ALT_PLACEHOLDER`. No tocar nada más de ese fich
 
 ## 5. Siguiente paso previsto
 
-* **Monitor en directo (§11): hecho y commiteado, sin probar en tu navegador.**
-  Probado con un navegador headless (QtWebEngine), no con VS Code + Brave reales.
-  Falta que lo abras tú y decidas si `plot_state_calculation` sigue teniendo
-  sentido.
+* **Monitor en directo (§11): probado por el usuario en su navegador (11/12/2026), bien.**
+  Es la forma de ver los casos de CODA: `plot_state_calculation` se retiró ese día. Lo que
+  falta probar es el directo (refresco, ritmo vivo, `running`/`quiet`) con una campaña en
+  marcha.
 * **Turbina** (§13): FSP p2 superada; el disco actuador, los recursos por orden y la
   escalera p2→p5 ya están (diario de `PLAN_HORSES3D.md`, 22/11). Lo que falta lo decide el
   usuario: modelo de rotor definitivo, IBM y condiciones iniciales.
@@ -318,7 +318,8 @@ mon.url; mon.stop()
 Página web pequeña que sigue una lista de casos mientras corren: un caso cada vez
 (flechas para cambiar, `t` para la tabla de todos), refresco cada 5 s. Cabecera con
 estado, stage, iteración frente al límite, s/iteración, tiempo hasta el límite, job,
-nodo y si arrancó de `ci.h5`; un chip por criterio de parada frente a su umbral; y una
+nodo y si arrancó de `<ci_name>.h5` (nombre leído de los `.py` del caso con
+`coda_log.case_ci_file`, el mismo que usa `restart_stalled_cases`); un chip por criterio de parada frente a su umbral; y una
 gráfica con los residuos relativos (con su umbral), un panel por coeficiente con el
 tubo de Cauchy y la CFL.
 
@@ -364,6 +365,11 @@ numpy ni pandas):
 * El servidor escucha en 127.0.0.1 de nibbler: cualquier usuario de nibbler puede
   llegar a ese puerto. Solo sirve la página y los logs de los casos que se le dieron,
   que de todos modos son legibles por todos (`-rw-r--r--`).
+* **Manual de uso** (11/12/2026): sección `monitor_cases` del notebook de residuals de CODA
+  (`doc/frodo_sam/notebooks_src/coda_residuals.py`): lanzar, abrir por la pestaña PUERTOS, leer
+  la página (capturas en `doc/frodo_sam/img/coda_monitor/`, hechas con QtWebEngine a 560 px de
+  ancho, y la tabla a 900) y los estados. Los pasos completos para abrir páginas web, al final
+  de la guía de FRODO (`guides.json`, `frodo`) y en el `nested_Viewer` de LEGOLAS.
 * **Sí hay forma de ejecutar JS aquí**: QtWebEngine de PySide6 (en `envkan_nvidia`) con
   `QT_QPA_PLATFORM=offscreen` y `QTWEBENGINE_CHROMIUM_FLAGS='--disable-gpu
   --no-sandbox'`. Carga una URL `http://`, devuelve los mensajes de consola
@@ -484,8 +490,9 @@ gravedad:
   o `stage=`), sin juntar monitores; `get_df_metrics(subset=…)` pasa el subset a
   `get_all_final_residuals`; `plot_all_final_residuals` tiene `exclude_residuals` con el mismo
   defecto que `update_converged_state` (ya no quita SA a mano), así que clasifican igual, y su
-  `mode='absolute'` ya encuentra columnas; `plot_state_calculation` lleva la marca CI con su caso y
-  busca `<ci_name>.h5` según el script (`_case_ci_file`). En la vista 1-D,
+  `mode='absolute'` ya encuentra columnas; `plot_state_calculation` buscaba `<ci_name>.h5` según el
+  script (retirado el 11/12/2026; la búsqueda vive en `coda_log.case_ci_file` y la usa el monitor,
+  también para el estado `queued`). En la vista 1-D,
   `print_non_converged` también escribe el CSV (ver «Figuras»).
 * ✅ `change_order_coord`: no reordenaba `Aux`, rechazaba permutaciones `ndarray`, copiaba todo
   `data_dict` y **no renumeraba los nodos de `Conec`** al permutar `NodeCoord` (salió al probar
