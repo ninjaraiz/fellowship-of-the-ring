@@ -1,18 +1,18 @@
 # Graph Report - fellowship-of-the-ring  (2026-12-11)
 
 ## Corpus Check
-- 117 files · ~239,022 words
+- 117 files · ~239,052 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 58 file(s) not represented in the graph (top: (none) 28, .geo 12, .msh 8)
 - WARNING: 58 of 257 files seen (23%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 2989 nodes · 6525 edges · 162 communities (74 shown, 88 thin omitted)
+- 2989 nodes · 6524 edges · 162 communities (74 shown, 88 thin omitted)
 - Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 305 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4519bcd1`
+- Built from commit: `03775395`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -162,7 +162,7 @@
 
 ## God Nodes (most connected - your core abstractions)
 1. `LEGOLAS` - 101 edges
-2. `FRODO` - 85 edges
+2. `FRODO` - 84 edges
 3. `Horses3DReader` - 70 edges
 4. `Mesh` - 67 edges
 5. `box_mesh()` - 55 edges
@@ -170,19 +170,19 @@
 7. `SAM` - 43 edges
 8. `CODAResiduals` - 39 edges
 9. `CODASets` - 31 edges
-10. `_ring()` - 31 edges
+10. `_generate()` - 31 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `key()` --indirect_call--> `case_dir()`  [INFERRED]
   FotR/solver_tools/coda_log.py → examples/horses3d/marino2024_casos.py
+- `main()` --calls--> `GANDALF`  [EXTRACTED]
+  examples/gci_codasingle.py → FotR/characters/gandalf.py
+- `generate()` --calls--> `GANDALF`  [EXTRACTED]
+  examples/horses3d/marino2024_casos.py → FotR/characters/gandalf.py
+- `submit()` --calls--> `GANDALF`  [EXTRACTED]
+  examples/horses3d/marino2024_casos.py → FotR/characters/gandalf.py
 - `run()` --calls--> `FRODO`  [EXTRACTED]
   doc/frodo_sam/flows/flow_coda.py → FotR/characters/frodo.py
-- `run()` --calls--> `FRODO`  [EXTRACTED]
-  doc/frodo_sam/flows/flow_horses3d.py → FotR/characters/frodo.py
-- `run()` --calls--> `FRODO`  [EXTRACTED]
-  doc/frodo_sam/flows/flow_numpy.py → FotR/characters/frodo.py
-- `run()` --calls--> `FRODO`  [EXTRACTED]
-  doc/frodo_sam/flows/flow_pylom.py → FotR/characters/frodo.py
 
 ## Import Cycles
 - 2-file cycle: `FotR/characters/legolas/__init__.py -> FotR/characters/legolas/census.py -> FotR/characters/legolas/__init__.py`
@@ -499,16 +499,16 @@ Nodes (30): face_geometry(), origin(), solution_nodes(), box_mesh(), linear(), t
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `SAM` connect `pandas` to `Horses3DReader`, `test_sam_hdf5reader.py`, `_vtk_to_pylom_eltype`, `test_sam_gardener.py`, `test_sam_gmm.py`, `CODASingleSets`, `residuals/coda.py`, `numpy.py`, `Weapons`, `BaseSets`, `FRODO`, `test_coda_residuals_consistency.py`, `Backpack`, `CODAResiduals`, `CODASingleReader`, `HDF5reader`, `rings/horses3d.py`, `DifferentialOperators`, `DictVisualizer`, `.create_final_tensor`, `pandas`, `CODAReader`, `EarendilsLight`, `test_sam_backpack_fixes.py`, `test_sam_greengauss.py`?**
-  _High betweenness centrality (0.143) - this node is a cross-community bridge._
+  _High betweenness centrality (0.152) - this node is a cross-community bridge._
 - **Are the 8 inferred relationships involving `LEGOLAS` (e.g. with `Census` and `Convert`) actually correct?**
   _`LEGOLAS` has 8 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Horses3DReader` be split into smaller, more focused modules?**
   _Cohesion score 0.05154639175257732 - nodes in this community are weakly interconnected._
 - **Why does `FRODO` connect `FRODO` to `marino2024_casos.py`, `EarendilsLight`, `test_coda_single_sets.py`, `test_merge_datasets.py`, `flow_coda.py`, `pandas`, `pandas`, `_centroids_from_conec`, `flow_pylom.py`, `flow_horses3d.py`, `flow_numpy.py`, `CODASingleReader`, `test_ragged_bookkeeping_column_is_dropped_with_a_warning`, `.extract_inputs`, `residuals/coda.py`, `test_coda_single.py`, `rings/horses3d.py`?**
-  _High betweenness centrality (0.038) - this node is a cross-community bridge._
+  _High betweenness centrality (0.056) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `FRODO` (e.g. with `SAM` and `EarendilsLight`) actually correct?**
   _`FRODO` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `gandalf/generate_docs.py` be split into smaller, more focused modules?**
   _Cohesion score 0.10483870967741936 - nodes in this community are weakly interconnected._
-- **Why does `PYLOMSets` connect `BaseSets` to `PYLOMSets`, `pandas`?**
-  _High betweenness centrality (0.037) - this node is a cross-community bridge._
+- **Why does `Backpack` connect `Backpack` to `pandas`, `FilenamePattern`, `test_coda_residuals_consistency.py`, `HorsesLazyField`, `.GMM`, `os`?**
+  _High betweenness centrality (0.055) - this node is a cross-community bridge._
