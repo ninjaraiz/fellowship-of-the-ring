@@ -155,7 +155,8 @@ del repo), solo se tocó `alt = ALT_PLACEHOLDER`. No tocar nada más de ese fich
 * **HORSES3D M2** (§9) sigue pendiente: `HorsesLazyField.load()` aún lanza
   `NotImplementedError`. Después, monitor en directo para HORSES3D y M3–M5.
 * **LEGOLAS** ([`PLAN_LEGOLAS.md`](PLAN_LEGOLAS.md)): L0–L6, L8, deslizador y estadísticas en
-  `develop`; falta que pruebes el visor en tu navegador. Pendiente: dibujar al orden de la
+  `develop`; visor probado por el usuario en su navegador el 11/12/2026 (Mariño A p4, con
+  solución y autoguardados): bien. Pendiente: dibujar al orden de la
   solución cuando p > Ngeo, gradientes, superficies, p-adaptación.
 * **La conectividad de CODA** sigue con el defecto que se arregló en la ruta
   CODA_SINGLE. El arreglo está disponible en `SAM.Backpack.cell_connectivity_in_order`.
