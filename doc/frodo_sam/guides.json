@@ -236,6 +236,47 @@
       {
         "t": "note",
         "x": "No funciona con formatos sin clase Sets: la homogeneización de malla pasa por `sets.interpolate_msh2msh`. CODA_SINGLE, que guarda una malla por caso, lanza `NotImplementedError` y necesita una estrategia propia."
+      },
+      {
+        "t": "h",
+        "x": "Las páginas web: abrir el monitor de CODA en tu navegador"
+      },
+      {
+        "t": "p",
+        "x": "Dos piezas de FotR no se miran en el notebook sino en el navegador: el monitor en directo de CODA (`db.residuals.monitor_cases`, puerto 8765) y el visor de mallas de LEGOLAS (puerto 8766, con su propia [explicación](../legolas/index.html#legolas/Viewer)). Las dos se abren igual; aquí, con el monitor."
+      },
+      {
+        "t": "p",
+        "x": "El servidor corre en nibbler y escucha solo en `127.0.0.1`, así que el navegador de tu PC no lo ve: VS Code tiene que tenderle un túnel por la conexión Remote-SSH, es decir, **reenviar el puerto**. Como la puerta de Moria: está ahí todo el rato, pero no se abre hasta que alguien dice la palabra. Si el monitor se lanzó desde un notebook o una terminal de VS Code, VS Code suele reenviarlo solo al ver la dirección; si lo lanzó otro proceso (un script en segundo plano, otra sesión, Claude), hay que pedírselo a mano. Son cuatro pasos:"
+      },
+      {
+        "t": "table",
+        "head": [
+          "paso",
+          "qué hacer"
+        ],
+        "rows": [
+          [
+            "**1. Comprueba la conexión**",
+            "Abajo a la izquierda, en la barra de estado de VS Code, tiene que poner `SSH: nibbler`. Si no, no estás conectado a nibbler y no habrá pestaña de puertos."
+          ],
+          [
+            "**2. Abre la pestaña PUERTOS**",
+            "`Ctrl+J` abre el panel de abajo (el de la terminal). La pestaña **PUERTOS** (**PORTS** con VS Code en inglés) está junto a **TERMINAL**. ¿No sale? `Ctrl+Shift+P`, escribe `Ports` o `Puertos` y elige *Focus on Ports View*. Si ya hay algún puerto reenviado, también se abre con el icono de antena de la barra de estado."
+          ],
+          [
+            "**3. Reenvía el puerto**",
+            "Si el puerto `8765` no está en la lista, pulsa **Reenviar un puerto** (*Forward a Port*), escribe `8765` y pulsa Enter."
+          ],
+          [
+            "**4. Abre la página**",
+            "En la fila del puerto, columna **Dirección reenviada** (*Forwarded Address*): `Ctrl+clic` en la dirección, o el icono del globo (*Abrir en el navegador*). Normalmente es `http://localhost:8765/`."
+          ]
+        ]
+      },
+      {
+        "t": "note",
+        "x": "¿No carga? Tres sospechosos habituales. **Se apagó:** el servidor se para solo a los 30 minutos sin la página abierta; mira `mon` (dice si sigue vivo) o vuelve a llamar a `db.residuals.monitor_cases(...)`. **Otro puerto en nibbler:** si el `8765` estaba ocupado, el servidor se queda con el siguiente libre (`8766`, …); el bueno es el de `mon.url`, y ese es el que hay que reenviar. **Otro puerto en tu PC:** si allí el `8765` estaba ocupado, VS Code elige otro; vale la dirección de la columna, no la que imprime Python. Sin VS Code, un túnel a mano desde tu PC hace lo mismo: `ssh -L 8765:127.0.0.1:8765 nibbler` y abre `http://localhost:8765/`. Para una ventana propia, sin pestañas: `brave --app=http://localhost:8765/`."
       }
     ],
     "sam": [
@@ -741,6 +782,47 @@
       {
         "t": "note",
         "x": "It does not work with formats that have no Sets class: mesh homogenisation goes through `sets.interpolate_msh2msh`. CODA_SINGLE, which stores one mesh per case, raises `NotImplementedError` and needs a strategy of its own."
+      },
+      {
+        "t": "h",
+        "x": "Web pages: opening the CODA monitor in your browser"
+      },
+      {
+        "t": "p",
+        "x": "Two FotR pieces are looked at in the browser, not in the notebook: the live CODA monitor (`db.residuals.monitor_cases`, port 8765) and the LEGOLAS mesh viewer (port 8766, with its own [explanation](../legolas/index.html#legolas/Viewer)). Both open the same way; here, with the monitor."
+      },
+      {
+        "t": "p",
+        "x": "The server runs on nibbler and listens on `127.0.0.1` only, so the browser on your computer cannot see it: VS Code has to build it a tunnel through the Remote-SSH connection, that is, **forward the port**. Like the Doors of Durin: there all along, but shut until somebody says the word. If the monitor was started from a VS Code notebook or terminal, VS Code usually forwards it by itself when it sees the address; if another process started it (a background script, another session, Claude), you have to ask for it. Four steps:"
+      },
+      {
+        "t": "table",
+        "head": [
+          "step",
+          "what to do"
+        ],
+        "rows": [
+          [
+            "**1. Check the connection**",
+            "Bottom left, in the VS Code status bar, it must say `SSH: nibbler`. If it does not, you are not connected to nibbler and there will be no ports tab."
+          ],
+          [
+            "**2. Open the PORTS tab**",
+            "`Ctrl+J` opens the bottom panel (the terminal one). The **PORTS** tab sits next to **TERMINAL**. Not there? `Ctrl+Shift+P`, type `Ports` and pick *Focus on Ports View*. If some port is already forwarded, the antenna icon in the status bar opens it too."
+          ],
+          [
+            "**3. Forward the port**",
+            "If port `8765` is not in the list, click **Forward a Port**, type `8765` and press Enter."
+          ],
+          [
+            "**4. Open the page**",
+            "In the port's row, column **Forwarded Address**: `Ctrl+click` the address, or the globe icon (*Open in Browser*). It is usually `http://localhost:8765/`."
+          ]
+        ]
+      },
+      {
+        "t": "note",
+        "x": "Does not load? Three usual suspects. **It stopped:** the server stops by itself 30 minutes after the page was closed; look at `mon` (it says whether it is alive) or call `db.residuals.monitor_cases(...)` again. **Another port on nibbler:** if `8765` was taken, the server takes the next free one (`8766`, …); the right one is in `mon.url`, and that is the one to forward. **Another port on your computer:** if `8765` was taken there, VS Code picks another; trust the address in the column, not the one Python prints. Without VS Code, a hand-made tunnel from your computer does the same: `ssh -L 8765:127.0.0.1:8765 nibbler` and open `http://localhost:8765/`. For a window of its own, without tabs: `brave --app=http://localhost:8765/`."
       }
     ],
     "sam": [

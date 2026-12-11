@@ -387,4 +387,17 @@ CELLS = [
               "`max |x_i − x_current|` over the last `samples` iterations (1000 here). In both "
               "cases, when they ended, every stage 1 criterion was met, well before the 10,000 "
               "iteration limit."}},
+    {'t': 'md', 'x': {
+        'es': "Para mirar la página tú, lánzalo sin `port=0` ni `stop()`: "
+              "`mon = db.residuals.monitor_cases([219, 228])` y sigue vivo hasta 30 minutos "
+              "después de cerrar la página. Para abrirla desde VS Code: `Ctrl+J`, pestaña "
+              "**PUERTOS** (**PORTS**), **Reenviar un puerto** con el `8765` si no está ya, y "
+              "`Ctrl+clic` en la dirección reenviada. Paso a paso, con lo que hacer si no carga, "
+              "al final de la [guía de FRODO](#frodo/_guide).",
+        'en': "To look at the page yourself, start it without `port=0` or `stop()`: "
+              "`mon = db.residuals.monitor_cases([219, 228])` stays alive until 30 minutes "
+              "after the page is closed. To open it from VS Code: `Ctrl+J`, **PORTS** tab, "
+              "**Forward a Port** with `8765` if it is not there yet, and `Ctrl+click` the "
+              "forwarded address. Step by step, with what to do when it does not load, at the "
+              "end of the [FRODO guide](#frodo/_guide)."}},
 ]

@@ -1936,13 +1936,20 @@
           },
           {
             "t": "out",
-            "x": "<CODA monitor http://127.0.0.1:36461/ pid=407000 stopped>\naoa_1.5456_mach_1.4895  finished  stage 1  it 6412/10000  2.14 s/it  ci=False\n   MomentumResidual                 9.99e-06 < 1e-05  True\n   EnergyStagnationDensityResidual  6.90e-06 < 1e-05  True\n   Cauchy CoefLift                  1.15e-04 < 0.001  True\n   Cauchy CoefDrag                  6.41e-05 < 0.0001  True\n   Cauchy CoefMomentY               3.15e-05 < 0.001  True\naoa_3.8554_mach_1.4882  finished  stage 1  it 6644/10000  2.13 s/it  ci=False\n   MomentumResidual                 9.97e-06 < 1e-05  True\n   EnergyStagnationDensityResidual  8.68e-06 < 1e-05  True\n   Cauchy CoefLift                  1.23e-04 < 0.001  True\n   Cauchy CoefDrag                  4.06e-05 < 0.0001  True\n   Cauchy CoefMomentY               2.72e-05 < 0.001  True"
+            "x": "<CODA monitor http://127.0.0.1:41273/ pid=733873 stopped>\naoa_1.5456_mach_1.4895  finished  stage 1  it 6412/10000  2.14 s/it  ci=False\n   MomentumResidual                 9.99e-06 < 1e-05  True\n   EnergyStagnationDensityResidual  6.90e-06 < 1e-05  True\n   Cauchy CoefLift                  1.15e-04 < 0.001  True\n   Cauchy CoefDrag                  6.41e-05 < 0.0001  True\n   Cauchy CoefMomentY               3.15e-05 < 0.001  True\naoa_3.8554_mach_1.4882  finished  stage 1  it 6644/10000  2.13 s/it  ci=False\n   MomentumResidual                 9.97e-06 < 1e-05  True\n   EnergyStagnationDensityResidual  8.68e-06 < 1e-05  True\n   Cauchy CoefLift                  1.23e-04 < 0.001  True\n   Cauchy CoefDrag                  4.06e-05 < 0.0001  True\n   Cauchy CoefMomentY               2.72e-05 < 0.001  True"
           },
           {
             "t": "md",
             "x": {
               "es": "Es lo mismo que enseña la página para cada caso. El criterio de Cauchy es `max |x_i − x_actual|` sobre las últimas `samples` iteraciones (aquí 1000). En los dos casos, al terminar, se cumplían todos los criterios del stage 1, muy antes del límite de 10 000 iteraciones.",
               "en": "It is the same the page shows for each case. The Cauchy criterion is `max |x_i − x_current|` over the last `samples` iterations (1000 here). In both cases, when they ended, every stage 1 criterion was met, well before the 10,000 iteration limit."
+            }
+          },
+          {
+            "t": "md",
+            "x": {
+              "es": "Para mirar la página tú, lánzalo sin `port=0` ni `stop()`: `mon = db.residuals.monitor_cases([219, 228])` y sigue vivo hasta 30 minutos después de cerrar la página. Para abrirla desde VS Code: `Ctrl+J`, pestaña **PUERTOS** (**PORTS**), **Reenviar un puerto** con el `8765` si no está ya, y `Ctrl+clic` en la dirección reenviada. Paso a paso, con lo que hacer si no carga, al final de la [guía de FRODO](#frodo/_guide).",
+              "en": "To look at the page yourself, start it without `port=0` or `stop()`: `mon = db.residuals.monitor_cases([219, 228])` stays alive until 30 minutes after the page is closed. To open it from VS Code: `Ctrl+J`, **PORTS** tab, **Forward a Port** with `8765` if it is not there yet, and `Ctrl+click` the forwarded address. Step by step, with what to do when it does not load, at the end of the [FRODO guide](#frodo/_guide)."
             }
           }
         ]

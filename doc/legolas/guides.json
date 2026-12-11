@@ -583,7 +583,44 @@
       },
       {
         "t": "code",
-        "x": "lg = LEGOLAS('MESH/Wind_turbine_disk_fluid_cgns_g2_mesh.h5')\nh = lg.viewer.show()        # http://127.0.0.1:8766/  (VS Code reenvía el puerto: pestaña Ports)\nh.stop()                    # o déjalo: se apaga solo 30 min después de cerrar la pestaña\n\n# desde la terminal, sin Python interactivo\npython -m FotR.characters.legolas.viewer MESH/malla.h5 --port 8766"
+        "x": "lg = LEGOLAS('MESH/Wind_turbine_disk_fluid_cgns_g2_mesh.h5')\nh = lg.viewer.show()        # http://127.0.0.1:8766/  (cómo abrirla: justo debajo)\nh.stop()                    # o déjalo: se apaga solo 30 min después de cerrar la pestaña\n\n# desde la terminal, sin Python interactivo\npython -m FotR.characters.legolas.viewer MESH/malla.h5 --port 8766"
+      },
+      {
+        "t": "h",
+        "x": "Abrir la página en tu navegador"
+      },
+      {
+        "t": "p",
+        "x": "El servidor corre en nibbler y escucha solo en `127.0.0.1`, así que el navegador de tu PC no lo ve: VS Code tiene que tenderle un túnel por la conexión Remote-SSH, es decir, **reenviar el puerto**. Como la puerta de Moria: está ahí todo el rato, pero no se abre hasta que alguien dice la palabra. Si el visor se lanzó desde un notebook o una terminal de VS Code, VS Code suele reenviarlo solo al ver la dirección; si lo lanzó otro proceso (un script en segundo plano, otra sesión, Claude), hay que pedírselo a mano. Son cuatro pasos:"
+      },
+      {
+        "t": "table",
+        "head": [
+          "paso",
+          "qué hacer"
+        ],
+        "rows": [
+          [
+            "**1. Comprueba la conexión**",
+            "Abajo a la izquierda, en la barra de estado de VS Code, tiene que poner `SSH: nibbler`. Si no, no estás conectado a nibbler y no habrá pestaña de puertos."
+          ],
+          [
+            "**2. Abre la pestaña PUERTOS**",
+            "`Ctrl+J` abre el panel de abajo (el de la terminal). La pestaña **PUERTOS** (**PORTS** con VS Code en inglés) está junto a **TERMINAL**. ¿No sale? `Ctrl+Shift+P`, escribe `Ports` o `Puertos` y elige *Focus on Ports View*. Si ya hay algún puerto reenviado, también se abre con el icono de antena de la barra de estado."
+          ],
+          [
+            "**3. Reenvía el puerto**",
+            "Si el puerto `8766` no está en la lista, pulsa **Reenviar un puerto** (*Forward a Port*), escribe `8766` y pulsa Enter."
+          ],
+          [
+            "**4. Abre la página**",
+            "En la fila del puerto, columna **Dirección reenviada** (*Forwarded Address*): `Ctrl+clic` en la dirección, o el icono del globo (*Abrir en el navegador*). Normalmente es `http://localhost:8766/`."
+          ]
+        ]
+      },
+      {
+        "t": "note",
+        "x": "¿No carga? Tres sospechosos habituales. **Se apagó:** el servidor se para solo a los 30 minutos sin la página abierta; mira `h` (dice si sigue vivo) o vuelve a llamar a `lg.viewer.show()`. **Otro puerto en nibbler:** si el `8766` estaba ocupado, el servidor se queda con el siguiente libre (`8767`, …); el bueno es el de `h.url`, y ese es el que hay que reenviar. **Otro puerto en tu PC:** si allí el `8766` estaba ocupado, VS Code elige otro; vale la dirección de la columna, no la que imprime Python. Sin VS Code, un túnel a mano desde tu PC hace lo mismo: `ssh -L 8766:127.0.0.1:8766 nibbler` y abre `http://localhost:8766/`. Para una ventana propia, sin pestañas: `brave --app=http://localhost:8766/`."
       },
       {
         "t": "table",
@@ -1563,7 +1600,44 @@
       },
       {
         "t": "code",
-        "x": "lg = LEGOLAS('MESH/Wind_turbine_disk_fluid_cgns_g2_mesh.h5')\nh = lg.viewer.show()        # http://127.0.0.1:8766/  (VS Code forwards the port: Ports tab)\nh.stop()                    # or leave it: it stops by itself 30 min after the tab closes\n\n# from a shell, no interactive Python\npython -m FotR.characters.legolas.viewer MESH/mesh.h5 --port 8766"
+        "x": "lg = LEGOLAS('MESH/Wind_turbine_disk_fluid_cgns_g2_mesh.h5')\nh = lg.viewer.show()        # http://127.0.0.1:8766/  (how to open it: right below)\nh.stop()                    # or leave it: it stops by itself 30 min after the tab closes\n\n# from a shell, no interactive Python\npython -m FotR.characters.legolas.viewer MESH/mesh.h5 --port 8766"
+      },
+      {
+        "t": "h",
+        "x": "Opening the page in your browser"
+      },
+      {
+        "t": "p",
+        "x": "The server runs on nibbler and listens on `127.0.0.1` only, so the browser on your computer cannot see it: VS Code has to build it a tunnel through the Remote-SSH connection, that is, **forward the port**. Like the Doors of Durin: there all along, but shut until somebody says the word. If the viewer was started from a VS Code notebook or terminal, VS Code usually forwards it by itself when it sees the address; if another process started it (a background script, another session, Claude), you have to ask for it. Four steps:"
+      },
+      {
+        "t": "table",
+        "head": [
+          "step",
+          "what to do"
+        ],
+        "rows": [
+          [
+            "**1. Check the connection**",
+            "Bottom left, in the VS Code status bar, it must say `SSH: nibbler`. If it does not, you are not connected to nibbler and there will be no ports tab."
+          ],
+          [
+            "**2. Open the PORTS tab**",
+            "`Ctrl+J` opens the bottom panel (the terminal one). The **PORTS** tab sits next to **TERMINAL**. Not there? `Ctrl+Shift+P`, type `Ports` and pick *Focus on Ports View*. If some port is already forwarded, the antenna icon in the status bar opens it too."
+          ],
+          [
+            "**3. Forward the port**",
+            "If port `8766` is not in the list, click **Forward a Port**, type `8766` and press Enter."
+          ],
+          [
+            "**4. Open the page**",
+            "In the port's row, column **Forwarded Address**: `Ctrl+click` the address, or the globe icon (*Open in Browser*). It is usually `http://localhost:8766/`."
+          ]
+        ]
+      },
+      {
+        "t": "note",
+        "x": "Does not load? Three usual suspects. **It stopped:** the server stops by itself 30 minutes after the page was closed; look at `h` (it says whether it is alive) or call `lg.viewer.show()` again. **Another port on nibbler:** if `8766` was taken, the server takes the next free one (`8767`, …); the right one is in `h.url`, and that is the one to forward. **Another port on your computer:** if `8766` was taken there, VS Code picks another; trust the address in the column, not the one Python prints. Without VS Code, a hand-made tunnel from your computer does the same: `ssh -L 8766:127.0.0.1:8766 nibbler` and open `http://localhost:8766/`. For a window of its own, without tabs: `brave --app=http://localhost:8766/`."
       },
       {
         "t": "table",
