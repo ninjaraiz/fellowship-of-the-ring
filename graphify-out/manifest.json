@@ -870,33 +870,33 @@
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/CODA_residuals/01.png": {
-    "mtime": 1797241887.108711,
-    "seen": 1797242552.6107862,
+    "mtime": 1797273376.792556,
+    "seen": 1797273440.8900769,
     "ast_hash": "34f86f063346cce0bf7e3ab6a14d8d73",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/CODA_residuals/02.png": {
-    "mtime": 1797241887.6697075,
-    "seen": 1797242552.6107893,
+    "mtime": 1797273377.071554,
+    "seen": 1797273440.8900785,
     "ast_hash": "06014c33c62c1c3b64963bb569e6f5e7",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/CODA_residuals/03.png": {
-    "mtime": 1797241913.4415472,
-    "seen": 1797242552.6107907,
-    "ast_hash": "913463505db5e04a42d8d7e2a3551e51",
+    "mtime": 1797273399.229387,
+    "seen": 1797273440.8900795,
+    "ast_hash": "d95bbfb0405fea113b75f27acaca9523",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/CODA_residuals/04.png": {
-    "mtime": 1797241920.5785,
-    "seen": 1797242552.610792,
-    "ast_hash": "8f55cdda79ba53c7789fac6c27de6f32",
+    "mtime": 1797273403.3913558,
+    "seen": 1797273440.8900807,
+    "ast_hash": "913463505db5e04a42d8d7e2a3551e51",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/CODA_residuals/05.png": {
-    "mtime": 1797241927.4294538,
-    "seen": 1797242552.6107936,
-    "ast_hash": "fe771d22574ac81878c9b71471ad351a",
+    "mtime": 1797273406.914329,
+    "seen": 1797273440.8900824,
+    "ast_hash": "8f55cdda79ba53c7789fac6c27de6f32",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/CODA_sets/01.png": {
@@ -1164,9 +1164,9 @@
     "semantic_hash": ""
   },
   "doc/build_docs.py": {
-    "mtime": 1797240560.179376,
-    "seen": 1797240630.6854675,
-    "ast_hash": "976cd662587c500e1255bca7eff7b550",
+    "mtime": 1797272783.2359798,
+    "seen": 1797273440.8898864,
+    "ast_hash": "5b59b338b8ffbefa773d5e8ff4381b6f",
     "semantic_hash": ""
   },
   "doc/marca/build_marca.py": {
@@ -1482,9 +1482,9 @@
     "semantic_hash": ""
   },
   "doc/contenido/en/empezar.md": {
-    "mtime": 1797241387.1418393,
-    "seen": 1797242552.6106644,
-    "ast_hash": "d8ae72086d4882b4f19ae747dee49951",
+    "mtime": 1797272991.443432,
+    "seen": 1797273440.8899438,
+    "ast_hash": "3685c54c8d621d1710fce069992f063d",
     "semantic_hash": ""
   },
   "doc/contenido/en/gimli.md": {
@@ -1566,9 +1566,9 @@
     "semantic_hash": ""
   },
   "doc/contenido/es/empezar.md": {
-    "mtime": 1797241324.4632347,
-    "seen": 1797242552.610706,
-    "ast_hash": "a71beb497f2c8dce2bba320fec23734f",
+    "mtime": 1797272991.4134324,
+    "seen": 1797273440.8899903,
+    "ast_hash": "46f138f46c509abc91daafc4f814cdf1",
     "semantic_hash": ""
   },
   "doc/contenido/es/gimli.md": {
@@ -1680,9 +1680,9 @@
     "semantic_hash": ""
   },
   "doc/dev/PLAN_DOCS.md": {
-    "mtime": 1797267899.4104548,
-    "seen": 1797267912.6892042,
-    "ast_hash": "5ad5c49f8448cb0067c5ba3f8a8522f5",
+    "mtime": 1797273426.4821818,
+    "seen": 1797273440.8900347,
+    "ast_hash": "811bfc0409fcba7a038cd5eae46214cc",
     "semantic_hash": ""
   },
   "doc/dev/PLAN_HORSES3D.md": {
@@ -1725,6 +1725,48 @@
     "mtime": 1797271002.1642303,
     "seen": 1797271023.667964,
     "ast_hash": "92e3cf9e7efe67d2314191a2a9ccf6a4",
+    "semantic_hash": ""
+  },
+  "doc/contenido/en/recorrido.md": {
+    "mtime": 1797273134.9723651,
+    "seen": 1797273440.8899827,
+    "ast_hash": "6fa114f083bae910d2ee2a7c32b52b54",
+    "semantic_hash": ""
+  },
+  "doc/contenido/es/recorrido.md": {
+    "mtime": 1797273134.9573653,
+    "seen": 1797273440.8900254,
+    "ast_hash": "e19a21ff80cb14581912304639a99be5",
+    "semantic_hash": ""
+  },
+  "doc/frodo_sam/img/CODA_residuals/06.png": {
+    "mtime": 1797273410.7053006,
+    "seen": 1797273440.8900836,
+    "ast_hash": "fe771d22574ac81878c9b71471ad351a",
+    "semantic_hash": ""
+  },
+  "doc/frodo_sam/img/rans5/01.png": {
+    "mtime": 1797273360.5096786,
+    "seen": 1797273440.8901408,
+    "ast_hash": "230342042d11a4ee57198c28fee277a0",
+    "semantic_hash": ""
+  },
+  "doc/frodo_sam/img/rans5/02.png": {
+    "mtime": 1797273361.4866712,
+    "seen": 1797273440.890142,
+    "ast_hash": "9583a347e440b94fb1ffc3b0e0dcf96e",
+    "semantic_hash": ""
+  },
+  "doc/frodo_sam/img/rans5/03.png": {
+    "mtime": 1797273373.4935808,
+    "seen": 1797273440.8901432,
+    "ast_hash": "dcaaa5c58f1562aaabea5afacdc7b157",
+    "semantic_hash": ""
+  },
+  "doc/frodo_sam/img/rans5/04.png": {
+    "mtime": 1797273375.1405685,
+    "seen": 1797273440.8901446,
+    "ast_hash": "6b659748ca304fbc51d3062d94fcf0ac",
     "semantic_hash": ""
   }
 }

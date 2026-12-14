@@ -468,9 +468,9 @@
     "semantic_hash": ""
   },
   "examples/README.md": {
-    "mtime": 1795772742.5167668,
-    "seen": 1795781318.295372,
-    "ast_hash": "45191ae91ce520e41684d82ee60c0978",
+    "mtime": 1797271012.4951525,
+    "seen": 1797271023.667962,
+    "ast_hash": "d2919f77a658340a25dcb21ee91b94cc",
     "semantic_hash": ""
   },
   "requirements.txt": {
@@ -1695,6 +1695,36 @@
     "mtime": 1795772742.0807693,
     "seen": 1797267638.057873,
     "ast_hash": "b10dc0af38e0d3ee4f1f7f22834fc0ef",
+    "semantic_hash": ""
+  },
+  "examples/TIFON_paper/fig1_geometry.py": {
+    "mtime": 1797270911.8929095,
+    "seen": 1797271023.667836,
+    "ast_hash": "5413cb91ba0c706677ae76f0f1d690ea",
+    "semantic_hash": ""
+  },
+  "examples/TIFON_paper/fig2_sampling.py": {
+    "mtime": 1797270933.05975,
+    "seen": 1797271023.667839,
+    "ast_hash": "23d5a8a53ed600489d7dc62b96b654d7",
+    "semantic_hash": ""
+  },
+  "examples/TIFON_paper/fig3_convergence.py": {
+    "mtime": 1797270953.7285948,
+    "seen": 1797271023.6678407,
+    "ast_hash": "81594cdf09920f276a9e1bf2cb401c68",
+    "semantic_hash": ""
+  },
+  "examples/TIFON_paper/fig4_cp.py": {
+    "mtime": 1797270981.7093842,
+    "seen": 1797271023.6678426,
+    "ast_hash": "3952454050eb6c270609987014583e7f",
+    "semantic_hash": ""
+  },
+  "examples/TIFON_paper/README.md": {
+    "mtime": 1797271002.1642303,
+    "seen": 1797271023.667964,
+    "ast_hash": "92e3cf9e7efe67d2314191a2a9ccf6a4",
     "semantic_hash": ""
   }
 }
