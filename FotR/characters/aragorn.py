@@ -99,10 +99,12 @@ class ARAGORN:
  
     Parámetros de instancia
     -----------------------
-    default_program : programa por defecto si run() no especifica uno
     default_workdir : directorio de trabajo por defecto ('.' si None)
     default_parser  : parser por defecto si run() no especifica uno
     timeout         : segundos máximos de espera por ejecución (None = sin límite)
+    max_ram_gb      : límite de memoria virtual del proceso hijo, en GB (None = sin límite)
+    default_n_cpus  : CPUs por defecto si run() no especifica n_cpus (None = no se limita)
+    default_program : programa por defecto si run() no especifica uno
     """
  
     def __init__(
@@ -112,12 +114,14 @@ class ARAGORN:
         timeout=120,
         max_ram_gb=None,
         default_n_cpus=None,
+        default_program=None,
     ):
         self.default_workdir = Path(default_workdir) if default_workdir else Path(".")
         self.default_parser = default_parser
         self.timeout = timeout
         self.max_ram_gb = max_ram_gb
         self.default_n_cpus = default_n_cpus
+        self.default_program = default_program
  
         # Almacén principal de resultados
         # outputs[run_id] = RunResult
@@ -190,7 +194,8 @@ class ARAGORN:
                         - list[str]   (líneas de comandos)
                         - Path        (ruta a un fichero de script)
                         - cualquier objeto con método .build_commands() -> list[str]
-        program     : ejecutable a lanzar.
+        program     : ejecutable a lanzar. Hereda default_program si None;
+                      si los dos son None, lanza ValueError.
         run_id      : clave para self.outputs. Se genera automáticamente si None.
         parser      : callable(stdout: str, workdir: Path) -> dict
                       Recibe la salida estándar y el directorio de trabajo
@@ -205,16 +210,25 @@ class ARAGORN:
         extra_args  : argumentos adicionales a la llamada del ejecutable.
         overwrite   : si False y run_id ya existe en outputs, lanza ValueError.
         n_cpus      : si se especifica, inyecta variables de entorno para limitar el número de CPUs usados por el proceso (OMP_NUM_THREADS, etc.).
+                      Hereda default_n_cpus si None; si los dos son None, no se limita.
+        max_ram_gb  : límite de memoria virtual del proceso, en GB. Hereda max_ram_gb de la instancia si None.
  
         Retorna
         -------
         RunResult con el resultado completo de la ejecución.
         """
+        program = program or self.default_program
+        if program is None:
+            raise ValueError(
+                "No hay programa que ejecutar: pasa program= a run() o "
+                "default_program= al crear ARAGORN."
+            )
+
+        if n_cpus is None:
+            n_cpus = self.default_n_cpus
         if n_cpus is not None:
             env = self._inject_cpu_env(env, n_cpus)
-        else:
-            n_cpus = self.default_n_cpus
-            
+
         if max_ram_gb is None:
             max_ram_gb = self.max_ram_gb
             
