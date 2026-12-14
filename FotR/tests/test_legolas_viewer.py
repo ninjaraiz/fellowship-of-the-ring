@@ -2,7 +2,7 @@
 
 The browser side (WebGL) is not tested here: it needs a display. It was
 checked by hand in a headless Chromium on an Xvnc display (see
-``doc/PLAN_LEGOLAS.md``, L2). Everything the page asks the server for is.
+``doc/dev/PLAN_LEGOLAS.md``, L2). Everything the page asks the server for is.
 """
 
 from __future__ import annotations

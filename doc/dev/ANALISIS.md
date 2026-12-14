@@ -2,7 +2,7 @@
 
 > Documento de referencia para quien vaya a tocar `FotR/characters/frodo.py`,
 > `sam.py` y los subpaquetes `readers/`, `sets/`, `stats/`, `residuals/`.
-> El resumen operativo está en [`doc/HANDOFF.md`](../HANDOFF.md); aquí está el detalle.
+> El resumen operativo está en [`doc/dev/HANDOFF.md`](HANDOFF.md); aquí está el detalle.
 >
 > **Aviso de vigencia**: este análisis se escribió sobre `663e3d1`. Dos apartados han
 > quedado resueltos desde entonces y están marcados como tales en el propio texto: los

@@ -11,15 +11,17 @@ Sin más dilación, y currándome esto menos de lo que debería, vamos a introdu
 
 - SAM (Simulations & Analytics Module): Como en los personajes originales, FRODO se lleva el mérito sin llevar la mochila de los juguetes que nos salvan la vida. SAM lleva ahora y siempre esa mochila donde tenemos las herramientas principales de cálculo y distribución. Cuando FRODO se ralle la cabeza con diccionarios más largos que una clase de Certi y operaciones dignas de un examen de Aerodinámica, habrá un rayo de esperanza, un abrazo consolador, un héroe sin capa que nos sostiene. Ese héroe es SAM.
 
-- SMEAGOL: Jodido pero necesario de tragar, SMEAGOL (pyLOM en el fondo) es un personaje que nos muestra caminos que no nos gustan con formas y comportamientos que no nos dan buena espina, pero que en el fondo funcionan. ¿Tienes que llevarle contigo? Si. ¿Debes fiarte de él? Nunca. ¿Es complicado de manejar? Hasta para pedir la hora. ¿Puede que te traicione de vez en cuando? Tenlo por seguro. Es lo que hay.
+- SMEAGOL (Snapshot Modal Extraction And Generation Of Low-order models): Jodido pero necesario de tragar, SMEAGOL (pyLOM en el fondo) es un personaje que nos muestra caminos que no nos gustan con formas y comportamientos que no nos dan buena espina, pero que en el fondo funcionan. ¿Tienes que llevarle contigo? Si. ¿Debes fiarte de él? Nunca. ¿Es complicado de manejar? Hasta para pedir la hora. ¿Puede que te traicione de vez en cuando? Tenlo por seguro. Es lo que hay.
 
-- GIMLI: 
+- GIMLI (Grouping Interface for Multivariate Learning and Inference): Bajo tierra y sin pedir permiso, GIMLI parte los datos en grupos con un hachazo bien dado. Es el aprendizaje no supervisado de la Comunidad: hoy agrupa con modelos de mezcla gaussiana (GMM) y la interfaz está lista para que lleguen más algoritmos.
+
+- ARAGORN (Automated Runner for Aerodynamic and General Operational Research Numerical-solvers): El montaraz que sale fuera de la Comunidad. Lanza programas externos desde la terminal (gmsh para mallar, XFOIL para las polares), recoge lo que devuelven y lo trae ordenado.
 
 - LEGOLAS (Lightweight Exploratory Graphics Of Loaded Aerodynamic Simulations): En todo grupo de amigos de aventuras siempre hay alguien guapo que nos deja en segundo plano. Alguien que libra todas sus batallas con un glamur y una elegancia que no sabes si es admiración o envidia lo que sientes. Alguien que no se le mueve un pelo de su impresionante imagen a pesar de que llevéis 11 horas luchando contra orcos. Y no por eso se le tiene que dejar de querer a nuestro elfo favorito, a nuestro Orlando Bloom, a nuestro lanzaflechas infinito, a nuestro Légolas. Él nos va a ayudar a darle un poco de color y vida a los datos que manejamos en la Comunidad, aportando sus ojos e imagen para dislumbrar problemas en la más absoluta oscuridad.
 
 - EarendilsLight (o la Luz de Earendil): No es un personaje, sino el frasco que Galadriel le dio a Frodo para los lugares oscuros «cuando todas las demás luces se apaguen». Y ésa es justo la condición de uso: para casi todo, `help(objeto)` alumbra mejor y nunca se desactualiza. El frasco se enciende en los dos sitios donde `help()` se queda a oscuras. Uno: `db.some_light('extract_inputs')` te dice **qué implementación te ha tocado de verdad** según el formato con el que abriste la base, porque FRODO reenvía esa llamada y su firma es `(*args, **kwargs)`. Dos: `FRODO.some_light('compute_param')` encuentra un método por su nombre en todo el paquete sin importar nada —lee el código con `ast`—, así que buscar no te cuesta ni torch ni pyvista.
 
-- GANDALF: Todo buen grupo tiene alguien que lo forma y lo dirige en sus comienzos. Y ese alguien dirige a los distintos personajes en sus primeros pasos al menos para establecer la misión principal y el rol de cada uno. En nuestro caso, necesitamos una entidad del mundo que transcienda a las demás criaturas, alguien que organice las carpetas de simulaciones, los parámetros a elegir y el espacio de diseño que queremos estudiar. Y tiene que tener un poder especial, ya que será el encargado de enviar los trabajos al cluster. Si vas a empezar una nueva aventura (base de datos), primero habla con Gandalf.
+- GANDALF (Great Algorithm to Navigate Design spaces And Launch Flows): Todo buen grupo tiene alguien que lo forma y lo dirige en sus comienzos. Y ese alguien dirige a los distintos personajes en sus primeros pasos al menos para establecer la misión principal y el rol de cada uno. En nuestro caso, necesitamos una entidad del mundo que transcienda a las demás criaturas, alguien que organice las carpetas de simulaciones, los parámetros a elegir y el espacio de diseño que queremos estudiar. Y tiene que tener un poder especial, ya que será el encargado de enviar los trabajos al cluster. Si vas a empezar una nueva aventura (base de datos), primero habla con Gandalf.
 
 No dudes en escribirme si tienes dudas sobre la convivencia en esta comunidad (miguel.jaraizga@upm.es)
 
@@ -118,23 +120,21 @@ clúster con el mismo disco. Se para solo a los 30 minutos sin nadie mirando.
 
 | dónde | qué es |
 |---|---|
-| `doc/frodo_sam/index.html` | Visor de la documentación (ES/EN). Pestaña **FRODO** con una sub-pestaña por formato y, dentro, una por cada pieza (`reader`, `sets`, `stats`, `residuals`) con un notebook por método (esquema, celda y salida real) y la referencia del API; pestaña **SAM** con una sub-pestaña por área; más el explorador de `data_dict` y un buscador global |
-| `doc/gandalf/index.html` | Visor de la documentación de GANDALF (ES/EN). Pestañas **GANDALF** (la fachada), **Rings** con una sub-pestaña por ring y, dentro, una por cada fase de la campaña, **Backpack** y **Problemas** |
-| `doc/legolas/index.html` | Visor de la documentación de LEGOLAS (ES/EN): mallas CFD (lectores, censo, visor web, calidad, resolución LES, conversión, localización) y soluciones de HORSES3D |
-| `doc/frodo_sam/ANALISIS.md` | Análisis de arquitectura y deuda técnica, para quien vaya a tocar el código |
-| `doc/HANDOFF.md` | Estado del repositorio entre sesiones de trabajo |
+| `doc/index.html` | **Documentación (ES/EN)**: un solo HTML generado con FRODO, SAM, GANDALF, LEGOLAS, GIMLI, ARAGORN y SMEAGOL, más conceptos, problemas frecuentes y un buscador. Se abre directamente con `file://`, sin servidor |
+| `doc/marca/libro_de_marca.html` | Libro de marca: logotipo, paleta, tipografía y reparto |
+| `doc/dev/` | Documentos internos: estado entre sesiones (`HANDOFF.md`), planes (`PLAN_*.md`), análisis de arquitectura y deuda técnica (`ANALISIS.md`) y auditorías |
 | `examples/` | Notebooks por formato y base de datos |
 
-Los visores usan `fetch`, así que necesitan servidor HTTP — con `file://` fallan
-por CORS. **Sirve desde `doc/`, no desde cada subcarpeta**: los tres visores se
-enlazan entre sí y, con la raíz puesta en uno de ellos, el enlace cruzado da 404.
+`doc/index.html` se regenera desde `doc/contenido/` (Markdown ES/EN e `indice.toml`) y
+desde los JSON de `doc/frodo_sam/`, `doc/gandalf/` y `doc/legolas/` (referencia del API,
+notebooks y ejemplos):
 
 ```bash
-python3 -m http.server -d doc 8000
-#   http://localhost:8000/frodo_sam/   → FRODO y SAM
-#   http://localhost:8000/gandalf/     → GANDALF y los rings
-#   http://localhost:8000/legolas/     → LEGOLAS (mallas)
+uv run --no-project --with shapely --with 'fonttools[woff]' --with markdown-it-py \
+    python doc/build_docs.py              # --comprobar: sale con 1 si está desactualizado
 ```
+
+La generación se para si un enlace interno está roto.
 
 Para regenerar la referencia de métodos tras tocar un docstring:
 
@@ -146,8 +146,8 @@ python3 doc/legolas/generate_docs.py      # LEGOLAS
 
 El generador lee los cuatro registros (`readers/`, `sets/`, `stats/`,
 `residuals/__init__.py`) para construir el mapa formato → pieza, así que un
-formato nuevo aparece solo en el visor. Lo único que hay que mantener a mano es
-la lista `TARGETS` del generador, `guides.json` (narrativa ES/EN) y
+formato nuevo aparece solo en la documentación. Lo único que hay que mantener a
+mano es la lista `TARGETS` del generador, la narrativa ES/EN de `doc/contenido/` y
 `examples.json` (ejemplos, tomados de `examples/`).
 
 Las páginas de cada pieza de FRODO y de cada área de SAM son notebooks: cada

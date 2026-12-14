@@ -3,7 +3,7 @@
 Since 20/11/2026, the character for CFD **meshes**: read a mesh file into a
 neutral numpy mesh (:class:`~.mesh.Mesh`) and look at it from several
 angles, each one a nested class of :class:`LEGOLAS`. Plan and milestones in
-``doc/PLAN_LEGOLAS.md``.
+``doc/dev/PLAN_LEGOLAS.md``.
 
 Only numpy and h5py are needed to import and read; meshio (gmsh files) and
 scipy (``.hmesh``) are imported by the readers that use them.

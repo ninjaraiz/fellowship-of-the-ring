@@ -1,8 +1,8 @@
 # HANDOFF — Fellowship of the Ring
 
 > Lee esto primero. Para el detalle (arquitectura, contratos de datos, bugs
-> localizados, cobertura de tests) → [`doc/frodo_sam/ANALISIS.md`](frodo_sam/ANALISIS.md).
-> Para usar una clase, los visores de `doc/` (§7). No releas el repo entero.
+> localizados, cobertura de tests) → [`doc/dev/ANALISIS.md`](ANALISIS.md).
+> Para usar una clase, `doc/index.html` (§7). No releas el repo entero.
 
 ## 1. Estado — `develop` @ `81da02a` (24/11/2026); trabajo en `fix/legolas_horses`
 
@@ -99,7 +99,7 @@ del repo), solo se tocó `alt = ALT_PLACEHOLDER`. No tocar nada más de ese fich
 | mallas | `characters/legolas/` ([`PLAN_LEGOLAS.md`](PLAN_LEGOLAS.md)) | `LEGOLAS`: lectores HOPR/CGNS/Gmsh/hmesh → malla neutra numpy, `Census`, `Viewer` (web, three.js empaquetado) |
 | imports perezosos | `FotR/_lazy.py` | `lazy_module`, `LazyRegistry` (§8) |
 | monitor en directo | `solver_tools/coda_log.py`, `coda_monitor.py` | logs de CODA y servidor web, solo biblioteca estándar (§11) |
-| documentación | `doc/frodo_sam/` · `doc/gandalf/` · `doc/legolas/` | tres visores HTML (§7) |
+| documentación | `doc/index.html` ← `doc/build_docs.py` · `doc/contenido/` · `doc/marca/` | sitio único ES/EN (§7); fuentes JSON en `doc/frodo_sam/`, `doc/gandalf/`, `doc/legolas/` |
 
 ## 4. Trampas conocidas
 
@@ -128,8 +128,8 @@ del repo), solo se tocó `alt = ALT_PLACEHOLDER`. No tocar nada más de ese fich
   (es `array_name`) y hay notebooks de `examples/gandalf/` que llaman
   `GANDALF.Backpack.*` → ANÁLISIS §5.5.
 * **CODA_SINGLE está completo**: los 14 bugs auditados están arreglados, B12 incluido
-  (§8). Catálogo en [`BUGS_CODA_SINGLE.md`](frodo_sam/BUGS_CODA_SINGLE.md); diseño de
-  sets en [`DISENO_SETS_CODA_SINGLE.md`](frodo_sam/DISENO_SETS_CODA_SINGLE.md).
+  (§8). Catálogo en [`BUGS_CODA_SINGLE.md`](BUGS_CODA_SINGLE.md); diseño de
+  sets en [`DISENO_SETS_CODA_SINGLE.md`](DISENO_SETS_CODA_SINGLE.md).
   Lo que **no** se tocó: la misma conectividad errónea sigue en la ruta de CODA.
 * Los dos [ALTO] de ANÁLISIS §4: el de `find_files(file_end=...)` **ya no está** (no
   queda ningún `file_end=` en `readers/coda.py`); el de `CODAReader.extract_inputs`
@@ -171,19 +171,28 @@ del repo), solo se tocó `alt = ALT_PLACEHOLDER`. No tocar nada más de ese fich
 ```bash
 git log --oneline -8 && git status --short
 /home/m.jaraiz/miniconda/envs/envkan_nvidia/bin/python -m pytest FotR/tests/ -q
-python3 -m http.server -d doc 8000     # los visores
+uv run -q --no-project --with shapely --with 'fonttools[woff]' --with markdown-it-py \
+    python -I doc/build_docs.py --comprobar     # la documentación, al día
 ```
 
 ## 7. Documentación
 
-Tres visores HTML, misma maquinaria, cada uno autocontenido. **Sírvelos desde `doc/`**,
-no desde su subcarpeta: se enlazan entre sí con rutas `../` y si no dan 404.
+Un único HTML autocontenido, `doc/index.html` (ES/EN, se abre con `file://`), generado por
+`doc/build_docs.py` (14/12/2026; sustituye a los tres visores de `doc/frodo_sam/`,
+`doc/gandalf/` y `doc/legolas/`, retirados). Plan, estado y decisiones en
+[`PLAN_DOCS.md`](PLAN_DOCS.md); diseño en [`DESIGN.md`](../DESIGN.md); marca en
+`doc/marca/` (`build_marca.py`, `tokens.css`, `fotr.mplstyle`).
 
-| visor | qué cubre |
+| fuente | qué aporta |
 |---|---|
-| `doc/frodo_sam/` | Inicio (mapa + quién es quién + matriz de formatos) · FRODO (una pestaña por formato, dentro una por pieza) · SAM (una por área) · `data_dict` · Flujos · buscador global |
-| `doc/gandalf/` | GANDALF (la fachada) · Rings (una pestaña por ring, dentro una por fase de la campaña) · Backpack · Problemas |
-| `doc/legolas/` | Inicio (mapa, estado de hitos, cruces) · LEGOLAS (fachada + una pestaña por clase anidada; las previstas, deshabilitadas) · Formatos (una por lector) · Malla neutra (contrato y orden canónico) · Problemas |
+| `doc/contenido/{es,en}/*.md` + `indice.toml` | la narrativa y el índice de páginas |
+| `doc/<carpeta>/docs.json` | la referencia del API (derivada de los docstrings) |
+| `doc/frodo_sam/notebooks.json` + `img/` | los notebooks de FRODO y SAM (las figuras se enlazan, no se incrustan) |
+| `doc/gandalf/examples.json`, `doc/legolas/examples.json` | los ejemplos de GANDALF y LEGOLAS |
+
+`--comprobar` sale con 1 si `index.html` está desactualizado; un enlace interno roto (página,
+`#pagina:ancla` o fichero) para la generación con código 2. `guides.json` e `i18n.json`, la
+narrativa de los visores retirados, se borraron el 14/12/2026.
 
 Reglas de mantenimiento:
 
@@ -191,8 +200,8 @@ Reglas de mantenimiento:
   `python3 doc/<carpeta>/generate_docs.py`. Lee los registries por AST y entiende la
   forma `LazyRegistry(__name__, {...})`; si cambias la forma de un registry, hay que
   tocar ese parser (ya pasó una vez y dejó las tablas vacías).
-* `guides.json` (narrativa larga ES/EN) e `i18n.json` (cadenas de interfaz) van a mano,
-  **las dos ramas de idioma**, con la misma estructura de bloques.
+* La narrativa va a mano en `doc/contenido/es/` y `doc/contenido/en/`: **los dos idiomas**,
+  con los mismos apartados.
 * `examples.json`: ejemplos tomados de `examples/`, no inventados. En FRODO/SAM solo se
   muestran donde no hay notebook (hoy, NUMPYFILE).
 * **Notebooks de FRODO/SAM** (`notebooks.json`, 27/11/2026): cada pieza de cada formato y
@@ -207,8 +216,8 @@ Reglas de mantenimiento:
   `~/Documentos/DATASETS` y `~/Documentos/COMAC`, guarda la salida y las figuras
   (`img/<Formato>_<pieza>/`, `img/<Área>/`) y deja un fragmento en `notebooks_src/out/`;
   `merge_nb.py` junta los fragmentos. Todo lo que escriben las celdas va a
-  `tempfile.mkdtemp()`; lo que lanza trabajos, solo en seco. El marcado de texto es el
-  del visor: `**negrita**`, `` `código` `` y enlaces, nada más. Varias celdas enseñan a
+  `tempfile.mkdtemp()`; lo que lanza trabajos, solo en seco. El texto es Markdown en
+  línea (`build_docs.py` lo pasa por markdown-it). Varias celdas enseñan a
   propósito fallos reales de la librería (try/except); si se arregla uno, hay que
   reconstruir su notebook y reescribir el texto que lo explica.
 * Los docstrings son la fuente de verdad del API y van **en inglés**; el tono del
@@ -368,14 +377,14 @@ numpy ni pandas):
 * **Manual de uso** (11/12/2026): sección `monitor_cases` del notebook de residuals de CODA
   (`doc/frodo_sam/notebooks_src/coda_residuals.py`): lanzar, abrir por la pestaña PUERTOS, leer
   la página (capturas en `doc/frodo_sam/img/coda_monitor/`, hechas con QtWebEngine a 560 px de
-  ancho, y la tabla a 900) y los estados. Los pasos completos para abrir páginas web, al final
-  de la guía de FRODO (`guides.json`, `frodo`) y en el `nested_Viewer` de LEGOLAS.
+  ancho, y la tabla a 900) y los estados. Los pasos completos para abrir páginas web, en la
+  página `legolas/visor` de `doc/index.html`.
 * **Sí hay forma de ejecutar JS aquí**: QtWebEngine de PySide6 (en `envkan_nvidia`) con
   `QT_QPA_PLATFORM=offscreen` y `QTWEBENGINE_CHROMIUM_FLAGS='--disable-gpu
   --no-sandbox'`. Carga una URL `http://`, devuelve los mensajes de consola
   (`javaScriptConsoleMessage`), ejecuta JS (`runJavaScript`) y hace capturas
-  (`view.grab()`). Con `file://` no carga los scripts del CDN. Vale también para los
-  visores de `doc/`.
+  (`view.grab()`). Con `file://` no carga los scripts del CDN. Vale también para
+  `doc/index.html`.
 
 ## 12. Grafo de graphify (10/11/2026; cifras del 25/11/2026)
 
@@ -443,8 +452,8 @@ Plan y decisiones en [`PLAN_HORSES3D.md`](PLAN_HORSES3D.md).
   por la desviación de la solución (los residuos a Mach bajo no bajan del redondeo). FSP
   de la turbina superada (job 4271). Diario del caso de la turbina en
   [`PLAN_HORSES3D.md`](PLAN_HORSES3D.md).
-* **Qué se puede cambiar del `.control`** desde el ring: guía del visor de GANDALF (pestaña
-  Rings) y ejemplo `examples/horses3d/horses3d_campana.ipynb` (Mach y Re por caso, p2 → p3).
+* **Qué se puede cambiar del `.control`** desde el ring: página `gandalf/rings/horses3d` de
+  `doc/index.html` y ejemplo `examples/horses3d/horses3d_campana.ipynb` (Mach y Re por caso, p2 → p3).
 * **Ejemplos (25/11/2026)**: `examples/horses3d/` (`horses3d_campana.ipynb`,
   `horses3d_resultados.ipynb`, script `marino2024_casos.py`) y `examples/legolas/`
   (`legolas_mallas.ipynb`, `legolas_soluciones_marino.ipynb`, script `revisar_caso.py`).

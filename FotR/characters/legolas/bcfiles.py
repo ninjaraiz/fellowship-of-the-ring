@@ -14,7 +14,7 @@ without case.
   an inner zone (faces with a cell on each side).
 
 The GANDALF ring ``horses3d`` writes these blocks on its own; the two do not
-share code on purpose (``doc/PLAN_HORSES3D.md``), so a change of syntax has
+share code on purpose (``doc/dev/PLAN_HORSES3D.md``), so a change of syntax has
 to be made in both.
 """
 
