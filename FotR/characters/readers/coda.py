@@ -66,7 +66,6 @@ import pandas as pd
 from ..._lazy import lazy_module
 
 # Deferred heavy imports; see ``FotR/_lazy.py``.
-# ``BoundaryNorm`` is used by plot_state() alone and is imported there.
 pv  = lazy_module('pyvista')
 plt = lazy_module('matplotlib.pyplot')
 
@@ -74,6 +73,63 @@ from ..sam import SAM
 from .base import BaseReader
 
 log = logging.getLogger(__name__)
+
+
+
+# Completion states in ``CODAReader.plot_state``: shape and colour both carry
+# the state (the FotR brand palette, doc/marca; never colour alone).
+_STATE_NOT_STARTED = {'marker': 'o', 'facecolors': 'none',
+                      'edgecolors': '#7A8491', 'linewidths': 1.5}
+_STATE_FINISHED    = {'marker': 'o', 'color': '#1F5AA6'}
+_STATE_RUNNING     = ('#E0B04A', '#8A5A00')   # amber, light → dark
+
+
+def _state_groups(stage, num_stages):
+    """Masks, scatter styles and legend labels, one per completion state.
+
+    Parameters
+    ----------
+    stage : numpy.ndarray
+        Completed stages per case, ``0 .. num_stages``.
+    num_stages : int
+        Number of stages of the campaign.
+
+    Returns
+    -------
+    list of tuple
+        ``(mask, style, label)`` for every state present, in order: not
+        started, each intermediate stage, finished, and a last group for
+        values outside ``0 .. num_stages``. ``label`` ends with the number of
+        cases in that state.
+    """
+    def label(text, mask):
+        return f"{text} ({np.count_nonzero(mask)})"
+
+    groups = []
+    mask = stage == 0
+    if mask.any():
+        groups.append((mask, _STATE_NOT_STARTED,
+                       label(f"0/{num_stages} not started", mask)))
+    light, dark = (np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)]) / 255
+                   for h in _STATE_RUNNING)
+    for k in range(1, num_stages):
+        mask = stage == k
+        if not mask.any():
+            continue
+        t = 0.5 if num_stages == 2 else (k - 1) / (num_stages - 2)
+        rgb = tuple(light + t * (dark - light))
+        groups.append((mask, {'marker': '^', 'color': rgb},
+                       label(f"{k}/{num_stages} in progress", mask)))
+    mask = stage == num_stages
+    if mask.any():
+        groups.append((mask, _STATE_FINISHED,
+                       label(f"{num_stages}/{num_stages} finished", mask)))
+    # Anything outside 0..num_stages (inconsistent metadata) is still drawn.
+    mask = ~((stage >= 0) & (stage <= num_stages))
+    if mask.any():
+        groups.append((mask, {'marker': 'x', 'color': '#17202B'},
+                       label(f"outside 0..{num_stages}", mask)))
+    return groups
 
 
 class CODAReader(BaseReader):
@@ -1270,19 +1326,25 @@ class CODAReader(BaseReader):
 
     def plot_state(self, figsize: tuple = (10, 8)) -> None:
         """
-        Plot the design-variable space coloured by simulation completion state.
+        Plot the design-variable space marked by simulation completion state.
 
         Draws a single scatter plot of the varying design variables (1, 2 or
-        3 of them), colouring each point by ``df_state['stage']`` — the
-        number of solver stages completed for that case, ranging from
-        ``0`` (not started) to ``self.metadata['num_stages']`` (finished).
+        3 of them). Every case is placed by its design variables and marked
+        by ``df_state['stage']``, the number of solver stages it has
+        completed, from ``0`` (not started) to
+        ``self.metadata['num_stages']`` (finished).
 
-        A discrete colormap with ``num_stages + 1`` categories is used (one
-        per possible completion state: not started, one or more
-        intermediate "in progress" states, and finished), so that every
-        completion level gets its own distinct colour instead of collapsing
-        the last "in progress" state and the "finished" state into the same
-        bin.
+        The state is told apart by marker shape *and* colour, so the plot
+        still reads in greyscale or with colour-vision deficiency:
+
+        * not started (``stage == 0``): hollow grey circle;
+        * in progress (``0 < stage < num_stages``): amber triangle, darker
+          the more stages are done, with one legend entry per stage;
+        * finished (``stage == num_stages``): filled blue circle.
+
+        The legend gives the number of cases in each state, and the title
+        the share of finished cases. In 1-D and 2-D every point is labelled
+        with its ``case_idx``.
 
         Parameters
         ----------
@@ -1303,17 +1365,9 @@ class CODAReader(BaseReader):
             db = FRODO(root_dir='/data/sim', format='CODA')
             db.plot_state()
         """
-        from matplotlib.colors import BoundaryNorm   # deferred
-        num_stages  = self.metadata['num_stages']
+        num_stages  = int(self.metadata['num_stages'])
         design_vars = self.metadata['design_vars']
         df_state    = self.df_state
-
-        # ── Discrete colormap: one bin per possible stage value (0..num_stages) ──
-        num_categories = num_stages + 1
-        cmap_custom = plt.get_cmap("RdYlGn", num_categories)
-        norm        = BoundaryNorm(
-            np.arange(-0.5, num_categories + 0.5, 1), cmap_custom.N
-        )
 
         dvf = [v for v in design_vars if df_state[v].nunique() > 1]
 
@@ -1327,19 +1381,10 @@ class CODAReader(BaseReader):
                 f"variables (found {len(dvf)}: {dvf})."
             )
 
-        legend_handles = [
-            plt.Line2D([0], [0], marker='o', color='w', label='Not started',
-                    markerfacecolor='red',    markersize=10),
-            plt.Line2D([0], [0], marker='o', color='w', label='In progress',
-                    markerfacecolor='yellow', markersize=10),
-            plt.Line2D([0], [0], marker='o', color='w', label='Finished',
-                    markerfacecolor='green',  markersize=10),
-        ]
-        mask_fin = (
-            df_state['stage'].values == np.max(df_state['stage'].values)
-        )
-        pct = mask_fin.sum() / len(mask_fin) * 100
-        title=f"Status of cases - Finished cases {pct:.2f}%"
+        stage = df_state['stage'].to_numpy()
+        groups = _state_groups(stage, num_stages)
+        pct = np.count_nonzero(stage == num_stages) / len(stage) * 100
+        title = f"Status of cases - Finished cases {pct:.2f}%"
 
         # Point labels must be the case_idx the rest of the API speaks
         # (case_per_idx, plot_residuals_from_case, get_df_metrics), not the
@@ -1353,60 +1398,42 @@ class CODAReader(BaseReader):
         else:
             labels = [str(i) for i in range(len(df_state))]
 
+        coords = [df_state[v].to_numpy() for v in dvf]
         if len(dvf) == 1:
+            coords.append(np.zeros(len(df_state)))
+
+        if len(dvf) == 3:
+            fig = plt.figure(figsize=figsize)
+            ax  = fig.add_subplot(111, projection='3d')
+        else:
             fig, ax = plt.subplots(1, 1, figsize=figsize)
-            y_dummy = np.zeros(len(df_state))
-            sc = ax.scatter(
-                df_state[dvf[0]], y_dummy,
-                c=df_state['stage'], cmap=cmap_custom, norm=norm, s=100,
-            )
+
+        for mask, style, label in groups:
+            ax.scatter(*(c[mask] for c in coords), s=70, label=label,
+                       **style)
+
+        if len(dvf) == 1:
             ax.set_yticks([])
             ax.set(xlabel=dvf[0], title=title)
             ax.grid(axis='x')
-            for i, x in enumerate(df_state[dvf[0]].values):
-                offset = (0, 10) if df_state['stage'].iloc[i] != 0 else (0, -12)
-                ax.annotate(
-                    labels[i], (x, 0), textcoords="offset points",
-                    xytext=offset, ha='center', fontsize=8,
-                )
-            ax.legend(handles=legend_handles, loc='lower center',
-                    bbox_to_anchor=(1.15, 0.5), ncols=1)
-            fig.colorbar(sc, ax=ax, label="Completed stages")
-
         elif len(dvf) == 2:
-            fig, ax = plt.subplots(1, 1, figsize=figsize)
-            sc = ax.scatter(
-                df_state[dvf[0]], df_state[dvf[1]],
-                c=df_state['stage'], cmap=cmap_custom, norm=norm, s=100,
-            )
             ax.set(xlabel=dvf[0], ylabel=dvf[1], title=title)
             ax.grid()
-            for i, (x, y) in enumerate(
-                zip(df_state[dvf[0]].values, df_state[dvf[1]].values)
-            ):
-                offset = (0, 10) if df_state['stage'].iloc[i] != 0 else (0, -12)
-                ax.annotate(
-                    labels[i], (x, y), textcoords="offset points",
-                    xytext=offset, ha='center', fontsize=8,
-                )
-            ax.legend(handles=legend_handles, loc='lower center',
-                    bbox_to_anchor=(1.15, 0.5), ncols=1)
-            # fig.colorbar(sc, ax=ax, label="Completed stages")
-
-        elif len(dvf) == 3:
-            fig = plt.figure(figsize=figsize)
-            ax  = fig.add_subplot(111, projection='3d')
-            sc = ax.scatter(
-                df_state[dvf[0]], df_state[dvf[1]], df_state[dvf[2]],
-                c=df_state['stage'], cmap=cmap_custom, norm=norm, s=100,
-            )
+        else:
             ax.set(xlabel=dvf[0], ylabel=dvf[1], zlabel=dvf[2],
-                title=title)
-            ax.grid()
-            ax.legend(handles=legend_handles, loc='lower center',
-                    bbox_to_anchor=(1.15, 0.5), ncols=1)
-            fig.colorbar(sc, ax=ax, label="Completed stages", shrink=0.6)
+                   title=title)
 
+        if len(dvf) < 3:
+            for i in range(len(df_state)):
+                offset = (0, 10) if stage[i] != 0 else (0, -12)
+                ax.annotate(
+                    labels[i], (coords[0][i], coords[1][i]),
+                    textcoords="offset points", xytext=offset,
+                    ha='center', fontsize=8,
+                )
+
+        ax.legend(loc='center left', bbox_to_anchor=(1.02, 0.5),
+                  title="Completed stages")
         fig.tight_layout()
         fig.show()
 
