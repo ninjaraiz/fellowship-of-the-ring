@@ -3,8 +3,8 @@
 Lee el codigo fuente con ``ast`` (sin importar el paquete, para no
 arrastrar dependencias pesadas) y vuelca ``docs.json`` con clases,
 metodos, firmas completas y el docstring numpydoc ya troceado en
-secciones. La narrativa ES/EN vive en ``i18n.json`` y ``guides.json``;
-este script no traduce nada.
+secciones. La narrativa ES/EN vive en ``doc/contenido/`` y la monta
+``doc/build_docs.py``; este script no traduce nada.
 
 Uso::
 
@@ -60,6 +60,8 @@ TARGETS = [
     ("FotR/characters/residuals/base.py", None),
     ("FotR/characters/residuals/coda.py", None),
     ("FotR/characters/residuals/horses3d.py", None),
+    ("FotR/characters/gimli.py", ["GIMLI", "ClusterConfig", "ClusterResult"]),
+    ("FotR/characters/aragorn.py", ["ARAGORN", "RunResult"]),
 ]
 
 # Secciones numpydoc que se parsean como lista de entradas "nombre : tipo".

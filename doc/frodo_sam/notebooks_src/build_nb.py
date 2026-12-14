@@ -16,6 +16,10 @@ mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
 repo = sys.argv[2]
 doc = os.path.join(repo, 'doc', 'frodo_sam')
+# Figures follow the brand book (doc/marca/fotr.mplstyle): palette, fonts and grid.
+_style = os.path.join(repo, 'doc', 'marca', 'fotr.mplstyle')
+if os.path.exists(_style):
+    plt.style.use(_style)
 kind, name, piece = mod.KEY
 img_dir = os.path.join(doc, 'img', name if piece is None else f"{name}_{piece}")
 os.makedirs(img_dir, exist_ok=True)

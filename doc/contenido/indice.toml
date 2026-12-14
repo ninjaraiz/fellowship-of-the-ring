@@ -1,0 +1,340 @@
+# Índice de la documentación. Cada [[pagina]] es una entrada del índice lateral.
+#
+#   id         ruta de la página (#id); un "/" la cuelga de su padre
+#   titulo     { es, en }
+#   md         fichero en contenido/es/ y contenido/en/ (opcional)
+#   personaje  pictograma de marca/logo/personaje_<x>.svg (opcional)
+#   notebook   "<visor>:<ruta en notebooks.json>" (opcional)
+#   api        clases de "<visor>/docs.json", como "<visor>:<Clase>" (opcional)
+#   pendiente  true: aparece en el índice, sin página todavía
+#
+# El orden de este fichero es el orden del índice.
+
+[sitio]
+titulo = "FotR"
+datasets = "/home/m.jaraiz/Documentos/DATASETS"   # prefijo que se muestra como DATASETS
+
+[[pagina]]
+id = "inicio"
+titulo = { es = "Inicio", en = "Home" }
+md = "inicio.md"
+
+[[pagina]]
+id = "empezar"
+titulo = { es = "Empezar", en = "Get started" }
+md = "empezar.md"
+
+[[pagina]]
+id = "gandalf"
+titulo = { es = "GANDALF", en = "GANDALF" }
+personaje = "gandalf"
+md = "gandalf.md"
+ejemplos = ["gandalf:init", "gandalf:facade"]
+api = ["gandalf:GANDALF"]
+
+[[pagina]]
+id = "gandalf/rings"
+titulo = { es = "Rings", en = "Rings" }
+md = "gandalf_rings.md"
+ejemplos = ["gandalf:workflow", "gandalf:cases", "gandalf:geometry", "gandalf:params", "gandalf:folders", "gandalf:slurm"]
+api = ["gandalf:BaseRing"]
+
+[[pagina]]
+id = "gandalf/rings/coda"
+titulo = { es = "coda", en = "coda" }
+md = "gandalf_coda.md"
+ejemplos = ["gandalf:coda"]
+api = ["gandalf:CODARing"]
+
+[[pagina]]
+id = "gandalf/rings/coda_single"
+titulo = { es = "coda_single", en = "coda_single" }
+md = "gandalf_coda_single.md"
+ejemplos = ["gandalf:coda_single"]
+api = ["gandalf:CODASingleRing"]
+
+[[pagina]]
+id = "gandalf/rings/horses3d"
+titulo = { es = "horses3d", en = "horses3d" }
+md = "gandalf_horses3d.md"
+ejemplos = ["gandalf:horses3d"]
+api = ["gandalf:Horses3DRing"]
+
+[[pagina]]
+id = "gandalf/backpack"
+titulo = { es = "Backpack", en = "Backpack" }
+md = "gandalf_backpack.md"
+ejemplos = ["gandalf:backpack"]
+api = ["gandalf:BaseRing.Backpack"]
+
+[[pagina]]
+id = "frodo"
+titulo = { es = "FRODO", en = "FRODO" }
+personaje = "frodo"
+md = "frodo.md"
+api = ["frodo_sam:FRODO"]
+
+[[pagina]]
+id = "frodo/coda"
+titulo = { es = "CODA", en = "CODA" }
+md = "frodo_coda.md"
+
+[[pagina]]
+id = "frodo/coda/reader"
+titulo = { es = "reader", en = "reader" }
+notebook = "frodo_sam:formats.CODA.reader"
+api = ["frodo_sam:CODAReader"]
+
+[[pagina]]
+id = "frodo/coda/sets"
+titulo = { es = "sets", en = "sets" }
+notebook = "frodo_sam:formats.CODA.sets"
+api = ["frodo_sam:CODASets"]
+
+[[pagina]]
+id = "frodo/coda/stats"
+titulo = { es = "stats", en = "stats" }
+notebook = "frodo_sam:formats.CODA.stats"
+api = ["frodo_sam:CODAStats"]
+
+[[pagina]]
+id = "frodo/coda/residuals"
+titulo = { es = "residuals", en = "residuals" }
+notebook = "frodo_sam:formats.CODA.residuals"
+api = ["frodo_sam:CODAResiduals"]
+
+[[pagina]]
+id = "frodo/coda_single"
+titulo = { es = "CODA_SINGLE", en = "CODA_SINGLE" }
+md = "frodo_coda_single.md"
+
+[[pagina]]
+id = "frodo/coda_single/reader"
+titulo = { es = "reader", en = "reader" }
+notebook = "frodo_sam:formats.CODA_SINGLE.reader"
+api = ["frodo_sam:CODASingleReader"]
+
+[[pagina]]
+id = "frodo/coda_single/sets"
+titulo = { es = "sets", en = "sets" }
+notebook = "frodo_sam:formats.CODA_SINGLE.sets"
+api = ["frodo_sam:CODASingleSets"]
+
+[[pagina]]
+id = "frodo/coda_single/stats"
+titulo = { es = "stats", en = "stats" }
+notebook = "frodo_sam:formats.CODA_SINGLE.stats"
+api = ["frodo_sam:CODASingleStats"]
+
+[[pagina]]
+id = "frodo/coda_single/residuals"
+titulo = { es = "residuals", en = "residuals" }
+notebook = "frodo_sam:formats.CODA_SINGLE.residuals"
+api = ["frodo_sam:CODAResiduals"]
+
+[[pagina]]
+id = "frodo/horses3d"
+titulo = { es = "HORSES3D", en = "HORSES3D" }
+md = "frodo_horses3d.md"
+
+[[pagina]]
+id = "frodo/horses3d/reader"
+titulo = { es = "reader", en = "reader" }
+notebook = "frodo_sam:formats.HORSES3D.reader"
+api = ["frodo_sam:Horses3DReader"]
+
+[[pagina]]
+id = "frodo/horses3d/sets"
+titulo = { es = "sets", en = "sets" }
+notebook = "frodo_sam:formats.HORSES3D.sets"
+api = ["frodo_sam:Horses3DSets"]
+
+[[pagina]]
+id = "frodo/horses3d/residuals"
+titulo = { es = "residuals", en = "residuals" }
+notebook = "frodo_sam:formats.HORSES3D.residuals"
+api = ["frodo_sam:Horses3DResiduals"]
+
+[[pagina]]
+id = "frodo/numpy"
+titulo = { es = "NUMPY", en = "NUMPY" }
+md = "frodo_numpy.md"
+
+[[pagina]]
+id = "frodo/numpy/reader"
+titulo = { es = "reader", en = "reader" }
+notebook = "frodo_sam:formats.NUMPY.reader"
+api = ["frodo_sam:NUMPYReader"]
+
+[[pagina]]
+id = "frodo/numpy/sets"
+titulo = { es = "sets", en = "sets" }
+notebook = "frodo_sam:formats.NUMPY.sets"
+api = ["frodo_sam:CODASets"]
+
+[[pagina]]
+id = "frodo/numpy/stats"
+titulo = { es = "stats", en = "stats" }
+notebook = "frodo_sam:formats.NUMPY.stats"
+api = ["frodo_sam:CODAStats"]
+
+[[pagina]]
+id = "frodo/pylom"
+titulo = { es = "PYLOM", en = "PYLOM" }
+md = "frodo_pylom.md"
+
+[[pagina]]
+id = "frodo/pylom/reader"
+titulo = { es = "reader", en = "reader" }
+notebook = "frodo_sam:formats.PYLOM.reader"
+api = ["frodo_sam:PYLOMReader"]
+
+[[pagina]]
+id = "frodo/pylom/sets"
+titulo = { es = "sets", en = "sets" }
+notebook = "frodo_sam:formats.PYLOM.sets"
+api = ["frodo_sam:PYLOMSets"]
+
+[[pagina]]
+id = "sam"
+titulo = { es = "SAM", en = "SAM" }
+personaje = "sam"
+md = "sam.md"
+api = ["frodo_sam:SAM"]
+
+[[pagina]]
+id = "sam/gardener"
+titulo = { es = "Gardener", en = "Gardener" }
+notebook = "frodo_sam:sam.Gardener"
+api = ["frodo_sam:SAM.Gardener"]
+
+[[pagina]]
+id = "sam/hdf5reader"
+titulo = { es = "HDF5reader", en = "HDF5reader" }
+notebook = "frodo_sam:sam.HDF5reader"
+api = ["frodo_sam:SAM.HDF5reader"]
+
+[[pagina]]
+id = "sam/backpack"
+titulo = { es = "Backpack", en = "Backpack" }
+notebook = "frodo_sam:sam.Backpack"
+api = ["frodo_sam:SAM.Backpack"]
+
+[[pagina]]
+id = "sam/weapons"
+titulo = { es = "Weapons", en = "Weapons" }
+notebook = "frodo_sam:sam.Weapons"
+api = ["frodo_sam:SAM.Weapons"]
+
+[[pagina]]
+id = "sam/differentialoperators"
+titulo = { es = "DifferentialOperators", en = "DifferentialOperators" }
+notebook = "frodo_sam:sam.DifferentialOperators"
+api = ["frodo_sam:SAM.DifferentialOperators"]
+
+[[pagina]]
+id = "sam/dictvisualizer"
+titulo = { es = "DictVisualizer", en = "DictVisualizer" }
+notebook = "frodo_sam:sam.DictVisualizer"
+api = ["frodo_sam:SAM.DictVisualizer"]
+
+[[pagina]]
+id = "legolas"
+titulo = { es = "LEGOLAS", en = "LEGOLAS" }
+personaje = "legolas"
+md = "legolas.md"
+ejemplos = ["legolas:quickstart"]
+api = ["legolas:LEGOLAS"]
+
+[[pagina]]
+id = "legolas/formatos"
+titulo = { es = "Formatos", en = "Formats" }
+md = "legolas_formatos.md"
+ejemplos = ["legolas:formats"]
+api = ["legolas:legolas.io"]
+
+[[pagina]]
+id = "legolas/malla"
+titulo = { es = "Malla neutra", en = "Neutral mesh" }
+md = "legolas_malla.md"
+api = ["legolas:Mesh", "legolas:CellBlock", "legolas:Boundary", "legolas:legolas.ordering"]
+
+[[pagina]]
+id = "legolas/census"
+titulo = { es = "Census", en = "Census" }
+md = "legolas_census.md"
+ejemplos = ["legolas:nested_Census"]
+api = ["legolas:LEGOLAS.Census"]
+
+[[pagina]]
+id = "legolas/visor"
+titulo = { es = "Visor", en = "Viewer" }
+md = "legolas_visor.md"
+ejemplos = ["legolas:nested_Viewer"]
+api = ["legolas:LEGOLAS.Viewer"]
+
+[[pagina]]
+id = "legolas/calidad"
+titulo = { es = "Calidad", en = "Quality" }
+md = "legolas_calidad.md"
+ejemplos = ["legolas:nested_Quality"]
+api = ["legolas:LEGOLAS.Quality"]
+
+[[pagina]]
+id = "legolas/resolucion"
+titulo = { es = "Resolución", en = "Resolution" }
+md = "legolas_resolucion.md"
+ejemplos = ["legolas:nested_Resolution"]
+api = ["legolas:LEGOLAS.Resolution"]
+
+[[pagina]]
+id = "legolas/conversion"
+titulo = { es = "Conversión", en = "Conversion" }
+md = "legolas_conversion.md"
+ejemplos = ["legolas:nested_Convert"]
+api = ["legolas:LEGOLAS.Convert"]
+
+[[pagina]]
+id = "legolas/localizar"
+titulo = { es = "Localizar", en = "Locate" }
+md = "legolas_localizar.md"
+ejemplos = ["legolas:nested_Locate"]
+api = ["legolas:LEGOLAS.Locate"]
+
+[[pagina]]
+id = "legolas/soluciones"
+titulo = { es = "Soluciones", en = "Solutions" }
+md = "legolas_soluciones.md"
+ejemplos = ["legolas:nested_Solution"]
+api = ["legolas:LEGOLAS.Solution"]
+
+[[pagina]]
+id = "gimli"
+titulo = { es = "GIMLI", en = "GIMLI" }
+personaje = "gimli"
+md = "gimli.md"
+api = ["frodo_sam:GIMLI", "frodo_sam:ClusterConfig", "frodo_sam:ClusterResult"]
+
+[[pagina]]
+id = "aragorn"
+titulo = { es = "ARAGORN", en = "ARAGORN" }
+personaje = "aragorn"
+md = "aragorn.md"
+api = ["frodo_sam:ARAGORN", "frodo_sam:RunResult"]
+
+[[pagina]]
+id = "smeagol"
+titulo = { es = "SMEAGOL (pyLOM)", en = "SMEAGOL (pyLOM)" }
+personaje = "smeagol"
+md = "smeagol.md"
+api = ["frodo_sam:PYLOMReader", "frodo_sam:PYLOMSets"]
+
+[[pagina]]
+id = "conceptos"
+titulo = { es = "Conceptos", en = "Concepts" }
+md = "conceptos.md"
+
+[[pagina]]
+id = "problemas"
+titulo = { es = "Problemas frecuentes", en = "Troubleshooting" }
+md = "problemas.md"

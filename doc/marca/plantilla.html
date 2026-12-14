@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Libro de marca de FotR</title>
+<link rel="icon" href="data:image/svg+xml;base64,{{FAVICON_B64}}">
+<style>
+{{FONTS_CSS}}
+{{TOKENS_CSS}}
+*{box-sizing:border-box}
+html{scroll-padding-top:1.5rem}
+body{margin:0;background:var(--papel);color:var(--tinta);font:18px/1.55 var(--texto);
+  font-variant-numeric:lining-nums tabular-nums;text-rendering:optimizeLegibility}
+::selection{background:var(--acento-suave);color:var(--tinta)}
+a{color:var(--acento);text-underline-offset:.18em;text-decoration-thickness:1px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acento);outline-offset:2px;border-radius:2px}
+code,pre{font-family:var(--mono);font-size:.8em}
+code{background:var(--codigo);padding:.08em .3em;border-radius:3px}
+pre{background:var(--codigo);border:1px solid var(--trazo);border-radius:6px;padding:.8rem 1rem;
+  overflow:auto;line-height:1.5;margin:1rem 0}
+pre code{background:none;padding:0;font-size:1em}
+
+/* ── armazón: índice lateral y columna de lectura ─────────────────────── */
+.marco{display:grid;grid-template-columns:15rem minmax(0,1fr);max-width:76rem;margin:0 auto}
+nav.rail{position:sticky;top:0;align-self:start;height:100vh;padding:2rem 1.25rem 2rem 1.5rem;
+  border-right:1px solid var(--trazo);font-family:var(--rotulo);font-size:.82rem;overflow:auto}
+nav.rail .sello{color:var(--tinta);display:block;margin-bottom:1.75rem}
+nav.rail .sello svg{width:100%;height:auto;display:block}
+nav.rail ol{list-style:none;margin:0;padding:0}
+nav.rail li a{display:block;padding:.32rem 0;color:var(--grafito);text-decoration:none}
+nav.rail li a:hover{color:var(--tinta)}
+nav.rail li a[aria-current=true]{color:var(--acento);font-weight:700}
+nav.rail .pie{margin-top:2rem;color:var(--grafito);line-height:1.45}
+main{padding:2.5rem 3rem 6rem;min-width:0}
+.col{max-width:42rem}
+section{padding-top:1rem;margin-top:3.5rem}
+section:first-of-type{margin-top:0}
+
+h1,h2,h3{font-family:var(--rotulo);font-weight:700;letter-spacing:-.01em;line-height:1.2;
+  text-wrap:balance}
+h1{font-size:2.1rem;margin:0 0 .6rem}
+h2{font-size:1.4rem;margin:0 0 .8rem;padding-bottom:.45rem;border-bottom:1px solid var(--tinta)}
+h3{font-size:1.02rem;margin:2rem 0 .5rem}
+p{margin:.6rem 0}
+.entrada{font-size:1.12rem;color:var(--grafito);max-width:38rem}
+.pequeno{font-family:var(--rotulo);font-size:.78rem;color:var(--grafito)}
+
+/* ── portada ──────────────────────────────────────────────────────────── */
+.portada{padding:1rem 0 0}
+.portada .friso{color:var(--tinta);max-width:34rem}
+.portada .friso svg{width:100%;height:auto;display:block}
+.portada .datos{display:flex;gap:2.5rem;flex-wrap:wrap;margin-top:1.5rem;font-family:var(--rotulo);
+  font-size:.8rem;color:var(--grafito)}
+.portada .datos b{display:block;color:var(--tinta);font-weight:700}
+
+/* ── láminas: fondos donde se muestra la marca ────────────────────────── */
+.laminas{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));margin:1.2rem 0}
+figure{margin:0}
+.lamina{border:1px solid var(--trazo);border-radius:6px;background:var(--superficie);padding:1.5rem;
+  color:var(--tinta);display:flex;align-items:center;justify-content:center;min-height:11rem}
+.lamina svg{width:100%;height:auto;display:block}
+.lamina.oscura{background:#11161D;color:#E3E8EF;border-color:#11161D}
+.lamina.acento{background:#1F5AA6;color:#FFFFFF;border-color:#1F5AA6}
+figcaption{font-family:var(--rotulo);font-size:.8rem;color:var(--grafito);margin-top:.5rem;line-height:1.45}
+figcaption b{color:var(--tinta)}
+.ancha{max-width:60rem}
+
+/* ── tamaños del isotipo ─────────────────────────────────────────────── */
+.tamanos{display:flex;align-items:flex-end;gap:1.75rem;flex-wrap:wrap}
+.tamanos div{text-align:center;font-family:var(--rotulo);font-size:.72rem;color:var(--grafito)}
+.tamanos svg{display:block;margin:0 auto .35rem;color:var(--tinta)}
+
+/* ── paleta ──────────────────────────────────────────────────────────── */
+.muestras{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:.75rem;margin:1rem 0}
+.muestra{border:1px solid var(--trazo);border-radius:6px;overflow:hidden;background:var(--superficie);
+  font-family:var(--rotulo);font-size:.76rem;line-height:1.4}
+.muestra .color{height:4.2rem;border-bottom:1px solid var(--trazo)}
+.muestra .txt{padding:.5rem .6rem .6rem}
+.muestra .txt b{display:block;font-size:.84rem;color:var(--tinta)}
+.muestra .txt span{color:var(--grafito);display:block}
+.muestra .txt code{font-size:.95em;background:none;padding:0;color:var(--tinta)}
+.rampa{display:flex;height:2.4rem;border-radius:4px;overflow:hidden;margin:.6rem 0 .3rem}
+.rampa div{flex:1}
+.rampa-eje{display:flex;justify-content:space-between;font-family:var(--rotulo);font-size:.74rem;color:var(--grafito)}
+.serie{display:flex;align-items:center;gap:.55rem;font-family:var(--rotulo);font-size:.78rem;margin:.3rem 0}
+.serie i{display:inline-block;width:1.6rem;height:.5rem;border-radius:2px}
+
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.92rem}
+th,td{border-bottom:1px solid var(--trazo);padding:.45rem .6rem .45rem 0;text-align:left;vertical-align:top}
+th{font-family:var(--rotulo);font-size:.76rem;font-weight:700;color:var(--grafito);border-bottom-color:var(--tinta)}
+td.num{font-family:var(--rotulo);font-size:.82rem;white-space:nowrap}
+
+/* ── tipografía ──────────────────────────────────────────────────────── */
+.especimen{border-top:1px solid var(--trazo);padding:1.2rem 0 .4rem;margin-top:1rem;
+  display:grid;grid-template-columns:11rem minmax(0,1fr);gap:1.5rem}
+.especimen .ficha{font-family:var(--rotulo);font-size:.78rem;color:var(--grafito);line-height:1.5}
+.especimen .ficha b{display:block;font-size:.95rem;color:var(--tinta)}
+.muestra-rotulo{font-family:var(--rotulo);font-size:1.7rem;font-weight:700;line-height:1.15;margin:0 0 .4rem}
+.muestra-mono{font-family:var(--mono);font-size:.95rem;margin:0}
+.formula{font-style:italic}
+
+/* ── personajes ──────────────────────────────────────────────────────── */
+.reparto{display:grid;grid-template-columns:repeat(auto-fill,minmax(12.5rem,1fr));gap:.75rem;margin:1.2rem 0}
+.ficha-p{background:var(--superficie);padding:1rem 1rem 1.1rem;display:flex;flex-direction:column;
+  border:1px solid var(--trazo);border-radius:6px}
+.ficha-p .picto{height:6.5rem;display:flex;align-items:flex-end;color:var(--tinta);
+  border-bottom:1.5px solid var(--tinta);margin-bottom:.7rem}
+.ficha-p .picto svg{height:100%;width:auto;display:block}
+.ficha-p h3{margin:0;font-size:.95rem}
+.ficha-p .sigla{font-size:.8rem;line-height:1.35;color:var(--grafito);margin:.15rem 0 .2rem}
+.ficha-p .sigla b{color:var(--tinta)}
+.ficha-p .mod{font-family:var(--mono);font-size:.74rem;color:var(--grafito);margin:.1rem 0 .45rem}
+.ficha-p p{font-size:.9rem;margin:0 0 .45rem;line-height:1.45}
+.ficha-p .guino{font-style:italic;color:var(--grafito);margin-top:auto}
+
+/* ── tono: sí / no ───────────────────────────────────────────────────── */
+.pares{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+.par{border:1px solid var(--trazo);border-radius:6px;padding:.9rem 1rem;background:var(--superficie)}
+.par .etq{font-family:var(--rotulo);font-size:.76rem;font-weight:700;display:flex;gap:.4rem;align-items:center;
+  margin-bottom:.4rem}
+.par.no .etq{color:var(--grafito)}
+.par.si .etq{color:var(--acento)}
+.par p{font-size:.95rem;margin:0}
+
+/* ── componentes ─────────────────────────────────────────────────────── */
+.nota{border:1px solid var(--ambar);background:var(--ambar-suave);border-radius:6px;padding:.75rem 1rem;margin:1rem 0}
+.nota b.tit{font-family:var(--rotulo);font-size:.78rem;color:var(--ambar);display:block;margin-bottom:.15rem}
+.nota.info{border-color:var(--acento);background:var(--acento-suave)}
+.nota.info b.tit{color:var(--acento)}
+
+@media (max-width:880px){
+  .marco{display:block}
+  nav.rail{position:static;height:auto;border-right:none;border-bottom:1px solid var(--trazo);padding:1.25rem}
+  nav.rail .sello{display:none}
+  nav.rail ol{display:flex;flex-wrap:wrap;gap:.1rem 1rem}
+  nav.rail .pie{display:none}
+  main{padding:1.5rem 1.25rem 4rem}
+  .especimen{grid-template-columns:1fr;gap:.5rem}
+  .pares{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="marco">
+<nav class="rail" aria-label="Contenido">
+  <a class="sello" href="#portada" aria-label="Inicio">{{IMAGOTIPO_RAIL}}</a>
+  <ol>
+    <li><a href="#portada">Portada</a></li>
+    <li><a href="#marca">La marca</a></li>
+    <li><a href="#logotipo">Logotipo</a></li>
+    <li><a href="#isotipo">Isotipo</a></li>
+    <li><a href="#color">Color</a></li>
+    <li><a href="#datos">Color en gráficos</a></li>
+    <li><a href="#tipografia">Tipografía</a></li>
+    <li><a href="#personajes">Personajes</a></li>
+    <li><a href="#tono">Tono</a></li>
+    <li><a href="#componentes">Componentes</a></li>
+    <li><a href="#ficheros">Ficheros y licencias</a></li>
+  </ol>
+  <p class="pie">Borrador {{VERSION}}<br>{{FECHA}}</p>
+</nav>
+
+<main>
+<section id="portada" class="portada">
+  <div class="friso">{{IMAGOTIPO}}</div>
+  <h1 style="margin-top:2rem">Libro de marca</h1>
+  <p class="entrada">Cómo se presenta Fellowship of the Ring (FotR): logotipo, color, tipografía, personajes y tono. Es la referencia para la documentación, las figuras y cualquier página del repositorio.</p>
+  <div class="datos">
+    <div><b>Estado</b>Borrador {{VERSION}}</div>
+    <div><b>Fecha</b>{{FECHA}}</div>
+    <div><b>Fuente</b><code>doc/marca/build_marca.py</code></div>
+  </div>
+</section>
+
+<section id="marca" class="col">
+  <h2>La marca</h2>
+  <p>FotR es un paquete de Python para preparar, leer y analizar bases de datos de simulaciones CFD: define campañas y las envía al clúster, lee las soluciones de CODA, HORSES3D y otros formatos, y ofrece el cálculo y la revisión de mallas que hacen falta alrededor.</p>
+  <p>Cada módulo es un personaje de la Compañía del Anillo. El nombre es un guiño y también la API: <code>FotR.FRODO</code>, <code>FotR.GANDALF</code>. La marca conserva ese guiño en tres sitios concretos (las siluetas, una línea por personaje y los nombres de los colores) y deja todo lo demás en registro técnico, para lectores que saben de CFD, matemáticas y ciencia de datos.</p>
+  <p>La idea visual es una sola: la Compañía cruzando una cresta en fila hacia la derecha, que es también el sentido de la corriente libre en cualquier figura de CFD. GANDALF abre la marcha, como abre cada campaña.</p>
+</section>
+
+<section id="logotipo">
+  <div class="col">
+    <h2>Logotipo</h2>
+    <p>El imagotipo es la silueta de la Compañía sobre la cresta, con el nombre debajo a todo el ancho.</p>
+  </div>
+  <div class="laminas ancha" style="grid-template-columns:1fr">
+    <figure><div class="lamina" style="padding:2.5rem 3rem">{{IMAGOTIPO}}</div><figcaption><b>Imagotipo.</b> Para portadas, la cabecera de la documentación y el README.</figcaption></figure>
+  </div>
+  <div class="col">
+    <h3>De la imagen al logotipo</h3>
+    <p>La silueta procede de una captura de Blender: gris claro (<code>#A1A3A4</code>) sobre el gris de la ventana (<code>#3F3F3F</code>) con su cuadrícula, a 1349&nbsp;×&nbsp;555&nbsp;px. Tal cual no sirve: contraste de 3,6:1, bordes de píxel y un color fijo que no cambia con el modo oscuro. <code>vectorizar.py</code> toma el contorno a media altura entre los dos grises y lo convierte en un trazado vectorial; a partir de ahí es nítido a cualquier tamaño y toma el color del texto.</p>
+    <p>El suelo de la imagen ocupa un tercio de la altura y, en pequeño, pesa más que la propia Compañía. Se ha reducido a una banda bajo la cresta, que conserva la pendiente original.</p>
+  </div>
+  <div class="laminas ancha">
+    <figure><div class="lamina">{{FRISO_ORIGINAL}}</div><figcaption><b>Vectorizada, suelo completo.</b> Fiel a la imagen.</figcaption></figure>
+    <figure><div class="lamina">{{FRISO}}</div><figcaption><b>Suelo en banda.</b> La que se usa.</figcaption></figure>
+  </div>
+  <div class="col">
+    <h3>Sobre fondos</h3>
+    <p>El logotipo es de un solo color y hereda el del texto (<code>currentColor</code>): tinta sobre papel, papel sobre tinta, blanco sobre el azul de acento. Nunca en degradado, con sombra ni con las siluetas de colores distintos.</p>
+  </div>
+  <div class="laminas ancha">
+    <figure><div class="lamina">{{IMAGOTIPO}}</div><figcaption>Tinta sobre papel</figcaption></figure>
+    <figure><div class="lamina oscura">{{IMAGOTIPO}}</div><figcaption>Papel sobre tinta</figcaption></figure>
+    <figure><div class="lamina acento">{{IMAGOTIPO}}</div><figcaption>Blanco sobre Eärendil</figcaption></figure>
+  </div>
+  <div class="col">
+    <h3>Nombre</h3>
+    <p>El nombre va en B612 Bold convertido a trazos, para que los SVG no dependan de ninguna fuente instalada. La forma larga, <em>Fellowship of the Ring</em>, acompaña al dibujo; la corta, <em>FotR</em>, es la del paquete y la de los espacios estrechos.</p>
+  </div>
+  <div class="laminas ancha">
+    <figure><div class="lamina">{{LOGOTIPO_LARGO}}</div><figcaption>Forma larga</figcaption></figure>
+    <figure><div class="lamina">{{LOGOTIPO_CORTO}}</div><figcaption>Forma corta</figcaption></figure>
+  </div>
+  <div class="col">
+    <h3>Margen y tamaño mínimo</h3>
+    <p>Alrededor del imagotipo se deja libre, como mínimo, la altura de un hobbit de la fila. Por debajo de 160&nbsp;px de ancho la fila deja de leerse: ahí se usa el isotipo o el nombre corto.</p>
+  </div>
+</section>
+
+<section id="isotipo" class="col">
+  <h2>Isotipo</h2>
+  <p>GANDALF, que abre la fila y es quien monta cada campaña, solo. Es el símbolo para el icono del navegador, el avatar del repositorio y cualquier hueco cuadrado. Sombrero y bastón lo identifican desde 32&nbsp;px; a 16&nbsp;px queda una mancha con bastón, suficiente para una pestaña del navegador y no para mucho más.</p>
+  <div class="tamanos">
+    <div>{{ISOTIPO_96}}96 px</div>
+    <div>{{ISOTIPO_48}}48 px</div>
+    <div>{{ISOTIPO_32}}32 px</div>
+    <div>{{ISOTIPO_16}}16 px</div>
+  </div>
+</section>
+
+<section id="color" class="col">
+  <h2>Color</h2>
+  <p>Tinta azul muy oscura sobre papel frío, un solo acento y una escala de grises con matiz azul. El acento marca enlaces, la pestaña activa y lo seleccionado; nunca se usa para adornar. Los nombres son el guiño; los valores, la norma.</p>
+  <h3>Modo claro</h3>
+  {{PALETA_CLARA}}
+  <h3>Modo oscuro</h3>
+  <p>El modo oscuro se elige por separado, no se obtiene invirtiendo el claro: mismos papeles, pasos propios.</p>
+  {{PALETA_OSCURA}}
+  <h3>Contraste</h3>
+  {{CONTRASTES}}
+</section>
+
+<section id="datos" class="col">
+  <h2>Color en gráficos</h2>
+  <p>Las figuras usan su propia paleta, validada con el comprobador de la skill <em>dataviz</em> para daltonismo y para el fondo de cada modo. Los colores se asignan en este orden fijo, sin ciclar: si hay más de seis series, se agrupan o se separan en paneles.</p>
+  <h3>Categórica, para identificar series</h3>
+  {{CATEGORICA}}
+  <p class="pequeno">Claro: ΔE con daltonismo ≥ 10,7 y con visión normal ≥ 21,6 entre vecinos. Las tres primeras también pasan comparadas todas con todas, así que son las únicas para nubes de puntos. El ámbar queda por debajo de 3:1 sobre papel: sus series llevan etiqueta directa.</p>
+  <h3>Divergente, para signo</h3>
+  <p>Coeficiente de presión, residuos con signo, diferencias entre casos: dos polos y un gris neutro en el cero. Nunca un arcoíris, nunca un color en el centro.</p>
+  {{DIVERGENTE}}
+  <h3>En matplotlib</h3>
+  <p>El estilo <code>doc/marca/fotr.mplstyle</code> fija el orden de colores, las fuentes y unos ejes discretos:</p>
+<pre><code>import matplotlib.pyplot as plt
+plt.style.use('doc/marca/fotr.mplstyle')</code></pre>
+</section>
+
+<section id="tipografia" class="col">
+  <h2>Tipografía</h2>
+  <p>Dos familias para leer y una para el código. B612 la diseñó Airbus para las pantallas de cabina: legible a cualquier tamaño y nada genérica en un proyecto de aerodinámica. STIX Two nació para la edición científica y convive con las fórmulas. Las tres tienen licencia OFL y van dentro de la página, recortadas a los caracteres que se usan.</p>
+  <div class="especimen">
+    <div class="ficha"><b>B612</b>Títulos, navegación, rótulos y pies de figura. Regular y Bold.</div>
+    <div><p class="muestra-rotulo">Delegación en FRODO</p><p class="pequeno" style="font-size:.9rem">reader, sets, stats y residuals</p></div>
+  </div>
+  <div class="especimen">
+    <div class="ficha"><b>STIX Two Text</b>Texto corrido y fórmulas. 18&nbsp;px, interlineado 1,55, unos 70 caracteres por línea.</div>
+    <div><p style="margin:0">El residuo de la ecuación de continuidad se normaliza con su valor en la primera iteración, <span class="formula">r̂<sub>n</sub> = ‖r<sub>n</sub>‖<sub>2</sub> / ‖r<sub>0</sub>‖<sub>2</sub></span>, y el caso se da por convergido cuando cae por debajo de 10<sup>−6</sup> en todas las variables.</p></div>
+  </div>
+  <div class="especimen">
+    <div class="ficha"><b>IBM Plex Mono</b>Código, nombres de métodos, rutas y salidas. Distingue sin dudas <code>()</code>, <code>[]</code> y <code>{}</code>, cosa que B612 Mono no hace.</div>
+    <div><pre class="muestra-mono" style="margin:0"><code>db = FRODO(DATASETS / 'rans5', format='CODA')
+db.extract_outputs(stage=1, id_groups=(3,))</code></pre></div>
+  </div>
+  <h3>Escala</h3>
+  <table>
+    <tr><th>Uso</th><th>Familia</th><th>Tamaño</th><th>Interlineado</th></tr>
+    <tr><td>Título de página</td><td>B612 Bold</td><td class="num">2,1 rem</td><td class="num">1,2</td></tr>
+    <tr><td>Sección</td><td>B612 Bold</td><td class="num">1,4 rem</td><td class="num">1,2</td></tr>
+    <tr><td>Apartado</td><td>B612 Bold</td><td class="num">1,02 rem</td><td class="num">1,2</td></tr>
+    <tr><td>Texto</td><td>STIX Two Text</td><td class="num">18 px</td><td class="num">1,55</td></tr>
+    <tr><td>Código</td><td>IBM Plex Mono</td><td class="num">0,8 em</td><td class="num">1,5</td></tr>
+    <tr><td>Rótulo y pie</td><td>B612</td><td class="num">0,78 rem</td><td class="num">1,45</td></tr>
+  </table>
+  <p>Mayúsculas solo en los nombres de los personajes, porque así se escriben en el código. Nada de rótulos en versalitas sobre los títulos ni de monoespaciada como disfraz técnico: la monoespaciada es para código.</p>
+</section>
+
+<section id="personajes">
+  <div class="col">
+    <h2>Personajes</h2>
+    <p>Cada módulo tiene su pictograma, recortado de la misma fila. SMEAGOL no va en ella: se dibuja aparte y solo en contorno, porque es una dependencia externa. En la documentación hacen de icono de sección: el lector reconoce dónde está por la silueta antes que por el nombre. Debajo de cada uno, primero lo que hace y luego, en cursiva, el guiño; nunca al revés.</p>
+  </div>
+  <div class="reparto ancha">{{REPARTO}}</div>
+</section>
+
+<section id="tono" class="col">
+  <h2>Tono</h2>
+  <p>Se escribe para alguien que sabe de mecánica de fluidos, de métodos numéricos y de aprendizaje automático, y que ha abierto la documentación con una pregunta. La primera frase de cada sección la responde en términos técnicos. El guiño, si lo hay, va después y ocupa una línea.</p>
+  <div class="pares">
+    <div class="par no"><div class="etq">Así no</div><p>FRODO es el Portador. No porque sea el más fuerte ni el más listo, sino porque alguien tenía que cargar con los datos y el resto miró para otro lado.</p></div>
+    <div class="par si"><div class="etq">Así</div><p>FRODO lee un directorio de simulaciones y deja mallas, condiciones de vuelo y variables en <code>data_dict</code>, con una fila por caso en <code>df_state</code>. <em>Alguien tenía que cargar con los datos.</em></p></div>
+    <div class="par no"><div class="etq">Así no</div><p>El Anillo cambia de forma según quién lo lleve, y <code>data_dict</code> también.</p></div>
+    <div class="par si"><div class="etq">Así</div><p>La estructura de <code>data_dict</code> depende del formato: por grupo CAD en CODA y NUMPY, por caso en CODA_SINGLE y por orden polinómico en HORSES3D.</p></div>
+  </div>
+  <p>Reglas: voz activa; unidades del SI con espacio fino (<span style="white-space:nowrap">0,02&nbsp;m</span>); coma decimal en español y punto en inglés; los nombres del código, en código; rutas relativas a una raíz de datos, nunca a un usuario.</p>
+</section>
+
+<section id="componentes" class="col">
+  <h2>Componentes</h2>
+  <p>Pocos y estándar: el lector ya sabe leer una nota, una tabla y un bloque de código.</p>
+  <div class="nota"><b class="tit">Atención</b>pyLOM no se instala con el paquete. Sin él, el formato <code>PYLOM</code> aparece como no disponible.</div>
+  <div class="nota info"><b class="tit">Nota</b>Los métodos de <code>db</code> se resuelven en <code>sets</code>, <code>reader</code>, <code>residuals</code> y <code>stats</code>, en ese orden.</div>
+  <table>
+    <tr><th>Formato</th><th>reader</th><th>sets</th><th>stats</th><th>residuals</th></tr>
+    <tr><td><code>CODA</code></td><td>sí</td><td>sí</td><td>sí</td><td>sí</td></tr>
+    <tr><td><code>HORSES3D</code></td><td>sí</td><td>sí</td><td>no</td><td>sí</td></tr>
+    <tr><td><code>PYLOM</code></td><td>sí</td><td>sí</td><td>no</td><td>no</td></tr>
+  </table>
+  <p class="pequeno">Las tablas de disponibilidad dicen «sí» y «no» con palabras: el color solo acompaña.</p>
+</section>
+
+<section id="ficheros" class="col">
+  <h2>Ficheros y licencias</h2>
+  <table>
+    <tr><th>Fichero</th><th>Qué es</th></tr>
+    <tr><td><code>build_marca.py</code></td><td>Genera los SVG, el estilo de matplotlib y este libro. No se edita el HTML a mano.</td></tr>
+    <tr><td><code>vectorizar.py</code></td><td>Convierte <code>origen/compania_blender.png</code> en <code>origen/compania.wkt</code>. Se ejecuta una vez; necesita scikit-image.</td></tr>
+    <tr><td><code>siluetas.py</code></td><td>Cresta, banda de suelo y recorte de cada personaje; SMEAGOL dibujado.</td></tr>
+    <tr><td><code>plantilla.html</code></td><td>Texto y maquetación de este libro.</td></tr>
+    <tr><td><code>logo/*.svg</code></td><td>Imagotipo, friso, nombre largo y corto, isotipo y un pictograma por personaje.</td></tr>
+    <tr><td><code>fotr.mplstyle</code></td><td>Estilo de matplotlib con la paleta de gráficos.</td></tr>
+    <tr><td><code>fuentes/</code></td><td>B612, STIX Two Text e IBM Plex Mono completas, con sus licencias OFL&nbsp;1.1.</td></tr>
+  </table>
+  <p>B612: © 2012 The B612 Project Authors. STIX Two: © 2001–2021 The STIX Fonts Project Authors. IBM Plex Mono: © 2017 IBM Corp. Las tres bajo SIL Open Font License&nbsp;1.1. La silueta de la Compañía procede de <code>origen/compania_blender.png</code>, un render en Blender del modelo 3D «El señor de los anillos» publicado en Cults3D (<code>cults3d.com/es/modelo-3d/arte/el-senor-de-los-anillos-1987print3d</code>). Hay que confirmar su licencia antes de publicar el repositorio.</p>
+</section>
+</main>
+</div>
+<script>
+/* índice: marca la sección visible */
+(()=>{const links=[...document.querySelectorAll('nav.rail li a')];
+ const by=Object.fromEntries(links.map(a=>[a.getAttribute('href').slice(1),a]));
+ const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){
+   links.forEach(a=>a.removeAttribute('aria-current'));by[e.target.id]?.setAttribute('aria-current','true');}})},
+   {rootMargin:'-20% 0px -70% 0px'});
+ document.querySelectorAll('main section[id]').forEach(s=>io.observe(s));})();
+</script>
+</body>
+</html>

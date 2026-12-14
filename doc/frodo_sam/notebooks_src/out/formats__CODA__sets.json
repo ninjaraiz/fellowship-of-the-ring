@@ -136,7 +136,7 @@
    },
    {
     "t": "out",
-    "x": "punto 100 antes: [-0.1671, 0.5, -0.0004] Cp = 0.1621\nahora en la posición 4197 con Cp = 0.1621"
+    "x": "punto 100 antes: [-0.1671, 0.5, -0.0004] Cp = 0.1621\nahora en la posición 4102 con Cp = 0.1621"
    },
    {
     "t": "img",
@@ -420,7 +420,7 @@
    },
    {
     "t": "out",
-    "x": "Dataset of 2 variables:\n  > aoa  - max = 0.100279346, min = 0.0221543479710817\n  > mach  - max = 1.385825276374817, min = 0.3304797731288215\nand 5 fields with 8181 points:\n  > BoundaryValues_CoefPressure - max = 2.589280499083342, min = -0.4414631030960281, avg = -0.07709737895513125\n  > BoundaryValues_CoefSkinFrictionTangential - max = 0.025906929503209948, min = 0.00014442494545546938, avg = 0.0014607057632539686\n  > BoundaryValues_YPlusFirstCell - max = 6.804007329641716, min = 0.5009852893684016, avg = 1.3536312201023342\n  > AugState_PressureEffective_interp - max = 2.8020905973429167, min = 0.7366843185595546, avg = 0.9734715420737416\n  > State_Momentum_interp - max = 0.9738686656970353, min = -0.26879906898035777, avg = 0.021700283484852888\n\nficheros: ['CADGroup_3_stage_1.h5', 'jset.npy']"
+    "x": "Dataset of 2 variables:\n  > aoa  - max = 0.100279346, min = 0.0221543479710817\n  > mach  - max = 1.385825276374817, min = 0.3304797731288215\nand 5 fields with 8181 points:\n  > BoundaryValues_CoefPressure - max = 2.589280499083342, min = -0.4414631030960281, avg = -0.07709737895513123\n  > BoundaryValues_CoefSkinFrictionTangential - max = 0.025906929503209948, min = 0.00014442494545546938, avg = 0.0014607057632539684\n  > BoundaryValues_YPlusFirstCell - max = 6.804007329641716, min = 0.5009852893684016, avg = 1.3536312201023342\n  > AugState_PressureEffective_interp - max = 2.8020905973429167, min = 0.7366843185595546, avg = 0.9734715420737416\n  > State_Momentum_interp - max = 0.9738686656970353, min = -0.26879906898035777, avg = 0.021700283484852888\n\nficheros: ['CADGroup_3_stage_1.h5', 'jset.npy']"
    },
    {
     "t": "md",

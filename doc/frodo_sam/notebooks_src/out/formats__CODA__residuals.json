@@ -734,7 +734,7 @@
    },
    {
     "t": "out",
-    "x": "<CODA monitor http://127.0.0.1:42733/ pid=1859088 stopped>\naoa_1.5456_mach_1.4895  finished  stage 1  it 6412/10000  2.14 s/it  ci=False\n   MomentumResidual                 9.99e-06 < 1e-05  True\n   EnergyStagnationDensityResidual  6.90e-06 < 1e-05  True\n   Cauchy CoefLift                  1.15e-04 < 0.001  True\n   Cauchy CoefDrag                  6.41e-05 < 0.0001  True\n   Cauchy CoefMomentY               3.15e-05 < 0.001  True\naoa_3.8554_mach_1.4882  finished  stage 1  it 6644/10000  2.13 s/it  ci=False\n   MomentumResidual                 9.97e-06 < 1e-05  True\n   EnergyStagnationDensityResidual  8.68e-06 < 1e-05  True\n   Cauchy CoefLift                  1.23e-04 < 0.001  True\n   Cauchy CoefDrag                  4.06e-05 < 0.0001  True\n   Cauchy CoefMomentY               2.72e-05 < 0.001  True"
+    "x": "<CODA monitor http://127.0.0.1:43683/ pid=2777876 stopped>\naoa_1.5456_mach_1.4895  finished  stage 1  it 6412/10000  2.14 s/it  ci=False\n   MomentumResidual                 9.99e-06 < 1e-05  True\n   EnergyStagnationDensityResidual  6.90e-06 < 1e-05  True\n   Cauchy CoefLift                  1.15e-04 < 0.001  True\n   Cauchy CoefDrag                  6.41e-05 < 0.0001  True\n   Cauchy CoefMomentY               3.15e-05 < 0.001  True\naoa_3.8554_mach_1.4882  finished  stage 1  it 6644/10000  2.13 s/it  ci=False\n   MomentumResidual                 9.97e-06 < 1e-05  True\n   EnergyStagnationDensityResidual  8.68e-06 < 1e-05  True\n   Cauchy CoefLift                  1.23e-04 < 0.001  True\n   Cauchy CoefDrag                  4.06e-05 < 0.0001  True\n   Cauchy CoefMomentY               2.72e-05 < 0.001  True"
    },
    {
     "t": "md",

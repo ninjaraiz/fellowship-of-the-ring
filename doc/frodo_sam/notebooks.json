@@ -520,15 +520,15 @@
             "t": "method",
             "name": "plot_state",
             "x": {
-              "es": "Dibuja el espacio de diseño coloreado por cuántos stages ha completado cada caso.",
-              "en": "Draws the design space coloured by how many stages every case has completed."
+              "es": "Dibuja el espacio de diseño marcando cuántos stages ha completado cada caso.",
+              "en": "Draws the design space marking how many stages every case has completed."
             }
           },
           {
             "t": "md",
             "x": {
-              "es": "Usa las variables de diseño que varían (1, 2 o 3) como ejes y la columna `stage` de `df_state` como color: rojo sin empezar, amarillo a medias, verde terminado. Cada punto lleva su `case_idx`. En el título, el porcentaje de casos con el máximo de stages.",
-              "en": "It uses the design variables that vary (1, 2 or 3) as axes and the `stage` column of `df_state` as colour: red not started, yellow halfway, green finished. Every point carries its `case_idx`. The title gives the share of cases with the maximum number of stages."
+              "es": "Usa las variables de diseño que varían (1, 2 o 3) como ejes y la columna `stage` de `df_state` como marca, con forma y color a la vez: círculo hueco gris sin empezar, triángulo ámbar a medias (más oscuro cuantos más stages lleva, una entrada de la leyenda por stage) y círculo azul lleno terminado. La leyenda cuenta los casos de cada estado; en 1-D y 2-D cada punto lleva su `case_idx`. En el título, el porcentaje de casos con los `num_stages` stages.",
+              "en": "It uses the design variables that vary (1, 2 or 3) as axes and the `stage` column of `df_state` as the mark, shape and colour together: hollow grey circle not started, amber triangle halfway (darker the more stages it has, one legend entry per stage) and filled blue circle finished. The legend counts the cases in every state; in 1-D and 2-D every point carries its `case_idx`. The title gives the share of cases with all `num_stages` stages."
             }
           },
           {
@@ -553,8 +553,8 @@
           {
             "t": "md",
             "x": {
-              "es": "Los 280 casos de `rans5` están terminados: todo verde, sin huecos en el muestreo. `rans3_transonic_1` cubre solo la banda transónica:",
-              "en": "The 280 cases of `rans5` are finished: all green, no holes in the sampling. `rans3_transonic_1` only covers the transonic band:"
+              "es": "Los 280 casos de `rans5` están terminados: todos círculos azules, sin huecos en el muestreo. `rans3_transonic_1` cubre solo la banda transónica:",
+              "en": "The 280 cases of `rans5` are finished: all blue circles, no holes in the sampling. `rans3_transonic_1` only covers the transonic band:"
             }
           },
           {
@@ -750,7 +750,7 @@
           },
           {
             "t": "out",
-            "x": "punto 100 antes: [-0.1671, 0.5, -0.0004] Cp = 0.1621\nahora en la posición 4197 con Cp = 0.1621"
+            "x": "punto 100 antes: [-0.1671, 0.5, -0.0004] Cp = 0.1621\nahora en la posición 4102 con Cp = 0.1621"
           },
           {
             "t": "img",
@@ -1034,7 +1034,7 @@
           },
           {
             "t": "out",
-            "x": "Dataset of 2 variables:\n  > aoa  - max = 0.100279346, min = 0.0221543479710817\n  > mach  - max = 1.385825276374817, min = 0.3304797731288215\nand 5 fields with 8181 points:\n  > BoundaryValues_CoefPressure - max = 2.589280499083342, min = -0.4414631030960281, avg = -0.07709737895513125\n  > BoundaryValues_CoefSkinFrictionTangential - max = 0.025906929503209948, min = 0.00014442494545546938, avg = 0.0014607057632539686\n  > BoundaryValues_YPlusFirstCell - max = 6.804007329641716, min = 0.5009852893684016, avg = 1.3536312201023342\n  > AugState_PressureEffective_interp - max = 2.8020905973429167, min = 0.7366843185595546, avg = 0.9734715420737416\n  > State_Momentum_interp - max = 0.9738686656970353, min = -0.26879906898035777, avg = 0.021700283484852888\n\nficheros: ['CADGroup_3_stage_1.h5', 'jset.npy']"
+            "x": "Dataset of 2 variables:\n  > aoa  - max = 0.100279346, min = 0.0221543479710817\n  > mach  - max = 1.385825276374817, min = 0.3304797731288215\nand 5 fields with 8181 points:\n  > BoundaryValues_CoefPressure - max = 2.589280499083342, min = -0.4414631030960281, avg = -0.07709737895513123\n  > BoundaryValues_CoefSkinFrictionTangential - max = 0.025906929503209948, min = 0.00014442494545546938, avg = 0.0014607057632539684\n  > BoundaryValues_YPlusFirstCell - max = 6.804007329641716, min = 0.5009852893684016, avg = 1.3536312201023342\n  > AugState_PressureEffective_interp - max = 2.8020905973429167, min = 0.7366843185595546, avg = 0.9734715420737416\n  > State_Momentum_interp - max = 0.9738686656970353, min = -0.26879906898035777, avg = 0.021700283484852888\n\nficheros: ['CADGroup_3_stage_1.h5', 'jset.npy']"
           },
           {
             "t": "md",
@@ -2176,7 +2176,7 @@
           },
           {
             "t": "out",
-            "x": "<CODA monitor http://127.0.0.1:42733/ pid=1859088 stopped>\naoa_1.5456_mach_1.4895  finished  stage 1  it 6412/10000  2.14 s/it  ci=False\n   MomentumResidual                 9.99e-06 < 1e-05  True\n   EnergyStagnationDensityResidual  6.90e-06 < 1e-05  True\n   Cauchy CoefLift                  1.15e-04 < 0.001  True\n   Cauchy CoefDrag                  6.41e-05 < 0.0001  True\n   Cauchy CoefMomentY               3.15e-05 < 0.001  True\naoa_3.8554_mach_1.4882  finished  stage 1  it 6644/10000  2.13 s/it  ci=False\n   MomentumResidual                 9.97e-06 < 1e-05  True\n   EnergyStagnationDensityResidual  8.68e-06 < 1e-05  True\n   Cauchy CoefLift                  1.23e-04 < 0.001  True\n   Cauchy CoefDrag                  4.06e-05 < 0.0001  True\n   Cauchy CoefMomentY               2.72e-05 < 0.001  True"
+            "x": "<CODA monitor http://127.0.0.1:43683/ pid=2777876 stopped>\naoa_1.5456_mach_1.4895  finished  stage 1  it 6412/10000  2.14 s/it  ci=False\n   MomentumResidual                 9.99e-06 < 1e-05  True\n   EnergyStagnationDensityResidual  6.90e-06 < 1e-05  True\n   Cauchy CoefLift                  1.15e-04 < 0.001  True\n   Cauchy CoefDrag                  6.41e-05 < 0.0001  True\n   Cauchy CoefMomentY               3.15e-05 < 0.001  True\naoa_3.8554_mach_1.4882  finished  stage 1  it 6644/10000  2.13 s/it  ci=False\n   MomentumResidual                 9.97e-06 < 1e-05  True\n   EnergyStagnationDensityResidual  8.68e-06 < 1e-05  True\n   Cauchy CoefLift                  1.23e-04 < 0.001  True\n   Cauchy CoefDrag                  4.06e-05 < 0.0001  True\n   Cauchy CoefMomentY               2.72e-05 < 0.001  True"
           },
           {
             "t": "md",
@@ -6656,7 +6656,7 @@
         },
         {
           "t": "out",
-          "x": "verano    0:31:00 [0.5]\ninvierno  0:31:00 [0.5]\ncambio    1:31:00 [0.5]\nWARNING: No -out.txt file in /tmp/claude-20032/-home-m-jaraiz/0230256b-cbfc-4f86-b24b-bdf995fb995a/scratchpad/tmp/tmp4ej_func.\nNone"
+          "x": "verano    0:31:00 [0.5]\ninvierno  0:31:00 [0.5]\ncambio    1:31:00 [0.5]\nWARNING: No -out.txt file in /tmp/claude-20032/s/194858382611/scratchpad/tmpnb/tmpigwjq4ty.\nNone"
         },
         {
           "t": "method",
@@ -7425,7 +7425,7 @@
         },
         {
           "t": "out",
-          "x": "8181 puntos en 3.7 s | longitud    0.693 | mayor salto 0.0001"
+          "x": "8181 puntos en 3.9 s | longitud    0.693 | mayor salto 0.0001"
         },
         {
           "t": "img",

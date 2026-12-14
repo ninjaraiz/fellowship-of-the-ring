@@ -1,0 +1,24 @@
+# Estilo de gráficos de FotR. Generado por doc/marca/build_marca.py: no editar.
+# Orden de colores fijo (paleta categórica validada); más de seis series -> agrupar o paneles.
+axes.prop_cycle: cycler('color', ['1F5AA6', 'E0702E', '0F9A85', 'D49A00', 'C2508A', '6A4CE2'])
+font.family: sans-serif
+font.sans-serif: B612, DejaVu Sans, Arial
+mathtext.fontset: stix
+text.color: 17202B
+axes.labelcolor: 17202B
+axes.edgecolor: 7A8491
+axes.linewidth: 0.8
+axes.spines.top: False
+axes.spines.right: False
+axes.grid: True
+axes.axisbelow: True
+grid.color: D6DCE3
+grid.linewidth: 0.6
+xtick.color: 4B5664
+ytick.color: 4B5664
+lines.linewidth: 1.6
+lines.markersize: 5
+legend.frameon: False
+figure.facecolor: white
+axes.facecolor: white
+savefig.dpi: 150

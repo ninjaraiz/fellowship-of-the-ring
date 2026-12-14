@@ -375,24 +375,28 @@ CELLS = [
 
     # ── plot_state ────────────────────────────────────────────────────────
     {'t': 'method', 'name': 'plot_state', 'x': {
-        'es': "Dibuja el espacio de diseño coloreado por cuántos stages ha completado cada caso.",
-        'en': "Draws the design space coloured by how many stages every case has completed."}},
+        'es': "Dibuja el espacio de diseño marcando cuántos stages ha completado cada caso.",
+        'en': "Draws the design space marking how many stages every case has completed."}},
     {'t': 'md', 'x': {
         'es': "Usa las variables de diseño que varían (1, 2 o 3) como ejes y la columna `stage` de "
-              "`df_state` como color: rojo sin empezar, amarillo a medias, verde terminado. Cada "
-              "punto lleva su `case_idx`. En el título, el porcentaje de casos con el máximo de "
-              "stages.",
+              "`df_state` como marca, con forma y color a la vez: círculo hueco gris sin empezar, "
+              "triángulo ámbar a medias (más oscuro cuantos más stages lleva, una entrada de la "
+              "leyenda por stage) y círculo azul lleno terminado. La leyenda cuenta los casos de "
+              "cada estado; en 1-D y 2-D cada punto lleva su `case_idx`. En el título, el "
+              "porcentaje de casos con los `num_stages` stages.",
         'en': "It uses the design variables that vary (1, 2 or 3) as axes and the `stage` column of "
-              "`df_state` as colour: red not started, yellow halfway, green finished. Every point "
-              "carries its `case_idx`. The title gives the share of cases with the maximum number "
-              "of stages."}},
+              "`df_state` as the mark, shape and colour together: hollow grey circle not started, "
+              "amber triangle halfway (darker the more stages it has, one legend entry per stage) "
+              "and filled blue circle finished. The legend counts the cases in every state; in "
+              "1-D and 2-D every point carries its `case_idx`. The title gives the share of cases "
+              "with all `num_stages` stages."}},
     {'t': 'flow', 'in': ["df_state[design_vars + ['stage', 'case_idx']]"], 'op': 'plot_state(figsize)',
      'out': ['figura: espacio de diseño']},
     {'t': 'code', 'ds': 'rans5', 'x': "r5.plot_state(figsize=(8, 4.5))"},
     {'t': 'md', 'x': {
-        'es': "Los 280 casos de `rans5` están terminados: todo verde, sin huecos en el muestreo. "
+        'es': "Los 280 casos de `rans5` están terminados: todos círculos azules, sin huecos en el muestreo. "
               "`rans3_transonic_1` cubre solo la banda transónica:",
-        'en': "The 280 cases of `rans5` are finished: all green, no holes in the sampling. "
+        'en': "The 280 cases of `rans5` are finished: all blue circles, no holes in the sampling. "
               "`rans3_transonic_1` only covers the transonic band:"}},
     {'t': 'code', 'ds': 'rans3t', 'x': "r3.plot_state(figsize=(8, 4))"},
 

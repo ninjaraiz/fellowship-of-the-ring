@@ -1,0 +1,7 @@
+/* Generado por doc/marca/build_marca.py: no editar. */
+:root{color-scheme:light;
+  --papel:#F6F7F9; --superficie:#FFFFFF; --codigo:#EDF0F4; --tinta:#17202B; --grafito:#4B5664; --cota:#7A8491; --trazo:#D6DCE3; --acento:#1F5AA6; --acento-suave:#E2EAF5; --ambar:#8A5A00; --ambar-suave:#FBF1DC; --serie-1:#1F5AA6; --serie-2:#E0702E; --serie-3:#0F9A85; --serie-4:#D49A00; --serie-5:#C2508A; --serie-6:#6A4CE2;
+  --texto:"STIX Two Text",Georgia,serif; --rotulo:"B612",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;
+  --papel:#11161D; --superficie:#161C25; --codigo:#1B2230; --tinta:#E3E8EF; --grafito:#A3AEBB; --cota:#6B7686; --trazo:#283241; --acento:#7FA8E8; --acento-suave:#1B2A40; --ambar:#E0B04A; --ambar-suave:#2A2313; --serie-1:#5B8FE0; --serie-2:#E57A3A; --serie-3:#1FB29A; --serie-4:#C28E10; --serie-5:#E06AA3; --serie-6:#9887EF;}}

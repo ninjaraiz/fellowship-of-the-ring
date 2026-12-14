@@ -14,7 +14,7 @@
           "parent": null,
           "bases": [],
           "doc": {
-            "summary": "GANDALF: Great Algorithm to N — case definition and SLURM launching.",
+            "summary": "GANDALF: Great Algorithm to Navigate Design spaces And Launch Flows — case definition and SLURM launching.",
             "description": "",
             "params": [
               {
