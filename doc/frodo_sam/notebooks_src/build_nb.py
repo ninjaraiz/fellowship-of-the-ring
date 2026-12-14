@@ -3,7 +3,8 @@
 Usage: python doc/frodo_sam/notebooks_src/build_nb.py doc/frodo_sam/notebooks_src/<cells>.py <repo>
 (writes notebooks_src/out/<kind>__<name>__<piece>.json and merges every fragment into
 doc/frodo_sam/notebooks.json; run it with TMPDIR pointing to a scratch folder)
-The cells module defines KEY = ('formats'|'sam', name, piece|None), INTRO, DATASETS, CELLS.
+The cells module defines KEY = ('formats'|'sam'|'casos', name, piece|None), INTRO, DATASETS, CELLS.
+Cell types: method, h (section title), md, note, flow, code (with 'run': False to show it only), table.
 """
 import contextlib, importlib.util, io, json, os, sys, traceback
 

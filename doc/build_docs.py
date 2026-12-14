@@ -244,6 +244,10 @@ def notebook(nb, visor, pid, datos: Datos):
             ident = f'{pid}:{slug(c["name"])}'
             out.append(f'<div class="nb-meth" id="{esc(ident)}"><h3>{esc(c["name"])}()</h3>'
                        + (bilingue(lambda l: inline(tr(c.get("x"), l)), "p") if c.get("x") else "") + "</div>")
+        elif t == "h":
+            # un título de sección por idioma, cada uno con su ancla (como los ## de las páginas .md)
+            out.append("".join(f'<h2 lang="{l}" id="{esc(pid + ":" + slug(tr(c["x"], l)))}">'
+                               f'{inline(tr(c["x"], l))}</h2>' for l in LANGS))
         elif t == "md":
             out.append(bilingue(lambda l: inline(tr(c["x"], l)), "p"))
         elif t == "note":

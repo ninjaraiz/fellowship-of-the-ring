@@ -42,6 +42,14 @@ uv run --no-project --with shapely --with 'fonttools[woff]' python doc/marca/bui
    sin programa, `run` lanza `ValueError`. Tests en `FotR/tests/test_aragorn_defaults.py`; quitado el
    aviso de su página.
 
+4. Página «Recorrido: rans5» (`#recorrido`, notebook `notebooks_src/casos_rans5.py`, clave `casos` de
+   `notebooks.json`): la base TIFON rans5 de la malla al Cp con LEGOLAS, GANDALF y FRODO, sobre los
+   mismos datos que `examples/TIFON_paper/`. `build_docs.py` admite celdas `h` (título de sección por
+   idioma, con su ancla).
+5. Notebook de residuals de CODA: sección «Dos normalizaciones del residuo». En rans5, `_norm` (r/r0
+   del stage) coincide con la reducción respecto a corriente libre en los 93 casos relanzados y es de
+   2600 a 10 000 veces mayor en los 187 lanzados de un tirón; afecta a `update_converged_state`.
+
 ## Siguientes pasos
 
 1. Logotipo: la silueta sale de un modelo 3D de Cults3D

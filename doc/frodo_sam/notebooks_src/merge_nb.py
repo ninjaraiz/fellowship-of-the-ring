@@ -9,7 +9,7 @@ SAM = ['Gardener', 'HDF5reader', 'Backpack', 'Weapons', 'DifferentialOperators',
 def merge(doc):
     frags = [json.load(open(f)) for f in glob.glob(os.path.join(doc, 'notebooks_src', 'out', '*.json'))]
     rank = lambda lst, x: lst.index(x) if x in lst else len(lst)
-    data = {'formats': {}, 'sam': {}}
+    data = {'formats': {}, 'sam': {}, 'casos': {}}
     for f in sorted(frags, key=lambda f: (f['key'][0],
                                           rank(FORMATS + SAM, f['key'][1]),
                                           rank(PIECES, f['key'][2]))):

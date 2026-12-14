@@ -13,10 +13,10 @@ INTRO = {
 
 DATASETS = [
     {'id': 'rans5', 'x': {
-        'es': "`data_TIFON/rans5`: perfil 2D, 280 casos en (`aoa`, `mach`), dos stages. Unos 40 "
-              "casos se reiniciaron a mano (tienen `ci.h5` y dos logs `-out.txt`).",
-        'en': "`data_TIFON/rans5`: 2D airfoil, 280 cases in (`aoa`, `mach`), two stages. About 40 "
-              "cases were restarted by hand (they have `ci.h5` and two `-out.txt` logs)."}},
+        'es': "`data_TIFON/rans5`: perfil 2D, 280 casos en (`aoa`, `mach`), dos stages. 93 casos "
+              "se relanzaron (tienen `ci.h5` y dos logs `-out.txt`).",
+        'en': "`data_TIFON/rans5`: 2D airfoil, 280 cases in (`aoa`, `mach`), two stages. 93 cases "
+              "were relaunched (they have `ci.h5` and two `-out.txt` logs)."}},
     {'id': 'transonic', 'x': {
         'es': "`data_TIFON/rans3_transonic_1`: el mismo perfil, 80 casos transónicos, dos stages "
               "terminados en todos.",
@@ -182,6 +182,90 @@ CELLS = [
         "    tr.residuals.update_converged_state(threshold=th)\n"
         "    print(f'threshold={th:g}:', tr.df_state['Converged'].value_counts().to_dict())\n"
         "print(tr.df_state[['folder', 'Converged']].head(3).to_string())"},
+
+    # ── dos normalizaciones ──────────────────────────────────────────────
+    {'t': 'h', 'x': {'es': "Dos normalizaciones del residuo", 'en': "Two residual normalisations"}},
+    {'t': 'md', 'x': {
+        'es': "`_norm` divide por el `r0` que CODA escribe al empezar **cada stage**. El paper de la "
+              "base TIFON (`examples/TIFON_paper/fig3_convergence.py`) mide otra cosa: la reducción "
+              "respecto al residuo de corriente libre, el de la primera iteración del stage 0. Las "
+              "dos coinciden solo si el `r0` del stage 1 es ese residuo de corriente libre, y eso "
+              "depende de cómo se lanzó el caso. La celda calcula las dos en los 280 casos de rans5, "
+              "con el máximo de momento y energía, como el paper.",
+        'en': "`_norm` divides by the `r0` CODA writes at the start of **every stage**. The paper of "
+              "the TIFON database (`examples/TIFON_paper/fig3_convergence.py`) measures something "
+              "else: the reduction from the free-stream residual, the one of the first iteration of "
+              "stage 0. Both agree only if the `r0` of stage 1 is that free-stream residual, and that "
+              "depends on how the case was launched. The cell computes both on the 280 cases of "
+              "rans5, with the maximum of momentum and energy, as the paper does."}},
+    {'t': 'flow', 'in': ['stage 0: r(primera iteración)', 'stage 1: r(última) · r0 del stage 1'],
+     'op': 'r / r0  frente a  r / r_libre',
+     'out': ['_norm (por stage)', 'reducción respecto a corriente libre']},
+    {'t': 'code', 'ds': 'rans5', 'x':
+        "import numpy as np\n"
+        "import pandas as pd\n"
+        "from FotR.solver_tools.coda_log import find_logs\n\n"
+        "RES = ['MomentumResidual', 'EnergyStagnationDensityResidual']\n"
+        "filas = []\n"
+        "for folder, meta in rans5.sim_metadata.items():\n"
+        "    df = rans5.residuals.get_df_residuals_from_case(case_name=folder, stage=[0, 1])\n"
+        "    s0, s1 = df[df['stage'] == 0], df[df['stage'] == 1]\n"
+        "    filas.append({'folder': folder,\n"
+        "                  'libre': max(s1[c].iloc[-1] / s0[c].iloc[0] for c in RES),\n"
+        "                  'norm': max(s1[c + '_norm'].iloc[-1] for c in RES),\n"
+        "                  'r0_s1': (s1[RES[0]].iloc[0] / s1[RES[0] + '_norm'].iloc[0]\n"
+        "                            / s0[RES[0]].iloc[0]),\n"
+        "                  'relanzado': len(find_logs(meta['path'])) > 1})\n"
+        "red = pd.DataFrame(filas)\n"
+        "red['norm / libre'] = red['norm'] / red['libre']\n"
+        "print(red.groupby('relanzado')[['r0_s1', 'norm / libre']].median().to_string())\n"
+        "print(red.groupby('relanzado')['norm / libre'].agg(['count', 'min', 'max']).to_string())\n"
+        "for th in (1e-4, 1e-5):\n"
+        "    print(f\"por debajo de {th:g}:  _norm {(red['norm'] < th).sum()}  |  \"\n"
+        "          f\"corriente libre {(red['libre'] < th).sum()}  (de {len(red)})\")"},
+    {'t': 'md', 'x': {
+        'es': "`r0_s1` es el `r0` del stage 1 en unidades del residuo de corriente libre. En los casos "
+              "relanzados vale 1: su `_norm` **es** la reducción respecto a corriente libre. En los "
+              "que corrieron de un tirón, el stage 1 arranca con el residuo que dejó el stage 0 (en "
+              "momento, unas 3000 veces menor) y su `_norm` sale entre 2600 y 10 000 veces mayor. "
+              "La misma base, con el mismo umbral, da un recuento de casos convergidos distinto "
+              "según la medida:",
+        'en': "`r0_s1` is the `r0` of stage 1 in units of the free-stream residual. In the relaunched "
+              "cases it is 1: their `_norm` **is** the reduction from free stream. In those that ran "
+              "in one go, stage 1 starts from the residual stage 0 left (for momentum, about 3000 times "
+              "smaller) and their `_norm` comes out 2600 to 10,000 times larger. The same database, "
+              "with the same threshold, gives a different count of converged cases depending on the "
+              "measure:"}},
+    {'t': 'code', 'ds': 'rans5', 'x':
+        "import matplotlib.pyplot as plt\n\n"
+        "fig, ax = plt.subplots(figsize=(6.4, 4.6))\n"
+        "for rel, mk, txt in ((False, 'o', 'de un tirón'), (True, '^', 'relanzado')):\n"
+        "    s = red[red['relanzado'] == rel]\n"
+        "    ax.loglog(s['libre'], s['norm'], mk, ms=5, alpha=.8, label=f'{txt} ({len(s)})')\n"
+        "ax.plot([1e-9, 1e-2], [1e-9, 1e-2], color='0.55', lw=1, label='_norm = corriente libre')\n"
+        "ax.axhline(1e-4, ls='--', lw=1, color='0.35')\n"
+        "ax.text(1.3e-9, 1.4e-4, 'umbral por defecto de update_converged_state', fontsize=8)\n"
+        "ax.set(xlabel='reducción respecto a corriente libre', ylabel='_norm final del stage 1',\n"
+        "       title='rans5: máx. de momento y energía al final del stage 1')\n"
+        "ax.legend(loc='lower right')"},
+    {'t': 'md', 'x': {
+        'es': "La fila de casos de un tirón pegada a 1e-5 son los que CODA paró por su criterio de "
+              "residuo, cuyo umbral en el log de rans5 es 1e-5: ese criterio se mide, como `_norm`, "
+              "respecto al `r0` del stage. Por encima de 1e-4 quedan los que pararon por Cauchy o por "
+              "el máximo de iteraciones.",
+        'en': "The row of one-go cases right at 1e-5 are the ones CODA stopped by its residual "
+              "criterion, whose threshold in the rans5 logs is 1e-5: that criterion is measured, like "
+              "`_norm`, against the `r0` of the stage. Above 1e-4 are those stopped by Cauchy or by "
+              "the maximum number of iterations."}},
+    {'t': 'note', 'x': {
+        'es': "`update_converged_state` y `only_converged` usan `_norm`: en una base con casos "
+              "relanzados y casos de un tirón, el umbral no significa lo mismo para todos. Para "
+              "comparar casos entre sí, la reducción respecto a corriente libre es la medida "
+              "homogénea; `_norm` dice cuánto ha bajado el residuo **dentro** del stage.",
+        'en': "`update_converged_state` and `only_converged` use `_norm`: in a database with "
+              "relaunched cases and one-go cases, the threshold does not mean the same for all of "
+              "them. To compare cases with each other, the reduction from free stream is the "
+              "homogeneous measure; `_norm` says how much the residual dropped **within** the stage."}},
 
     # ── plot_all_final_residuals ──────────────────────────────────────────
     {'t': 'method', 'name': 'plot_all_final_residuals', 'x': {

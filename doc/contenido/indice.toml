@@ -25,6 +25,12 @@ titulo = { es = "Empezar", en = "Get started" }
 md = "empezar.md"
 
 [[pagina]]
+id = "recorrido"
+titulo = { es = "Recorrido: rans5", en = "Walkthrough: rans5" }
+md = "recorrido.md"
+notebook = "frodo_sam:casos.rans5"
+
+[[pagina]]
 id = "gandalf"
 titulo = { es = "GANDALF", en = "GANDALF" }
 personaje = "gandalf"

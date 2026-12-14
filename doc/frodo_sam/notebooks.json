@@ -1455,8 +1455,8 @@
           {
             "id": "rans5",
             "x": {
-              "es": "`data_TIFON/rans5`: perfil 2D, 280 casos en (`aoa`, `mach`), dos stages. Unos 40 casos se reiniciaron a mano (tienen `ci.h5` y dos logs `-out.txt`).",
-              "en": "`data_TIFON/rans5`: 2D airfoil, 280 cases in (`aoa`, `mach`), two stages. About 40 cases were restarted by hand (they have `ci.h5` and two `-out.txt` logs)."
+              "es": "`data_TIFON/rans5`: perfil 2D, 280 casos en (`aoa`, `mach`), dos stages. 93 casos se relanzaron (tienen `ci.h5` y dos logs `-out.txt`).",
+              "en": "`data_TIFON/rans5`: 2D airfoil, 280 cases in (`aoa`, `mach`), two stages. 93 cases were relaunched (they have `ci.h5` and two `-out.txt` logs)."
             }
           },
           {
@@ -1686,6 +1686,71 @@
             "x": "threshold=0.0001: {1: 75, 0: 5}\nthreshold=1e-05: {1: 62, 0: 18}\n                   folder  Converged\n0  aoa_0.0222_mach_1.0715          1\n1  aoa_0.1003_mach_0.9233          1\n2  aoa_0.1784_mach_0.8159          1"
           },
           {
+            "t": "h",
+            "x": {
+              "es": "Dos normalizaciones del residuo",
+              "en": "Two residual normalisations"
+            }
+          },
+          {
+            "t": "md",
+            "x": {
+              "es": "`_norm` divide por el `r0` que CODA escribe al empezar **cada stage**. El paper de la base TIFON (`examples/TIFON_paper/fig3_convergence.py`) mide otra cosa: la reducción respecto al residuo de corriente libre, el de la primera iteración del stage 0. Las dos coinciden solo si el `r0` del stage 1 es ese residuo de corriente libre, y eso depende de cómo se lanzó el caso. La celda calcula las dos en los 280 casos de rans5, con el máximo de momento y energía, como el paper.",
+              "en": "`_norm` divides by the `r0` CODA writes at the start of **every stage**. The paper of the TIFON database (`examples/TIFON_paper/fig3_convergence.py`) measures something else: the reduction from the free-stream residual, the one of the first iteration of stage 0. Both agree only if the `r0` of stage 1 is that free-stream residual, and that depends on how the case was launched. The cell computes both on the 280 cases of rans5, with the maximum of momentum and energy, as the paper does."
+            }
+          },
+          {
+            "t": "flow",
+            "in": [
+              "stage 0: r(primera iteración)",
+              "stage 1: r(última) · r0 del stage 1"
+            ],
+            "op": "r / r0  frente a  r / r_libre",
+            "out": [
+              "_norm (por stage)",
+              "reducción respecto a corriente libre"
+            ]
+          },
+          {
+            "t": "code",
+            "ds": "rans5",
+            "x": "import numpy as np\nimport pandas as pd\nfrom FotR.solver_tools.coda_log import find_logs\n\nRES = ['MomentumResidual', 'EnergyStagnationDensityResidual']\nfilas = []\nfor folder, meta in rans5.sim_metadata.items():\n    df = rans5.residuals.get_df_residuals_from_case(case_name=folder, stage=[0, 1])\n    s0, s1 = df[df['stage'] == 0], df[df['stage'] == 1]\n    filas.append({'folder': folder,\n                  'libre': max(s1[c].iloc[-1] / s0[c].iloc[0] for c in RES),\n                  'norm': max(s1[c + '_norm'].iloc[-1] for c in RES),\n                  'r0_s1': (s1[RES[0]].iloc[0] / s1[RES[0] + '_norm'].iloc[0]\n                            / s0[RES[0]].iloc[0]),\n                  'relanzado': len(find_logs(meta['path'])) > 1})\nred = pd.DataFrame(filas)\nred['norm / libre'] = red['norm'] / red['libre']\nprint(red.groupby('relanzado')[['r0_s1', 'norm / libre']].median().to_string())\nprint(red.groupby('relanzado')['norm / libre'].agg(['count', 'min', 'max']).to_string())\nfor th in (1e-4, 1e-5):\n    print(f\"por debajo de {th:g}:  _norm {(red['norm'] < th).sum()}  |  \"\n          f\"corriente libre {(red['libre'] < th).sum()}  (de {len(red)})\")"
+          },
+          {
+            "t": "out",
+            "x": "              r0_s1  norm / libre\nrelanzado                        \nFalse      0.000334   4209.716265\nTrue       1.000009      0.999993\n           count          min           max\nrelanzado                                  \nFalse        187  2564.743928  10057.754495\nTrue          93     0.999989      1.000001\npor debajo de 0.0001:  _norm 267  |  corriente libre 280  (de 280)\npor debajo de 1e-05:  _norm 265  |  corriente libre 280  (de 280)"
+          },
+          {
+            "t": "md",
+            "x": {
+              "es": "`r0_s1` es el `r0` del stage 1 en unidades del residuo de corriente libre. En los casos relanzados vale 1: su `_norm` **es** la reducción respecto a corriente libre. En los que corrieron de un tirón, el stage 1 arranca con el residuo que dejó el stage 0 (en momento, unas 3000 veces menor) y su `_norm` sale entre 2600 y 10 000 veces mayor. La misma base, con el mismo umbral, da un recuento de casos convergidos distinto según la medida:",
+              "en": "`r0_s1` is the `r0` of stage 1 in units of the free-stream residual. In the relaunched cases it is 1: their `_norm` **is** the reduction from free stream. In those that ran in one go, stage 1 starts from the residual stage 0 left (for momentum, about 3000 times smaller) and their `_norm` comes out 2600 to 10,000 times larger. The same database, with the same threshold, gives a different count of converged cases depending on the measure:"
+            }
+          },
+          {
+            "t": "code",
+            "ds": "rans5",
+            "x": "import matplotlib.pyplot as plt\n\nfig, ax = plt.subplots(figsize=(6.4, 4.6))\nfor rel, mk, txt in ((False, 'o', 'de un tirón'), (True, '^', 'relanzado')):\n    s = red[red['relanzado'] == rel]\n    ax.loglog(s['libre'], s['norm'], mk, ms=5, alpha=.8, label=f'{txt} ({len(s)})')\nax.plot([1e-9, 1e-2], [1e-9, 1e-2], color='0.55', lw=1, label='_norm = corriente libre')\nax.axhline(1e-4, ls='--', lw=1, color='0.35')\nax.text(1.3e-9, 1.4e-4, 'umbral por defecto de update_converged_state', fontsize=8)\nax.set(xlabel='reducción respecto a corriente libre', ylabel='_norm final del stage 1',\n       title='rans5: máx. de momento y energía al final del stage 1')\nax.legend(loc='lower right')"
+          },
+          {
+            "t": "img",
+            "src": "img/CODA_residuals/03.png"
+          },
+          {
+            "t": "md",
+            "x": {
+              "es": "La fila de casos de un tirón pegada a 1e-5 son los que CODA paró por su criterio de residuo, cuyo umbral en el log de rans5 es 1e-5: ese criterio se mide, como `_norm`, respecto al `r0` del stage. Por encima de 1e-4 quedan los que pararon por Cauchy o por el máximo de iteraciones.",
+              "en": "The row of one-go cases right at 1e-5 are the ones CODA stopped by its residual criterion, whose threshold in the rans5 logs is 1e-5: that criterion is measured, like `_norm`, against the `r0` of the stage. Above 1e-4 are those stopped by Cauchy or by the maximum number of iterations."
+            }
+          },
+          {
+            "t": "note",
+            "x": {
+              "es": "`update_converged_state` y `only_converged` usan `_norm`: en una base con casos relanzados y casos de un tirón, el umbral no significa lo mismo para todos. Para comparar casos entre sí, la reducción respecto a corriente libre es la medida homogénea; `_norm` dice cuánto ha bajado el residuo **dentro** del stage.",
+              "en": "`update_converged_state` and `only_converged` use `_norm`: in a database with relaunched cases and one-go cases, the threshold does not mean the same for all of them. To compare cases with each other, the reduction from free stream is the homogeneous measure; `_norm` says how much the residual dropped **within** the stage."
+            }
+          },
+          {
             "t": "method",
             "name": "plot_all_final_residuals",
             "x": {
@@ -1718,7 +1783,7 @@
           },
           {
             "t": "img",
-            "src": "img/CODA_residuals/03.png"
+            "src": "img/CODA_residuals/04.png"
           },
           {
             "t": "md",
@@ -1773,7 +1838,7 @@
           },
           {
             "t": "img",
-            "src": "img/CODA_residuals/04.png"
+            "src": "img/CODA_residuals/05.png"
           },
           {
             "t": "method",
@@ -1814,7 +1879,7 @@
           },
           {
             "t": "img",
-            "src": "img/CODA_residuals/05.png"
+            "src": "img/CODA_residuals/06.png"
           },
           {
             "t": "code",
@@ -2176,7 +2241,7 @@
           },
           {
             "t": "out",
-            "x": "<CODA monitor http://127.0.0.1:43683/ pid=2777876 stopped>\naoa_1.5456_mach_1.4895  finished  stage 1  it 6412/10000  2.14 s/it  ci=False\n   MomentumResidual                 9.99e-06 < 1e-05  True\n   EnergyStagnationDensityResidual  6.90e-06 < 1e-05  True\n   Cauchy CoefLift                  1.15e-04 < 0.001  True\n   Cauchy CoefDrag                  6.41e-05 < 0.0001  True\n   Cauchy CoefMomentY               3.15e-05 < 0.001  True\naoa_3.8554_mach_1.4882  finished  stage 1  it 6644/10000  2.13 s/it  ci=False\n   MomentumResidual                 9.97e-06 < 1e-05  True\n   EnergyStagnationDensityResidual  8.68e-06 < 1e-05  True\n   Cauchy CoefLift                  1.23e-04 < 0.001  True\n   Cauchy CoefDrag                  4.06e-05 < 0.0001  True\n   Cauchy CoefMomentY               2.72e-05 < 0.001  True"
+            "x": "<CODA monitor http://127.0.0.1:45215/ pid=460684 stopped>\naoa_1.5456_mach_1.4895  finished  stage 1  it 6412/10000  2.14 s/it  ci=False\n   MomentumResidual                 9.99e-06 < 1e-05  True\n   EnergyStagnationDensityResidual  6.90e-06 < 1e-05  True\n   Cauchy CoefLift                  1.15e-04 < 0.001  True\n   Cauchy CoefDrag                  6.41e-05 < 0.0001  True\n   Cauchy CoefMomentY               3.15e-05 < 0.001  True\naoa_3.8554_mach_1.4882  finished  stage 1  it 6644/10000  2.13 s/it  ci=False\n   MomentumResidual                 9.97e-06 < 1e-05  True\n   EnergyStagnationDensityResidual  8.68e-06 < 1e-05  True\n   Cauchy CoefLift                  1.23e-04 < 0.001  True\n   Cauchy CoefDrag                  4.06e-05 < 0.0001  True\n   Cauchy CoefMomentY               2.72e-05 < 0.001  True"
           },
           {
             "t": "md",
@@ -8245,6 +8310,252 @@
         {
           "t": "img",
           "src": "img/DictVisualizer/02.png"
+        }
+      ]
+    }
+  },
+  "casos": {
+    "rans5": {
+      "intro": {},
+      "datasets": [
+        {
+          "id": "malla",
+          "x": {
+            "es": "`data_TIFON/GCI/meshes/mesh_f22_v8_f0.75.msh`: la malla gmsh v2.2 de la base, 2D extruida una capa en y.",
+            "en": "`data_TIFON/GCI/meshes/mesh_f22_v8_f0.75.msh`: the gmsh v2.2 mesh of the database, 2D extruded one layer in y."
+          }
+        },
+        {
+          "id": "rans5",
+          "x": {
+            "es": "`data_TIFON/rans5`: 280 soluciones RANS estacionarias de CODA en (`aoa`, `mach`), dos stages; `propuestas_INTA/candidates_top100_stage0.csv`, los 100 candidatos elegidos.",
+            "en": "`data_TIFON/rans5`: 280 steady CODA RANS solutions in (`aoa`, `mach`), two stages; `propuestas_INTA/candidates_top100_stage0.csv`, the 100 selected candidates."
+          }
+        },
+        {
+          "id": "superficie",
+          "x": {
+            "es": "`data_TIFON/rans5/pylom_format/CADGroup_3_stage_1.h5`: la pared del perfil en formato pyLOM, 8181 puntos × 280 casos.",
+            "en": "`data_TIFON/rans5/pylom_format/CADGroup_3_stage_1.h5`: the airfoil wall in pyLOM format, 8181 points × 280 cases."
+          }
+        }
+      ],
+      "cells": [
+        {
+          "t": "h",
+          "x": {
+            "es": "1. Malla: LEGOLAS",
+            "en": "1. Mesh: LEGOLAS"
+          }
+        },
+        {
+          "t": "md",
+          "x": {
+            "es": "`read_msh22` lee el `.msh` sin meshio: puntos, bloques de elementos `(tipo, conectividad, grupo físico, …)` y los nombres de los grupos. La malla es 2D extruida una capa, así que el plano y = 0 son los triángulos y cuadriláteros de `SymmetryPlane` con todos sus nodos en y = 0; la pared y el campo lejano son los cuadriláteros de la extrusión.",
+            "en": "`read_msh22` reads the `.msh` without meshio: points, element blocks `(type, connectivity, physical group, …)` and the group names. The mesh is 2D extruded one layer, so the plane y = 0 is the triangles and quads of `SymmetryPlane` with all their nodes at y = 0; the wall and the far field are the quads of the extrusion."
+          }
+        },
+        {
+          "t": "flow",
+          "in": [
+            "mesh_f22_v8_f0.75.msh"
+          ],
+          "op": "read_msh22(path)",
+          "out": [
+            "msh['points']",
+            "msh['elements']",
+            "msh['names']"
+          ]
+        },
+        {
+          "t": "code",
+          "ds": "malla",
+          "x": "import numpy as np\nfrom FotR.characters.legolas.io.gmsh import read_msh22\n\nmsh = read_msh22('/home/m.jaraiz/Documentos/DATASETS/data_TIFON/GCI/meshes/mesh_f22_v8_f0.75.msh')\nX = msh['points']\nP = X[:, [0, 2]]                                  # plano (x, z)\ngrupo = {nombre: tag for (dim, tag), nombre in msh['names'].items() if dim == 2}\nprint(grupo)\n\nTRI, QUAD = 2, 3                                  # tipos de elemento de gmsh\ndef celdas(tipo, nombre):\n    return np.concatenate([conn[phys == grupo[nombre]]\n                           for t, conn, phys, _ in msh['elements'] if t == tipo])\n\nplano = np.isclose(X[:, 1], 0.0)\ntri, quad = celdas(TRI, 'SymmetryPlane'), celdas(QUAD, 'SymmetryPlane')\ntri, quad = tri[plano[tri].all(1)], quad[plano[quad].all(1)]\npared, lejano = celdas(QUAD, 'Airfoil'), celdas(QUAD, 'FarField')\nprint(f'plano y=0: {len(tri)} triángulos, {len(quad)} cuadriláteros | '\n      f'pared {len(pared)} | campo lejano {len(lejano)}')"
+        },
+        {
+          "t": "out",
+          "x": "{'FarField': 1, 'SymmetryPlane': 2, 'Airfoil': 3}\nplano y=0: 507335 triángulos, 40905 cuadriláteros | pared 8181 | campo lejano 292"
+        },
+        {
+          "t": "md",
+          "x": {
+            "es": "El contorno del perfil sale de recorrer las aristas de la pared que caen en y = 0. Con él, el espesor máximo y, con los nodos del campo lejano, el tamaño del dominio en cuerdas (c = 0,3425 m):",
+            "en": "The airfoil contour comes from walking the wall edges that lie at y = 0. With it, the maximum thickness and, with the far-field nodes, the domain size in chords (c = 0.3425 m):"
+          }
+        },
+        {
+          "t": "code",
+          "ds": "malla",
+          "x": "CUERDA = 0.3425\nvecinos = {}\nfor q in pared:\n    a, b = sorted(n for n in q if plano[n])\n    vecinos.setdefault(a, []).append(b)\n    vecinos.setdefault(b, []).append(a)\nlazo = [min(vecinos, key=lambda n: P[n, 0])]\nprevio, actual = None, lazo[0]\nwhile True:\n    sig = next(n for n in vecinos[actual] if n != previo)\n    if sig == lazo[0]:\n        break\n    lazo.append(sig)\n    previo, actual = actual, sig\nW = P[lazo]\nxba, xbs = W[:, 0].min(), W[:, 0].max()          # bordes de ataque y de salida\n\nxs = np.linspace(xba, xbs, 2001)\next, inf = W[W[:, 1] >= 0], W[W[:, 1] < 0]\nesp = (np.interp(xs, *ext[np.argsort(ext[:, 0])].T)\n       - np.interp(xs, *inf[np.argsort(inf[:, 0])].T))\ntc = esp.max() / CUERDA\nprint(f'contorno: {len(W)} nodos | t/c = {tc:.4f} en x = {xs[esp.argmax()]:.4f} m')\n\nF = np.unique(P[lejano].reshape(-1, 2), axis=0)\ncx = 0.5 * (F[:, 0].max() + F[:, 0].min())\nR = np.linalg.norm(F - [cx, 0.0], axis=1)\narriba, abajo = (xba - cx + R.mean()) / CUERDA, (cx + R.mean() - xbs) / CUERDA\nprint(f'campo lejano: R = {R.mean():.4f} m ({R.min():.4f}–{R.max():.4f}) | '\n      f'aguas arriba {arriba:.2f} c, aguas abajo {abajo:.2f} c')"
+        },
+        {
+          "t": "out",
+          "x": "contorno: 8181 nodos | t/c = 0.0438 en x = 0.0018 m\ncampo lejano: R = 1.7304 m (1.7304–1.7304) | aguas arriba 3.54 c, aguas abajo 5.55 c"
+        },
+        {
+          "t": "code",
+          "ds": "malla",
+          "x": "import matplotlib.pyplot as plt\nfrom matplotlib.collections import PolyCollection\n\ndef ventana(x_ref, x0, x1, h=1.4e-3):\n    \"\"\"Celdas del plano y = 0 que tocan la ventana, en mm desde x_ref.\"\"\"\n    polis = []\n    for c in (tri, quad):\n        pts = P[c]\n        x, z = pts[..., 0], pts[..., 1]\n        dentro = ((x > x0) & (x < x1) & (np.abs(z) < h)).any(1)\n        polis += [(p - [x_ref, 0.0]) * 1e3 for p in pts[dentro]]\n    return polis\n\nfig = plt.figure(figsize=(9, 5.4))\na0 = fig.add_subplot(2, 1, 1)\na0.fill((W[:, 0] - xba) / CUERDA, W[:, 1] / CUERDA, fc='C0', alpha=.3, ec='C0', lw=1)\na0.set(aspect='equal', xlabel='x/c', ylabel='z/c', title=f'perfil, t/c = {tc:.3f}')\nBORDES = (('borde de ataque', xba, xba - 1.2e-3, xba + 3.2e-3),\n          ('borde de salida', xbs, xbs - 3.2e-3, xbs + 1.2e-3))\nfor k, (nombre, xr, x0, x1) in enumerate(BORDES):\n    a = fig.add_subplot(2, 2, 3 + k)\n    a.add_collection(PolyCollection(ventana(xr, x0, x1), facecolors='none',\n                                    edgecolors='C0', linewidths=.3))\n    a.fill((W[:, 0] - xr) * 1e3, W[:, 1] * 1e3, fc='0.82', zorder=3)\n    a.set(xlim=((x0 - xr) * 1e3, (x1 - xr) * 1e3), ylim=(-1.4, 1.4), aspect='equal',\n          xlabel='x − x_borde (mm)', ylabel='z (mm)', title=nombre)\nfig.tight_layout()"
+        },
+        {
+          "t": "img",
+          "src": "img/rans5/01.png"
+        },
+        {
+          "t": "h",
+          "x": {
+            "es": "2. Muestreo: GANDALF",
+            "en": "2. Sampling: GANDALF"
+          }
+        },
+        {
+          "t": "md",
+          "x": {
+            "es": "Los casos de rans5 son tres conjuntos: dos tandas Halton que definió GANDALF y los 100 candidatos elegidos después. `define_cases(method='Halton', seed=42)` es determinista, así que basta con volver a pedir las dos tandas (en una carpeta temporal) para saber de cuál viene cada caso:",
+            "en": "The cases of rans5 are three sets: two Halton batches defined by GANDALF and the 100 candidates selected afterwards. `define_cases(method='Halton', seed=42)` is deterministic, so asking for both batches again (in a temporary folder) is enough to know where every case comes from:"
+          }
+        },
+        {
+          "t": "flow",
+          "in": [
+            "bounds = {'AoA': (0, 5), 'Mach': (0.3, 1.5)}",
+            "n_samples = 100 · seed = 42"
+          ],
+          "op": "define_cases(method='Halton')",
+          "out": [
+            "g.df_cases[['AoA', 'Mach']]"
+          ]
+        },
+        {
+          "t": "code",
+          "ds": "rans5",
+          "x": "import tempfile\nimport pandas as pd\nfrom FotR import GANDALF\n\nR5 = '/home/m.jaraiz/Documentos/DATASETS/data_TIFON/rans5'\ncasos = pd.read_csv(f'{R5}/metadata/df_cases.csv')\nAM = casos[['aoa', 'mach']].values\n\ndef halton(limites, n):\n    with tempfile.TemporaryDirectory() as tmp:\n        g = GANDALF(tmp, eq_type='rans', num_stages=2, version='flowsimulator2024')\n        g.define_cases(method='Halton', bounds=limites, n_samples=n,\n                       peak_ranges=None, seed=42)\n        return g.df_cases[['AoA', 'Mach']].values\n\ndef esta_en(A):\n    return np.min(np.abs(AM[:, None, :] - A[None]).max(-1), axis=1) < 1e-6\n\nconjunto = np.full(len(casos), -1)\nconjunto[esta_en(halton({'AoA': (0.0, 5.0), 'Mach': (0.3, 1.5)}, 100))] = 0\nconjunto[esta_en(halton({'AoA': (0.0, 5.0), 'Mach': (0.8, 1.1)}, 80))] = 1\ncand = pd.read_csv('/home/m.jaraiz/Documentos/DATASETS/data_TIFON/propuestas_INTA/candidates_top100_stage0.csv')\nconjunto[esta_en(cand[['aoa', 'mach']].values)] = 2\nprint('casos por conjunto:', np.bincount(conjunto[conjunto >= 0]).tolist(),\n      '| sin conjunto:', int((conjunto < 0).sum()))\nprint(f\"Re/M = {(casos['re'] / casos['mach']).mean():.4e}  (altitud fija)\")"
+        },
+        {
+          "t": "out",
+          "x": "casos por conjunto: [100, 80, 100] | sin conjunto: 0\nRe/M = 2.4534e+06  (altitud fija)"
+        },
+        {
+          "t": "code",
+          "ds": "rans5",
+          "x": "NOMBRES = ('Halton, M 0.3–1.5', 'Halton, M 0.8–1.1', 'candidatos')\nMARCAS = ('o', '^', 's')\nfig, (a1, a2) = plt.subplots(1, 2, figsize=(9, 4.2),\n                             gridspec_kw={'width_ratios': [3, 2]})\nfor k in range(3):\n    m = conjunto == k\n    a1.plot(casos['mach'][m], casos['aoa'][m], MARCAS[k], ms=5, color=f'C{k}',\n            mfc='none' if k == 0 else None, label=f'{NOMBRES[k]} ({m.sum()})')\na1.axvspan(0.8, 1.1, color='0.92', zorder=0)\na1.set(xlabel='M', ylabel='α (°)', title='rans5 en el plano (M, α)')\nfig.legend(*a1.get_legend_handles_labels(), loc='lower center', ncols=3,\n           fontsize=8, frameon=False)\nbins = np.arange(0.3, 1.5001, 0.1)\na2.hist([casos['mach'][conjunto == k] for k in range(3)], bins=bins, stacked=True,\n        color=['C0', 'C1', 'C2'], edgecolor='white')\nfor barras, trama in zip(a2.containers, (None, '///', '...')):  # trama y color\n    for b in barras:\n        b.set_hatch(trama)\na2.set(xlabel='M', ylabel='casos', title='marginal en M')\nfig.tight_layout(rect=(0, 0.07, 1, 1))"
+        },
+        {
+          "t": "img",
+          "src": "img/rans5/02.png"
+        },
+        {
+          "t": "md",
+          "x": {
+            "es": "La segunda tanda densifica la banda transónica (gris), donde el Cp cambia más con M; los candidatos caen sobre todo en subsónico y con α alto.",
+            "en": "The second batch densifies the transonic band (grey), where Cp changes most with M; the candidates fall mostly in the subsonic range and at high α."
+          }
+        },
+        {
+          "t": "h",
+          "x": {
+            "es": "3. Convergencia: FRODO (CODA)",
+            "en": "3. Convergence: FRODO (CODA)"
+          }
+        },
+        {
+          "t": "md",
+          "x": {
+            "es": "Para la base entera, la reducción de residuo de cada caso respecto a corriente libre: el residuo final del stage 1 entre el primero del stage 0, el mayor de momento y energía. No es la columna `_norm` de la librería, que divide por el `r0` de cada stage; la diferencia, de 2600 a 10 000 veces en los casos lanzados de un tirón, está en [Dos normalizaciones del residuo](#frodo/coda/residuals:dos-normalizaciones-del-residuo).",
+            "en": "For the whole database, the residual reduction of every case from free stream: the final residual of stage 1 over the first of stage 0, the larger of momentum and energy. It is not the library's `_norm` column, which divides by the `r0` of each stage; the difference, 2600 to 10,000 times in the cases run in one go, is in [Two residual normalisations](#frodo/coda/residuals:two-residual-normalisations)."
+          }
+        },
+        {
+          "t": "code",
+          "ds": "rans5",
+          "x": "from FotR import FRODO\n\nrans5 = FRODO(root_dir=R5, format='CODA')\nRES = ['MomentumResidual', 'EnergyStagnationDensityResidual']\nred, iters = [], []\nfor folder in rans5.sim_metadata:\n    df = rans5.residuals.get_df_residuals_from_case(case_name=folder, stage=[0, 1])\n    s0, s1 = df[df['stage'] == 0], df[df['stage'] == 1]\n    red.append(max(s1[c].iloc[-1] / s0[c].iloc[0] for c in RES))\n    iters.append(len(s1) - 1)\nred, iters = np.array(red), np.array(iters)\nprint(f'{len(red)} casos | reducción: mediana {np.median(red):.1e}, '\n      f'p90 {np.quantile(red, .9):.1e}, máx. {red.max():.1e} | '\n      f'≤ 1e-5: {(red <= 1e-5).sum()}')\nprint(f'iteraciones del stage 1: media {iters.mean():.0f}, '\n      f'{iters.min()}–{iters.max()}')"
+        },
+        {
+          "t": "out",
+          "x": "280 casos | reducción: mediana 3.4e-09, p90 1.7e-07, máx. 4.4e-06 | ≤ 1e-5: 280\niteraciones del stage 1: media 5004, 1477–10000"
+        },
+        {
+          "t": "md",
+          "x": {
+            "es": "Un caso transónico, el del Cp del paso 4 (se relanzó, así que el `r0` de su stage 1 es el de corriente libre). Los criterios de parada no se escriben a mano: `CodaLog` los lee del log de Slurm, junto con la iteración en que CODA anunció `Cauchy convergence achieved`. Cauchy es `max |x_i − x_k|` sobre el valor actual y las `samples` muestras anteriores, por debajo de la tolerancia de cada coeficiente; calculado sobre el monitor de integrales tiene que dar la misma iteración:",
+            "en": "One transonic case, the one of the Cp of step 4 (it was relaunched, so the `r0` of its stage 1 is the free-stream one). The stop criteria are not typed in by hand: `CodaLog` reads them from the Slurm log, together with the iteration at which CODA announced `Cauchy convergence achieved`. Cauchy is `max |x_i − x_k|` over the current value and the `samples` values before it, below the tolerance of each coefficient; computed on the integrals monitor it has to give the same iteration:"
+          }
+        },
+        {
+          "t": "flow",
+          "in": [
+            "<job>-<id>-out.txt",
+            "output_1__monitors_wall_boundary_integrals.dat"
+          ],
+          "op": "CodaLog.criteria · CodaLog.events",
+          "out": [
+            "umbrales de parada",
+            "iteración de Cauchy (CODA y recalculada)"
+          ]
+        },
+        {
+          "t": "code",
+          "ds": "rans5",
+          "x": "from FotR.characters.sam import SAM\nfrom FotR.solver_tools.coda_log import CodaLog, find_logs\n\nCASO = 'aoa_3.3034_mach_0.8603'\nruta = rans5.sim_metadata[CASO]['path']\nlog = CodaLog(find_logs(ruta)[-1])\nlog.update()\ncrit = log.criteria[1]\nprint('residuo:', crit['residual']['variables'], '≤', crit['residual']['threshold'])\ncau = crit['cauchy']\nprint('Cauchy:', dict(zip(cau['variables'], cau['thresholds'])),\n      '| samples', cau['samples'])\n\ndf = rans5.residuals.get_df_residuals_from_case(case_name=CASO, stage=[0, 1])\ns0, s1 = df[df['stage'] == 0], df[df['stage'] == 1]\nr = np.max([s1[c].values / s0[c].iloc[0] for c in RES], axis=0)\nit_res = int(np.argmax(r <= crit['residual']['threshold']))\n\nmonitor = f'{ruta}/output_1__monitors_wall_boundary_integrals.dat'\ninteg = SAM.Backpack.get_df_from_csv([monitor])\ndentro = np.ones(len(integ), bool)\nfor c, tol in zip(cau['variables'], cau['thresholds']):\n    ventana = pd.Series(integ[c].values).rolling(cau['samples'] + 1)\n    dentro &= ventana.apply(lambda w: np.abs(w - w[-1]).max(), raw=True).values <= tol\nit_cau = int(np.argmax(dentro))\nprint(f'residuo ≤ umbral en la iteración {it_res}; Cauchy recalculado en {it_cau}; '\n      f\"CODA: {log.events[1]['cauchy']['first_iteration']}; última {len(s1) - 1}\")"
+        },
+        {
+          "t": "out",
+          "x": "residuo: ['MomentumResidual', 'EnergyStagnationDensityResidual'] ≤ 1e-05\nCauchy: {'CoefLift': 0.001, 'CoefDrag': 0.0001, 'CoefMomentY': 0.001} | samples 1000\nresiduo ≤ umbral en la iteración 1288; Cauchy recalculado en 2459; CODA: 2459; última 2459"
+        },
+        {
+          "t": "code",
+          "ds": "rans5",
+          "x": "fig, (a1, a2) = plt.subplots(1, 2, figsize=(9, 3.6))\na1.hist(np.log10(red), bins=np.arange(-10, -4.75, 0.25), edgecolor='white')\na1.axvline(-5, color='0.3', ls='--', lw=1)\na1.set(xlabel='log10 reducción respecto a corriente libre', ylabel='casos',\n       title=f'rans5: {len(red)} casos')\nit = s1['Iteration'].values\nfor c, ls, txt in zip(RES, ('-', '--'), ('momento', 'energía')):\n    a2.semilogy(it, s1[c].values / s0[c].iloc[0], ls, color='C0', lw=1,\n                label=f'residuo de {txt}')\nfor c, col, ls in zip(cau['variables'], ('C1', 'C2', 'C3'), ('-', '-.', ':')):\n    x = integ[c].values\n    a2.semilogy(it[:-1], np.abs(x - x[-1])[:-1], ls, color=col, lw=1,\n                label=f'|{c} − final|')\nfor i, txt in ((it_res, 'residuo'), (it_cau, 'Cauchy')):\n    a2.axvline(i, color='0.3', ls=':', lw=1)\n    a2.text(i, 2e-10, f' {txt}', fontsize=8, rotation=90, va='bottom')\na2.set(xlabel='iteración del stage 1', title=CASO, ylim=(1e-10, 10))\na2.legend(fontsize=7, loc='upper right')\nfig.tight_layout()"
+        },
+        {
+          "t": "img",
+          "src": "img/rans5/03.png"
+        },
+        {
+          "t": "md",
+          "x": {
+            "es": "Los 280 casos bajan de 1e-5 respecto a corriente libre. En el caso transónico el residuo cruza el umbral mucho antes de que se estabilicen los coeficientes: lo que para el cálculo es Cauchy, en la misma iteración que dice CODA.",
+            "en": "All 280 cases drop below 1e-5 from free stream. In the transonic case the residual crosses the threshold well before the coefficients settle: what stops the run is Cauchy, at the same iteration CODA reports."
+          }
+        },
+        {
+          "t": "h",
+          "x": {
+            "es": "4. Cp en la pared: FRODO (PYLOM)",
+            "en": "4. Wall Cp: FRODO (PYLOM)"
+          }
+        },
+        {
+          "t": "md",
+          "x": {
+            "es": "El fichero de superficie que se publica con la base, leído con el reader de PYLOM. Aquí los puntos vienen ordenados por x; extradós e intradós se separan por el lado de la cuerda en que cae cada punto. Para cada régimen, el caso más cercano a (M, α) y el Cp crítico (M local = 1, isentrópico):",
+            "en": "The surface file published with the database, read with the PYLOM reader. Here the points come sorted by x; upper and lower surfaces are told apart by the side of the chord each point lies on. For every regime, the case closest to (M, α) and the critical Cp (local M = 1, isentropic):"
+          }
+        },
+        {
+          "t": "code",
+          "ds": "superficie",
+          "x": "from FotR.characters.readers.pylom import PYLOMReader\n\nsup = PYLOMReader(root_dir=f'{R5}/pylom_format', file='CADGroup_3_stage_1.h5')\nsup.parse_simulation_dirs()\nsup.extract_inputs(keys_inputs={'ptos': 'xyz', 'aoa': 'aoa', 'mach': 'mach'})\nsup.extract_outputs({'cp': 'BoundaryValues_CoefPressure'})\nxyz, cp = sup.data_dict['inputs']['ptos'], sup.data_dict['outputs']['cp']\naoa, mach = (sup.data_dict['inputs'][k].ravel() for k in ('aoa', 'mach'))\nx, z = xyz[:, 0], xyz[:, 2]\nxc = (x - x.min()) / CUERDA\niba, ibs = x.argmin(), x.argmax()\nextrados = z >= np.interp(x, [x[iba], x[ibs]], [z[iba], z[ibs]])\n\nGAMMA = 1.4\ndef cp_critico(m):\n    \"\"\"Cp con M local = 1 (isentrópico).\"\"\"\n    base = (2 + (GAMMA - 1) * m**2) / (GAMMA + 1)\n    return 2 / (GAMMA * m**2) * (base ** (GAMMA / (GAMMA - 1)) - 1)\n\nREGIMEN = {'subsónico': (0.54, 3.3), 'transónico': (0.86, 3.3),\n           'supersónico': (1.39, 0.02)}               # (M, α)\nelegido = {}\nlejos = xc > 1e-3                                     # fuera del pico del borde\nfor nombre, (m0, a0) in REGIMEN.items():\n    k = int(np.argmin(np.abs(mach - m0) + np.abs(aoa - a0)))\n    elegido[nombre] = k\n    print(f'{nombre:12s} M = {mach[k]:.4f}, α = {aoa[k]:.4f}° | '\n          f'Cp* = {cp_critico(mach[k]):+.3f} | '\n          f'Cp mín. extradós {cp[extrados & lejos, k].min():+.3f}')"
+        },
+        {
+          "t": "out",
+          "x": "subsónico    M = 0.5414, α = 3.3034° | Cp* = -1.731 | Cp mín. extradós -1.572\ntransónico   M = 0.8603, α = 3.3034° | Cp* = -0.277 | Cp mín. extradós -1.425\nsupersónico  M = 1.3858, α = 0.0222° | Cp* = +0.482 | Cp mín. extradós -0.187"
+        },
+        {
+          "t": "code",
+          "ds": "superficie",
+          "x": "fig, ejes = plt.subplots(1, 3, figsize=(10, 3.4), sharey=True)\nfor a, (nombre, k) in zip(ejes, elegido.items()):\n    for m, ls, txt in ((extrados, '-', 'extradós'), (~extrados, '--', 'intradós')):\n        o = np.argsort(xc[m])\n        a.plot(xc[m][o], cp[m, k][o], ls, color='C0', lw=1.2, label=txt)\n    a.axhline(cp_critico(mach[k]), color='C1', ls=':', lw=1.2, label='Cp*')\n    a.set(xlabel='x/c', title=f'{nombre}: M {mach[k]:.2f}, α {aoa[k]:.2f}°')\nejes[0].set_ylabel('Cp')\nejes[0].invert_yaxis()\nejes[0].legend(fontsize=8)\nfig.tight_layout()"
+        },
+        {
+          "t": "img",
+          "src": "img/rans5/04.png"
+        },
+        {
+          "t": "md",
+          "x": {
+            "es": "En subsónico, fuera del pico del borde de ataque, el Cp no llega a Cp*: no hay flujo supersónico local. En transónico el extradós queda por debajo de Cp* (flujo local supersónico) desde el borde de ataque hasta x/c ≈ 0,7 y se recomprime entre 0,55 y 0,75: una bolsa supersónica. En supersónico Cp* es positivo y, salvo en el borde de ataque, todo el perfil está por encima de M = 1; con α ≈ 0 extradós e intradós se superponen.",
+            "en": "In the subsonic case, away from the leading-edge peak, Cp does not reach Cp*: there is no local supersonic flow. In the transonic case the upper surface stays below Cp* (locally supersonic flow) from the leading edge to x/c ≈ 0.7 and recompresses between 0.55 and 0.75: a supersonic pocket. In the supersonic case Cp* is positive and, except at the leading edge, the whole airfoil is above M = 1; with α ≈ 0 the upper and lower surfaces overlap."
+          }
         }
       ]
     }

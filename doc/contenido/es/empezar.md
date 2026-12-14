@@ -69,6 +69,7 @@ Ver [sets](#frodo/coda/sets). Para agrupar regiones del flujo sobre esa tabla, [
 
 ## Siguientes pasos
 
+- Todo junto sobre una base real, de la malla al Cp: [Recorrido: rans5](#recorrido).
 - Mallas de HORSES3D antes de lanzar: [LEGOLAS](#legolas).
 - Funciones que no dependen del formato: [SAM](#sam).
 - Errores habituales: [Problemas frecuentes](#problemas).
