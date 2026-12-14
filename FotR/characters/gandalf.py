@@ -19,7 +19,8 @@ from .rings import RING_REGISTRY
 
 class GANDALF:
     """
-    GANDALF: Great Algorithm to N — case definition and SLURM launching.
+    GANDALF: Great Algorithm to Navigate Design spaces And Launch Flows —
+    case definition and SLURM launching.
 
     Parameters
     ----------

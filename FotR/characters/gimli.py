@@ -1,6 +1,6 @@
 """
-gimli.py
-=========
+gimli.py – Grouping Interface for Multivariate Learning and Inference
+=====================================================================
 
 This module provides a unified interface for several unsupervised
 learning algorithms used in CFD post-processing. It replaces the
@@ -209,6 +209,8 @@ def register_model(name: str):
 
 class GIMLI:
     """
+    GIMLI – Grouping Interface for Multivariate Learning and Inference.
+
     Generic clustering framework with a stable, six-method public API.
 
     GIMLI orchestrates a full clustering study (optionally split into

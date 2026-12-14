@@ -53,6 +53,7 @@ from typing import Optional, Union
 import numpy as np
 import pandas as pd
 
+# SMEAGOL – Snapshot Modal Extraction And Generation Of Low-order models (pyLOM).
 import pyLOM as SMEAGOL
 
 from .base import BaseReader

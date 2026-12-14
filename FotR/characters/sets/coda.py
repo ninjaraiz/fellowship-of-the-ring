@@ -32,7 +32,7 @@ from ..._lazy import lazy_module
 # ``cKDTree`` is imported by the two interpolation methods that use it.
 plt     = lazy_module('matplotlib.pyplot')
 h5py    = lazy_module('h5py')
-SMEAGOL = lazy_module('pyLOM')
+SMEAGOL = lazy_module('pyLOM')   # Snapshot Modal Extraction And Generation Of Low-order models
 
 from ..sam import SAM
 from .base import BaseSets
