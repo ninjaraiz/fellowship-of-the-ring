@@ -5,6 +5,10 @@
 
 Salidas (todas generadas; no se editan a mano):
     logo/*.svg               imagotipo, friso, nombre, isotipo y pictogramas
+    tarjeta_github.html      tarjeta de 1280×640 para la vista previa del repositorio; su captura,
+                             tarjeta_github.png, se sube a mano en Settings → Social preview:
+        firefox --headless --no-remote --profile <perfil vacío> --window-size=1280,640 \
+            --screenshot doc/marca/tarjeta_github.png file://$PWD/doc/marca/tarjeta_github.html
     fotr.mplstyle            paleta de gráficos para matplotlib
     libro_de_marca.html      el libro, autónomo: fuentes y SVG van dentro
 """
@@ -31,6 +35,7 @@ VERSION = "0.1"
 FECHA = "14 de diciembre de 2026"
 FUENTES = AQUI / "fuentes"
 TINTA = "#17202B"
+TINTA_OSCURA = "#E3E8EF"   # el logotipo sobre fondo oscuro (README de GitHub en modo oscuro)
 
 # ── paleta ──────────────────────────────────────────────────────────────────
 CLARA = [
@@ -413,6 +418,23 @@ savefig.dpi: 150
 """
 
 
+# ── tarjeta para redes (vista previa del repositorio en GitHub) ───────────────
+def tarjeta(imago):
+    """HTML de 1280×640 px con el imagotipo; tarjeta_github.png es su captura (ver la cabecera)."""
+    lema = "Python toolkit for CFD-driven aerodynamics"
+    temas = "meshes · solver runs · live monitoring · sampling · surrogate models"
+    cuerpo = (f'<main><div class="imago">{imago}</div><p class="lema">{lema}</p>'
+              f'<p class="temas">{temas}</p></main>')
+    css = (f"html,body{{margin:0;width:1280px;height:640px;background:#F6F7F9;color:{TINTA}}}"
+           "main{box-sizing:border-box;width:1280px;height:640px;padding:72px 96px;display:flex;"
+           "flex-direction:column;align-items:center;justify-content:center;gap:0}"
+           ".imago svg{display:block;width:780px;height:auto}"
+           '.lema{font:400 40px/1.2 "STIX Two Text",serif;margin:40px 0 0;letter-spacing:.005em;text-align:center}'
+           '.temas{font:400 21px/1.3 "IBM Plex Mono",monospace;color:#4B5664;margin:16px 0 0;text-align:center;white-space:nowrap}')
+    return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>FotR</title>'
+            f'<style>{{{{FONTS_CSS}}}}{css}</style></head><body>{cuerpo}</body></html>'), lema + temas
+
+
 # ── montaje ────────────────────────────────────────────────────────────────
 def construir() -> dict[Path, bytes]:
     out: dict[Path, bytes] = {}
@@ -424,6 +446,9 @@ def construir() -> dict[Path, bytes]:
 
     tinta = lambda svg: svg.replace("currentColor", TINTA)   # noqa: E731  ficheros sueltos: color fijo
     out[AQUI / "logo" / "imagotipo.svg"] = tinta(imago).encode()
+    out[AQUI / "logo" / "imagotipo_oscuro.svg"] = imago.replace("currentColor", TINTA_OSCURA).encode()
+    t_html, t_texto = tarjeta(tinta(imago))
+    out[AQUI / "tarjeta_github.html"] = t_html.replace("{{FONTS_CSS}}", css_fuentes(t_texto)).encode()
     out[AQUI / "logo" / "friso.svg"] = tinta(friso_solo()).encode()
     out[AQUI / "logo" / "nombre_largo.svg"] = tinta(largo_svg).encode()
     out[AQUI / "logo" / "nombre_corto.svg"] = tinta(corto_svg).encode()

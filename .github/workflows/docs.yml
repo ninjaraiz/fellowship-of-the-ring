@@ -1,0 +1,71 @@
+# Publica la documentación (doc/index.html) y el libro de marca en GitHub Pages.
+#
+# No genera nada: comprueba que lo commiteado está al día con sus fuentes
+# (build_docs.py y build_marca.py --comprobar) y publica esos mismos ficheros.
+# Si falla la comprobación, regenera en local y commitea:
+#   uv run --no-project --with shapely --with 'fonttools[woff]' --with markdown-it-py python doc/build_docs.py
+#   uv run --no-project --with shapely --with 'fonttools[woff]' python doc/marca/build_marca.py
+#
+# Una sola vez, en el repositorio: Settings → Pages → Source: GitHub Actions.
+name: docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "doc/**"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      # versiones fijas: el recorte de fuentes (woff2) y la geometría del friso deben salir
+      # byte a byte iguales que en local, o --comprobar falla
+      - name: Dependencias de los generadores
+        run: python -m pip install --quiet shapely==2.2.0 fonttools==4.69.1 brotli==1.2.1 markdown-it-py==4.3.0
+
+      - name: Comprobar que la documentación está al día
+        run: |
+          python -I doc/marca/build_marca.py --comprobar
+          python -I doc/build_docs.py --comprobar
+
+      - name: Montar el sitio
+        run: |
+          mkdir -p _site/frodo_sam _site/marca
+          cp doc/index.html _site/
+          cp -r doc/frodo_sam/img _site/frodo_sam/
+          cp doc/marca/libro_de_marca.html _site/marca/
+          cp -r doc/marca/logo _site/marca/
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

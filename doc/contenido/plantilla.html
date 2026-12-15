@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FotR · documentación</title>
 <link rel="icon" href="data:image/svg+xml;base64,{{FAVICON}}">
-<script>/* idioma y modo JS antes de pintar: evita el parpadeo */
-(()=>{const d=document.documentElement;d.classList.add('js');
- try{const l=localStorage.getItem('fotr-lang');if(l==='en'||l==='es'){d.dataset.lang=l;d.lang=l;}}catch(e){}})();</script>
+<script>/* idioma y modo JS antes de pintar: evita el parpadeo; ?lang=en|es en la URL manda */
+(()=>{const d=document.documentElement;d.classList.add('js');let l=null;
+ try{l=new URLSearchParams(location.search).get('lang')}catch(e){}
+ if(l!=='en'&&l!=='es'){try{l=localStorage.getItem('fotr-lang')}catch(e){}}
+ if(l==='en'||l==='es'){d.dataset.lang=l;d.lang=l;}})();</script>
 <style>
 {{FUENTES}}
 {{TOKENS}}

@@ -49,9 +49,17 @@ uv run --no-project --with shapely --with 'fonttools[woff]' python doc/marca/bui
 5. Notebook de residuals de CODA: sección «Dos normalizaciones del residuo». En rans5, `_norm` (r/r0
    del stage) coincide con la reducción respecto a corriente libre en los 93 casos relanzados y es de
    2600 a 10 000 veces mayor en los 187 lanzados de un tirón; afecta a `update_converged_state`.
+6. Publicación (15/12/2026): `.github/workflows/docs.yml` comprueba `build_marca.py` y
+   `build_docs.py --comprobar` con versiones fijas (shapely, fonttools, brotli, markdown-it-py) y
+   publica en GitHub Pages `index.html`, `frodo_sam/img/`, el libro de marca y `marca/logo/`. Los
+   enlaces a `../examples` y `../FotR` se escriben como enlaces a GitHub. `?lang=en` abre el sitio en
+   inglés. README con cabecera (imagotipo claro/oscuro, enlaces, resumen ES/EN), licencia MIT y
+   tarjeta de vista previa (`doc/marca/tarjeta_github.png`).
 
 ## Siguientes pasos
 
+0. En GitHub (lo hace el dueño del repositorio): Settings → Pages → Source: GitHub Actions; About:
+   descripción, web y temas; Settings → Social preview: subir `doc/marca/tarjeta_github.png`.
 1. Logotipo: la silueta sale de un modelo 3D de Cults3D
    (`cults3d.com/es/modelo-3d/arte/el-senor-de-los-anillos-1987print3d`). Comprobar en la ficha la
    licencia del modelo (Cults muestra una por modelo, p. ej. CC BY-NC o «uso privado») y si permite
@@ -59,7 +67,7 @@ uv run --no-project --with shapely --with 'fonttools[woff]' python doc/marca/bui
 
 ## Decisiones
 
-- Un solo HTML con ES y EN; el idioma se guarda en `localStorage`.
+- Un solo HTML con ES y EN; el idioma se guarda en `localStorage` (`?lang=` en la URL manda).
 - Rutas `#pagina` y `#pagina:ancla`; cada cambio entra en el historial, así que «Atrás» funciona.
 - El texto es técnico; el guiño a la saga va en una sola línea en cursiva por página.
 - En el código de los ejemplos, el prefijo local de los datos se muestra como `DATASETS`.

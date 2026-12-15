@@ -57,3 +57,5 @@ graphify-out/.graphify_python
 
 # Figuras de los notebooks de la documentación (doc/frodo_sam/notebooks.json)
 !doc/frodo_sam/img/**/*.png
+# Tarjeta de vista previa del repositorio (doc/marca/build_marca.py)
+!doc/marca/tarjeta_github.png

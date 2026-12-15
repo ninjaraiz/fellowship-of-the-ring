@@ -13,6 +13,8 @@
 [sitio]
 titulo = "FotR"
 datasets = "/home/m.jaraiz/Documentos/DATASETS"   # prefijo que se muestra como DATASETS
+repo = "https://github.com/ninjaraiz/fellowship-of-the-ring"   # destino de los enlaces fuera de doc/
+rama = "main"
 
 [[pagina]]
 id = "inicio"

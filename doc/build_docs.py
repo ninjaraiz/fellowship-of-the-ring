@@ -13,6 +13,9 @@ Fuentes:
     marca/                         tokens de color, fuentes, friso y pictogramas
 
 Un enlace interno a una página que no existe, o a un fichero que no está, para la generación.
+Los enlaces a ficheros de fuera de doc/ (../examples/..., ../FotR/...) se comprueban en local y se
+escriben como enlaces al repositorio de GitHub ([sitio] repo y rama de indice.toml), porque el sitio
+publicado (GitHub Pages) solo lleva doc/.
 """
 from __future__ import annotations
 
@@ -489,6 +492,8 @@ def construir() -> bytes:
             errores.append(f"{pid} [{l}]: enlace a un fichero que no existe: {href}")
     if errores:
         raise ErrorDocs("enlaces rotos:\n  " + "\n  ".join(errores))
+    # lo que está fuera de doc/ (../examples, ../FotR) no se publica con el sitio: va a GitHub
+    html_paginas = [fuera_de_doc(h, indice["sitio"]) for h in html_paginas]
 
     nav = nav_html(paginas)
     plantilla = (CONT / "plantilla.html").read_text()
@@ -510,6 +515,20 @@ def construir() -> bytes:
     if resto:
         raise ErrorDocs(f"plantilla: marcadores sin sustituir {resto}")
     return salida.encode()
+
+
+def fuera_de_doc(h: str, sitio: dict) -> str:
+    """Cambia href="../<ruta>" por su página en el repositorio (blob/ fichero, tree/ carpeta)."""
+    base, rama = sitio["repo"].rstrip("/"), sitio.get("rama", "main")
+
+    def a_github(m):
+        ruta, _, ancla = html.unescape(m.group(1)).partition("#")
+        destino = (DOC / ".." / ruta).resolve()
+        rel = destino.relative_to(RAIZ).as_posix()
+        tipo = "tree" if destino.is_dir() else "blob"
+        url = f"{base}/{tipo}/{rama}/{rel}" + (f"#{ancla}" if ancla else "")
+        return f'href="{esc(url)}"'
+    return re.sub(r'href="\.\./([^"]+)"', a_github, h)
 
 
 def nav_html(paginas):
