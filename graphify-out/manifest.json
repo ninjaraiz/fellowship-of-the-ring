@@ -432,9 +432,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1795532672.7955759,
-    "seen": 1795532681.9003596,
-    "ast_hash": "67d88e9d0760c3ba54c75dfd9551c1c5",
+    "mtime": 1797343470.5320156,
+    "seen": 1797343482.2393456,
+    "ast_hash": "f71f8c0e1d42960bb181cf12ff5af9f2",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1680,9 +1680,9 @@
     "semantic_hash": ""
   },
   "doc/dev/PLAN_DOCS.md": {
-    "mtime": 1797327503.4216118,
-    "seen": 1797327508.8712926,
-    "ast_hash": "2518cf2cc705cc23235ae6dc49a69a43",
+    "mtime": 1797343470.5700152,
+    "seen": 1797343482.2394488,
+    "ast_hash": "54604084c61c3a584cb4a0c978d3b17f",
     "semantic_hash": ""
   },
   "doc/dev/PLAN_HORSES3D.md": {
@@ -1785,6 +1785,24 @@
     "mtime": 1797327407.9902446,
     "seen": 1797327508.8714225,
     "ast_hash": "cecd42f0fbca33ec2816900e9a2c9f71",
+    "semantic_hash": ""
+  },
+  ".claude/skills/fotr-desarrollo/SKILL.md": {
+    "mtime": 1797343470.5120156,
+    "seen": 1797343482.2393425,
+    "ast_hash": "0aefd0073fc9e3fd37e15e46a59da514",
+    "semantic_hash": ""
+  },
+  "doc/contenido/en/contribuir.md": {
+    "mtime": 1797343470.5390155,
+    "seen": 1797343482.2393556,
+    "ast_hash": "b7eba44c14ffbd0c2fad4e929d819cc9",
+    "semantic_hash": ""
+  },
+  "doc/contenido/es/contribuir.md": {
+    "mtime": 1797343470.5420153,
+    "seen": 1797343482.2394032,
+    "ast_hash": "d1b9e137c592accadd2e450d2e7818e4",
     "semantic_hash": ""
   }
 }

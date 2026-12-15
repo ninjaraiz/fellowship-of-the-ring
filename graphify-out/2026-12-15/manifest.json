@@ -420,9 +420,9 @@
     "semantic_hash": "ea138bec1ba201216d719dc1efae0e32"
   },
   "setup.py": {
-    "mtime": 1795772743.3867614,
-    "seen": 1795781318.2953553,
-    "ast_hash": "63669f30e91e717955ebe829d64f9090",
+    "mtime": 1797327347.1326482,
+    "seen": 1797327508.871202,
+    "ast_hash": "3f3905e60943610f1191b78e8cd8e1bd",
     "semantic_hash": ""
   },
   ".claude/settings.json": {
@@ -438,9 +438,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797267899.3684552,
-    "seen": 1797267912.6890988,
-    "ast_hash": "6e801cd6322e0569b1b2f92306ac9cde",
+    "mtime": 1797327462.8618808,
+    "seen": 1797327508.8712046,
+    "ast_hash": "5dc510702ce2689ceb6ba8df008dcdf9",
     "semantic_hash": ""
   },
   "doc/frodo_sam/flows/flow_coda.md": {
@@ -1164,15 +1164,15 @@
     "semantic_hash": ""
   },
   "doc/build_docs.py": {
-    "mtime": 1797272783.2359798,
-    "seen": 1797273440.8898864,
-    "ast_hash": "5b59b338b8ffbefa773d5e8ff4381b6f",
+    "mtime": 1797327300.1499598,
+    "seen": 1797327508.8711634,
+    "ast_hash": "870f00dd54ed7fb3088968279d8193b7",
     "semantic_hash": ""
   },
   "doc/marca/build_marca.py": {
-    "mtime": 1797239931.3624837,
-    "seen": 1797240630.6854775,
-    "ast_hash": "b60b614b62759c779bb8bfcceef76175",
+    "mtime": 1797327394.3833349,
+    "seen": 1797327508.8711739,
+    "ast_hash": "d65a4e1d0402a97ca16e37e23d2d9759",
     "semantic_hash": ""
   },
   "doc/marca/siluetas.py": {
@@ -1680,9 +1680,9 @@
     "semantic_hash": ""
   },
   "doc/dev/PLAN_DOCS.md": {
-    "mtime": 1797273426.4821818,
-    "seen": 1797273440.8900347,
-    "ast_hash": "811bfc0409fcba7a038cd5eae46214cc",
+    "mtime": 1797327503.4216118,
+    "seen": 1797327508.8712926,
+    "ast_hash": "2518cf2cc705cc23235ae6dc49a69a43",
     "semantic_hash": ""
   },
   "doc/dev/PLAN_HORSES3D.md": {
@@ -1767,6 +1767,24 @@
     "mtime": 1797273375.1405685,
     "seen": 1797273440.8901446,
     "ast_hash": "6b659748ca304fbc51d3062d94fcf0ac",
+    "semantic_hash": ""
+  },
+  ".github/workflows/docs.yml": {
+    "mtime": 1797327300.2339592,
+    "seen": 1797327508.8710237,
+    "ast_hash": "3db42086511cd559409eb008d2f67ad9",
+    "semantic_hash": ""
+  },
+  "doc/marca/logo/imagotipo_oscuro.svg": {
+    "mtime": 1797327379.1784358,
+    "seen": 1797327508.8714075,
+    "ast_hash": "5fb9430a7a19443c15ede571a678941b",
+    "semantic_hash": ""
+  },
+  "doc/marca/tarjeta_github.png": {
+    "mtime": 1797327407.9902446,
+    "seen": 1797327508.8714225,
+    "ast_hash": "cecd42f0fbca33ec2816900e9a2c9f71",
     "semantic_hash": ""
   }
 }
