@@ -22,14 +22,15 @@ necesita un túnel. Con VS Code conectado por Remote-SSH:
 |---|---|
 | 1. Comprobar la conexión | La barra de estado debe indicar `SSH: <máquina>`; si no, no hay pestaña de puertos. |
 | 2. Abrir **PUERTOS** | `Ctrl+J` abre el panel inferior; la pestaña **PUERTOS** (**PORTS**) está junto a **TERMINAL**. También: `Ctrl+Shift+P` → *Focus on Ports View*. |
-| 3. Reenviar el puerto | Si `8766` no está en la lista: **Reenviar un puerto** (*Forward a Port*), `8766`, Enter. Si el visor se lanzó desde una terminal o un notebook de VS Code, suele reenviarse solo. |
+| 3. Reenviar el puerto | El puerto es el de `h.url` (`8766` si estaba libre). Si no está en la lista: **Agregar puerto** (*Add Port* / *Forward a Port*), el número, Enter. Lanzado desde una terminal de VS Code suele reenviarse solo; **desde un notebook puede no hacerlo** y hay que añadirlo a mano. |
 | 4. Abrir la página | En la columna **Dirección reenviada**, `Ctrl+clic` o el icono del globo. Normalmente `http://localhost:8766/`. |
 
 Sin VS Code: `ssh -L 8766:127.0.0.1:8766 <máquina>` y abrir `http://localhost:8766/`.
 
 > [!NOTE]
 > Si no carga: el servidor se apaga a los 30 minutos sin la página abierta (`h` indica si sigue
-> vivo); si el `8766` estaba ocupado en la máquina remota, el servidor toma el siguiente libre y el
+> vivo); volver a llamar a `show()` para el servidor anterior del mismo `lg.viewer` y reutiliza su
+> puerto, así que el reenvío sigue valiendo; si el `8766` estaba ocupado en la máquina remota, el servidor toma el siguiente libre y el
 > válido es `h.url`; si estaba ocupado en el PC local, VS Code elige otro y vale el de la columna,
 > no el que imprime Python.
 

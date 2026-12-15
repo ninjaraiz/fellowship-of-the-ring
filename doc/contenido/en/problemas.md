@@ -89,6 +89,7 @@ Off the cluster you can generate the folders and leave allocation and submission
 | Symptom | Cause | What to do |
 |---|---|---|
 | the page cannot create a WebGL context | WebGL disabled or without acceleration in the browser | enable hardware acceleration; software WebGL also works, more slowly |
+| the local browser cannot reach `h.url` and the port is not in VS Code's **PORTS** | the port was not forwarded automatically (happens when the viewer starts from a notebook) | **Add Port** in **PORTS** with the number of `h.url` and open the forwarded address ([how](#legolas/visor)) |
 | connection refused when opening the address | the server stopped (30 min without the page open) or died; its output is in `h.log_path` | start `lg.viewer.show()` again |
 | a zone shows as «1 in k» and unchecked | it exceeds `max_triangles` (1 M) | check it anyway or raise the cap in `show()` |
 | the staircase is not visible when clipping | the cut faces point towards the removed side | rotate the camera or switch sides |

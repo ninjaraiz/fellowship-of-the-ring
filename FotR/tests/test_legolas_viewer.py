@@ -276,6 +276,29 @@ def test_show_from_file_and_from_memory(tmp_path):
     assert leftovers == []
 
 
+def test_show_again_replaces_the_previous_server():
+    # 15/12/2026 (ADP fan): a second show() left the first server alive and
+    # moved to the next port, which VS Code had not forwarded.
+    import socket
+    with socket.socket() as s:
+        s.bind(('127.0.0.1', 0))
+        port = s.getsockname()[1]
+    lg = LEGOLAS(box_mesh())
+    first = lg.viewer.show(port=port, idle_timeout=60, timeout=60)
+    try:
+        second = lg.viewer.show(port=port, idle_timeout=60, timeout=60)
+        try:
+            assert not first.alive()
+            assert second.alive() and lg.viewer.handle is second
+            assert second.url == first.url == f'http://127.0.0.1:{port}/'
+            with open(second.log_path) as fh:
+                assert 'RuntimeWarning' not in fh.read()
+        finally:
+            second.stop()
+    finally:
+        first.stop()
+
+
 def test_launch_reports_a_failing_server(tmp_path):
     with pytest.raises(RuntimeError, match='exited'):
         viewer_mod.launch({'path': str(tmp_path / 'missing.msh')}, port=0,

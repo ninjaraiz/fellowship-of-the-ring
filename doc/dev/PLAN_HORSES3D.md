@@ -123,14 +123,14 @@ prueba corta antes de producción. Luego: monitor en directo para HORSES3D, hito
 | 5. Turbina | FSP p2 superada (job 4271, 19/11/2026); disco actuador, recursos y escalera p2→p5 lanzados (22/11); queda del usuario: modelo de rotor, IBM y condiciones iniciales |
 | 6. Tecplot con `horses2plt` | hecho (24/11/2026): `db.to_tecplot`, validado con Mariño 2024 A p2; script versionado y huella de opciones (25/11) |
 | 7. Auditoría | 25/11/2026: valorada y corregida en `fix/legolas_horses` (ver «Respuesta») |
-| 8. Caso ADP fan (NASA) | **en curso** (15/12/2026): formato HORSES3D en LEGOLAS y FRODO con un caso nuevo; ver «Incidencias abiertas» |
+| 8. Caso ADP fan (NASA) | **en curso** (15/12/2026): formato HORSES3D en LEGOLAS y FRODO con un caso nuevo; ver «Incidencias abiertas» (ADP-01 resuelto) |
 
 ## Incidencias abiertas
 
 Fallos que salen al usar el formato HORSES3D con casos nuevos. Cada uno se trabaja en su rama
 `fix/` desde `develop` (skill `fotr-desarrollo`) y se cierra aquí con su commit.
 
-### ADP-01 — El visor de LEGOLAS da error en el navegador (15/12/2026, en estudio)
+### ADP-01 — El visor de LEGOLAS da error en el navegador (15/12/2026, resuelto en `fix/legolas_viewer_adp`)
 
 - **Caso:** `~/Documentos/COMAC/ADP_fan_NASA/sources/legolas.ipynb`, malla gmsh
   `adp_sector22.5_nth2_ngeo2.msh` (sector de 22,5°, 31 198 hex p2, 315 544 nodos, 11 zonas,
@@ -153,10 +153,16 @@ Fallos que salen al usar el formato HORSES3D con casos nuevos. Cada uno se traba
   VS Code siguen en el puerto anterior, el usuario ve otro servidor o ninguno.
 - **Ruido en el log:** cada servidor escribe un `RuntimeWarning` de `runpy`, porque
   `legolas/__init__.py` ya importa `viewer` antes de que `-m` lo ejecute. No afecta.
-- **Pendiente:** el mensaje exacto del navegador, la URL abierta y si el 8767 aparece en la
-  pestaña *Puertos* de VS Code. Según eso: arreglar `show()` (parar el servidor anterior del
-  mismo `Viewer`), sacar el lanzador a un `__main__` propio para quitar el aviso, y documentar
-  en la guía de LEGOLAS (ES/EN) y en `problemas.md` lo que resulte del reenvío de puertos.
+- **Causa (confirmada por el usuario):** VS Code no reenvió el puerto. Lanzado desde el notebook,
+  el 8767 no apareció en la pestaña *Puertos*, y hubo que añadirlo a mano (*Add Port*). El
+  docstring de `Viewer` y la guía decían que desde un notebook suele reenviarse solo.
+- **Hecho:**
+  - `Viewer.show()` para antes el servidor que lanzó ese mismo `Viewer`, así que el nuevo
+    reutiliza su puerto y un reenvío ya hecho sigue valiendo;
+  - el lanzador entra por `-c '... import main; main()'` en vez de `-m`, sin el aviso de `runpy`;
+  - test `test_show_again_replaces_the_previous_server`, que falla sin el arreglo;
+  - guía «Visor» (paso 3 y nota) y «Problemas frecuentes» de LEGOLAS, en ES y EN, y el docstring
+    de `Viewer`.
 
 ## Diario
 

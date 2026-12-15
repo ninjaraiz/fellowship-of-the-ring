@@ -22,14 +22,15 @@ tunnel. With VS Code connected through Remote-SSH:
 |---|---|
 | 1. Check the connection | The status bar must show `SSH: <machine>`; otherwise there is no ports tab. |
 | 2. Open **PORTS** | `Ctrl+J` opens the bottom panel; the **PORTS** tab is next to **TERMINAL**. Also: `Ctrl+Shift+P` → *Focus on Ports View*. |
-| 3. Forward the port | If `8766` is not listed: **Forward a Port**, `8766`, Enter. If the viewer was started from a VS Code terminal or notebook, it is usually forwarded automatically. |
+| 3. Forward the port | The port is the one in `h.url` (`8766` if it was free). If it is not listed: **Add Port** (*Forward a Port*), the number, Enter. Started from a VS Code terminal it is usually forwarded automatically; **from a notebook it may not be**, and it has to be added by hand. |
 | 4. Open the page | In the **Forwarded Address** column, `Ctrl+click` or the globe icon. Usually `http://localhost:8766/`. |
 
 Without VS Code: `ssh -L 8766:127.0.0.1:8766 <machine>` and open `http://localhost:8766/`.
 
 > [!NOTE]
 > If it does not load: the server stops after 30 minutes without the page open (`h` says whether
-> it is alive); if `8766` was busy on the remote machine, the server takes the next free port and
+> it is alive); calling `show()` again stops the previous server of the same `lg.viewer` and reuses
+> its port, so the forwarding still holds; if `8766` was busy on the remote machine, the server takes the next free port and
 > the right one is `h.url`; if it was busy on the local PC, VS Code picks another and the column's
 > address is the valid one, not the one Python prints.
 

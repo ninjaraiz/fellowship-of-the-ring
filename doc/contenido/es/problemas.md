@@ -89,6 +89,7 @@ Slurm. Fuera del clúster se pueden generar las carpetas y dejar el reparto y el
 | Síntoma | Causa | Qué hacer |
 |---|---|---|
 | la página no puede crear un contexto WebGL | WebGL desactivado o sin aceleración en el navegador | activar la aceleración por hardware; con WebGL por software también funciona, más lento |
+| el navegador local no llega a `h.url` y el puerto no está en **PUERTOS** de VS Code | el puerto no se reenvió solo (pasa al lanzar el visor desde un notebook) | **Agregar puerto** en **PUERTOS** con el número de `h.url` y abrir la dirección reenviada ([cómo](#legolas/visor)) |
 | conexión rechazada al abrir la dirección | el servidor se paró (30 min sin la página abierta) o murió; su salida está en `h.log_path` | volver a lanzar `lg.viewer.show()` |
 | una zona aparece como «1 de cada k» y desmarcada | supera `max_triangles` (1 M) | marcarla igualmente o subir el tope en `show()` |
 | en el recorte no se ve la escalera | las caras del corte miran hacia el lado quitado | girar la cámara o cambiar de lado |

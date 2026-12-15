@@ -641,7 +641,10 @@ def launch(manifest: dict, host: str = '127.0.0.1', port: int = DEFAULT_PORT,
     env = dict(os.environ)
     env['PYTHONPATH'] = os.pathsep.join(
         p for p in (repo, env.get('PYTHONPATH')) if p)
-    cmd = [sys.executable, '-m', 'FotR.characters.legolas.viewer',
+    # Not ``-m FotR.characters.legolas.viewer``: the package already imports
+    # this module, and runpy would warn about it in every log.
+    cmd = [sys.executable, '-c',
+           'from FotR.characters.legolas.viewer import main; main()',
            '--manifest', manifest_path, '--host', host, '--port', str(port),
            '--idle-timeout', str(idle_timeout),
            '--max-triangles', str(max_triangles)]
@@ -671,9 +674,11 @@ class Viewer:
     """Look at the mesh in the browser: boundaries, element edges, cuts.
 
     Reached as ``lg.viewer``. :meth:`show` starts a small server in a
-    process of its own and returns its address; open it in a browser (over
-    VS Code Remote-SSH the port is forwarded by itself, see the *Ports*
-    tab). three.js ships with FotR, so no internet is needed.
+    process of its own and returns its address; open it in a browser. Over
+    VS Code Remote-SSH the port of ``h.url`` must appear in the *Ports*
+    tab; when the viewer starts from a notebook it may not be forwarded by
+    itself, and then it is added there by hand (*Forward a Port*). three.js
+    ships with FotR, so no internet is needed.
 
     The page offers: every boundary as a coloured surface with the element
     edges drawn over it; a crinkle *slice* (the layer of cells crossed by a
@@ -714,7 +719,9 @@ class Viewer:
 
         A mesh read from a file is read again by the server process (it is
         usually faster than shipping it); a mesh built in memory is saved
-        to ``~/.cache/FotR/legolas/`` first.
+        to ``~/.cache/FotR/legolas/`` first. Calling it again stops the
+        server this viewer started before, so the new one can take the
+        same port and a port already forwarded keeps working.
 
         Parameters
         ----------
@@ -783,6 +790,7 @@ class Viewer:
             manifest.update(node_npz=npath, node_meta=[
                 {'name': k, 'label': v['label'], 'better': v['better']}
                 for k, v in norm.items()])
+        self.stop()
         self.handle = launch(manifest, host=host, port=port,
                              idle_timeout=idle_timeout,
                              max_triangles=max_triangles, timeout=timeout)
