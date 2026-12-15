@@ -123,6 +123,40 @@ prueba corta antes de producción. Luego: monitor en directo para HORSES3D, hito
 | 5. Turbina | FSP p2 superada (job 4271, 19/11/2026); disco actuador, recursos y escalera p2→p5 lanzados (22/11); queda del usuario: modelo de rotor, IBM y condiciones iniciales |
 | 6. Tecplot con `horses2plt` | hecho (24/11/2026): `db.to_tecplot`, validado con Mariño 2024 A p2; script versionado y huella de opciones (25/11) |
 | 7. Auditoría | 25/11/2026: valorada y corregida en `fix/legolas_horses` (ver «Respuesta») |
+| 8. Caso ADP fan (NASA) | **en curso** (15/12/2026): formato HORSES3D en LEGOLAS y FRODO con un caso nuevo; ver «Incidencias abiertas» |
+
+## Incidencias abiertas
+
+Fallos que salen al usar el formato HORSES3D con casos nuevos. Cada uno se trabaja en su rama
+`fix/` desde `develop` (skill `fotr-desarrollo`) y se cierra aquí con su commit.
+
+### ADP-01 — El visor de LEGOLAS da error en el navegador (15/12/2026, en estudio)
+
+- **Caso:** `~/Documentos/COMAC/ADP_fan_NASA/sources/legolas.ipynb`, malla gmsh
+  `adp_sector22.5_nth2_ngeo2.msh` (sector de 22,5°, 31 198 hex p2, 315 544 nodos, 11 zonas,
+  `periodic_1`/`periodic_2` con 15 619 caras cada una). `LEGOLAS(mesh, fmt='gmsh')` y
+  `lg.viewer.show()` → `http://127.0.0.1:8767/`; al abrirlo, el navegador del usuario da error.
+- **No se conocía:** el plan y el diario no lo recogían. La prueba del 11/12 (Mariño A p4) fue
+  con una malla HOPR `.h5`, no con gmsh.
+- **Comprobado en nibbler (rama `fix/legolas_viewer_adp`):**
+  - el servidor del 8767 contesta 200 a `/`, `/api/info`, las 11 `/api/surface` (las periódicas,
+    7,2 MB cada una) y `/api/section` en los tres ejes, todo en menos de 0,05 s;
+  - la página, abierta en QtWebEngine con WebGL (Xvnc `:77`), carga sin errores de consola y
+    dibuja la malla entera (260 928 triángulos, por debajo del tope de 1 M).
+
+  El lector gmsh y el visor funcionan con esta malla: el fallo está entre el navegador y el
+  puerto.
+- **Hallazgo lateral:** `show()` se ejecutó dos veces en el mismo kernel. La primera vez
+  levantó el 8766 (pid 1230384) y la segunda el 8767 (pid 1287926), sin parar la primera.
+  `Viewer.show()` no detiene `self.handle` antes de lanzar otro servidor, así que cada
+  repetición deja un proceso vivo (30 min) y cambia de puerto. Si el navegador o el reenvío de
+  VS Code siguen en el puerto anterior, el usuario ve otro servidor o ninguno.
+- **Ruido en el log:** cada servidor escribe un `RuntimeWarning` de `runpy`, porque
+  `legolas/__init__.py` ya importa `viewer` antes de que `-m` lo ejecute. No afecta.
+- **Pendiente:** el mensaje exacto del navegador, la URL abierta y si el 8767 aparece en la
+  pestaña *Puertos* de VS Code. Según eso: arreglar `show()` (parar el servidor anterior del
+  mismo `Viewer`), sacar el lanzador a un `__main__` propio para quitar el aviso, y documentar
+  en la guía de LEGOLAS (ES/EN) y en `problemas.md` lo que resulte del reenvío de puertos.
 
 ## Diario
 
