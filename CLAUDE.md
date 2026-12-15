@@ -1,3 +1,10 @@
+## Development workflow
+
+Every code change follows the project skill `.claude/skills/fotr-desarrollo/SKILL.md`: load it before touching `FotR/` or `examples/`, creating a branch, committing or merging.
+- Each line of development goes in its own branch from `develop` (`feat/`, `fix/`, `refactor/`, `doc/`, `chore/`), together with its part of the guide.
+- Each change adds its contribution or explanation to the guide (`doc/index.html`, built from `doc/contenido/`); a change without it is not finished.
+- Merging, pushing and moving `develop` to `main` are the user's decisions.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
