@@ -55,6 +55,10 @@ uv run --no-project --with shapely --with 'fonttools[woff]' python doc/marca/bui
    enlaces a `../examples` y `../FotR` se escriben como enlaces a GitHub. `?lang=en` abre el sitio en
    inglés. README con cabecera (imagotipo claro/oscuro, enlaces, resumen ES/EN), licencia MIT y
    tarjeta de vista previa (`doc/marca/tarjeta_github.png`).
+7. Flujo de desarrollo (15/12/2026, rama `chore/skill-desarrollo`): skill del proyecto
+   `.claude/skills/fotr-desarrollo/SKILL.md`, citada en `CLAUDE.md`. Cada línea de desarrollo va en su
+   rama desde `develop` y lleva su parte de la guía; página «Contribuir» (`#contribuir`) con las ramas,
+   qué añade cada cambio a la guía y los códigos de salida de `--comprobar`.
 
 ## Siguientes pasos
 

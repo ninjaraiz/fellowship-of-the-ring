@@ -346,3 +346,8 @@ md = "conceptos.md"
 id = "problemas"
 titulo = { es = "Problemas frecuentes", en = "Troubleshooting" }
 md = "problemas.md"
+
+[[pagina]]
+id = "contribuir"
+titulo = { es = "Contribuir", en = "Contributing" }
+md = "contribuir.md"
