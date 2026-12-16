@@ -11,7 +11,8 @@ setup(
     classifiers=["Programming Language :: Python :: 3"],
     packages=find_packages(),
     package_data={
-        "FotR.solver_tools": ["coda_monitor.html", "horses2plt_batch.slurm"],
+        "FotR.solver_tools": ["coda_monitor.html", "horses3d_monitor.html",
+                              "horses2plt_batch.slurm"],
         "FotR.characters.legolas": [
             "viewer.html",
             "static/three/*",

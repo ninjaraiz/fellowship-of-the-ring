@@ -677,6 +677,198 @@ class Horses3DResiduals(BaseResiduals):
             plt.show()
 
     # =========================================================================
+    # Live monitor
+    # =========================================================================
+
+    def monitor_cases(
+        self,
+        cases=None,
+        subset: Optional[str] = None,
+        query: Optional[str] = None,
+        p: Union[int, str, list] = 'all',
+        fsp: bool = False,
+        port: int = 8766,
+        interval: float = 5.0,
+        stale_after: float = 900.0,
+        idle_timeout: float = 1800.0,
+        background: bool = True,
+        title: Optional[str] = None,
+    ):
+        """
+        Open a live web monitor that follows solutions while they run.
+
+        The HORSES3D counterpart of ``CODAResiduals.monitor_cases``. The
+        page refreshes itself every ``interval`` seconds and shows one
+        solution (a case and an order ``p``) at a time, with a table of all
+        of them a key away (``t``). Per solution: status, iteration, time
+        against ``final time``, seconds per iteration, time left, the Slurm
+        job and node, the autosaves written and when the next one is due,
+        and the last check of the mass-flow stationarity test per boundary.
+        The plot shows one group of series at a time: the residuals, the
+        surface monitors, the probes or the mass-flow checks (p-value and
+        relative deviation), against the iteration or the time.
+
+        Everything is read from the files the solver appends to while it
+        runs (``RESULTS/<stem>.residuals``, ``.surface``, ``.probe``,
+        ``.massflow``, ``.massflow-control``, the autosaves) and from the
+        Slurm logs in ``LOG/``, tied to their control by their ``Job name``
+        or ``Control file`` line. Cases on another cluster that shares the
+        file system can be followed too. See
+        ``FotR.solver_tools.horses3d_live``.
+
+        Give the cases with exactly one of ``cases``, ``subset`` or
+        ``query``.
+
+        Parameters
+        ----------
+        cases : int, str, list, pd.DataFrame or 'all'
+            Case indices (``case_idx``), folder names (keys of
+            ``db.sim_metadata``) or a list mixing both; a DataFrame with a
+            ``case`` (or ``folder``, or ``case_idx``) column, such as a
+            filtered ``db.df_state``; or ``'all'``.
+        subset : str or None
+            Name of a subset defined with ``define_subset``.
+        query : str or None
+            ``pandas.DataFrame.query`` expression on ``db.df_state``, e.g.
+            ``"state == 'started'"`` or ``'mach > 0.3'``.
+        p : int, list, 'max' or 'all'
+            Orders to follow per case. ``'all'`` (default) follows every
+            control of the case, so that a p ladder shows the order running
+            and the ones waiting. Cases without a given order are skipped
+            with a warning.
+        fsp : bool
+            Follow the free-stream preservation controls
+            (``fsp_p<p>.control``) instead of the production ones.
+            Default False.
+        port : int
+            First port to try on 127.0.0.1; the next free one is used if
+            it is taken. Default 8766 (the CODA monitor uses 8765).
+        interval : float
+            Seconds between refreshes. Default 5.
+        stale_after : float
+            Seconds without writes after which a running solution is shown
+            as quiet. Default 900.
+        idle_timeout : float
+            Seconds without the page open after which the server stops by
+            itself; 0 never stops. Default 1800.
+        background : bool
+            If True (default), run the server in a separate process and
+            return at once: it does not block the notebook and outlives
+            it. If False, serve from this process until Ctrl-C.
+        title : str or None
+            Page title. Default: the folder name of ``db.root_dir``.
+
+        Returns
+        -------
+        MonitorHandle or None
+            With ``background=True``: ``url``, ``pid``, ``alive()`` and
+            ``stop()``. None otherwise.
+
+        Raises
+        ------
+        ValueError
+            If not exactly one of ``cases``, ``subset`` and ``query`` is
+            given, if a folder is not in ``db.sim_metadata``, or if no
+            solution is left.
+
+        Notes
+        -----
+        The server listens on 127.0.0.1 of the machine running Python, so
+        the port has to be forwarded to your computer. With VS Code and
+        Remote-SSH, add it by hand in the *Ports* panel (*Add Port*) when
+        it does not appear there, and open the forwarded address. Without
+        VS Code: ``ssh -L 8766:127.0.0.1:8766 <host>``. Plotly is loaded
+        from cdnjs, so that browser needs internet.
+
+        Statuses: ``pending`` (nothing written yet), ``starting`` (its
+        Slurm log exists but no residuals yet), ``running``, ``quiet``
+        (no writes for ``stale_after`` s), ``finished`` (the final
+        ``.hsol`` ends with the end marker 99), ``diverged`` (NaN or
+        Infinity in the residuals), ``cancelled`` (Slurm cancelled the
+        job, e.g. at its time limit) and ``error`` (``Solver exit code``
+        not 0, or the job ended without the final solution).
+
+        A long run passes 800 000 iterations: the server keeps at most
+        4000 rows per series (one every so many, doubled when needed), and
+        reads at most 32 MB per file in each refresh.
+
+        Examples
+        --------
+        ::
+
+            mon = db.residuals.monitor_cases('all')
+            mon = db.residuals.monitor_cases(['adp_M_0.20'], p=2)
+            mon = db.residuals.monitor_cases(query="state == 'started'")
+            mon = db.residuals.monitor_cases('all', fsp=True)
+            mon.url      # 'http://127.0.0.1:8766/'
+            mon.stop()
+        """
+        from ...solver_tools import horses3d_monitor   # deferred: stdlib only
+
+        entries = self._monitor_entries(
+            self._monitor_folders(cases, subset, query), p, fsp,
+        )
+        if title is None:
+            title = os.path.basename(os.path.normpath(self.db.root_dir))
+        options = dict(title=title, port=port, interval=interval,
+                       stale_after=stale_after, idle_timeout=idle_timeout)
+        if background:
+            handle = horses3d_monitor.launch(entries, **options)
+            log.info("HORSES3D monitor at %s (pid %s).", handle.url, handle.pid)
+            return handle
+        server = horses3d_monitor.MonitorServer(entries, **options)
+        print(f"HORSES3D monitor: {server.url}  (Ctrl-C to stop)", flush=True)
+        server.serve_forever()
+        return None
+
+    def _monitor_table(self) -> tuple:
+        """``db.df_state`` and its ``case`` column (see BaseResiduals)."""
+        return getattr(self.db, 'df_state', None), 'case'
+
+    def _monitor_subset(self, subset: str) -> list:
+        """Folders of a subset registered in the HORSES3D reader."""
+        idx = self.db.reader._resolve_cases_idx(subset, 'all')
+        return [self._resolve_case_name(case_idx=i) for i in idx]
+
+    def _monitor_entries(self, folders: list, p, fsp: bool) -> list:
+        """One monitor entry per (case, order) selected."""
+        entries, missing = [], []
+        for folder in folders:
+            sim = self.db.reader.sim_metadata[folder]
+            sols = sim['solutions']
+            if p == 'all':
+                orders = sorted(sols)
+            elif p == 'max':
+                orders = [max(sols)] if sols else []
+            else:
+                wanted = [int(x) for x in (p if isinstance(p, (list, tuple))
+                                           else [p])]
+                orders = [q for q in wanted if q in sols]
+                missing += [f"{folder} p{q}" for q in wanted if q not in sols]
+            info = {'case_idx': sim.get('case_idx')}
+            for k, v in (sim.get('design_vars') or {}).items():
+                if isinstance(v, (int, float, np.integer, np.floating)) \
+                        and not isinstance(v, bool) and np.isfinite(v):
+                    info[k] = float(v)
+            for q in orders:
+                control = (f'fsp_p{q}.control' if fsp
+                           else sols[q]['control_file'])
+                if fsp and not os.path.isfile(os.path.join(sim['path'],
+                                                           control)):
+                    missing.append(f"{folder} {control}")
+                    continue
+                entries.append({'path': sim['path'], 'control': control,
+                                'info': info})
+        if missing:
+            warnings.warn(
+                f"Skipped, not in the case: {', '.join(missing)}.",
+                UserWarning,
+            )
+        if not entries:
+            raise ValueError("No solution selected.")
+        return entries
+
+    # =========================================================================
     # Private helpers
     # =========================================================================
 
