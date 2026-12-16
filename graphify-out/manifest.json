@@ -492,9 +492,9 @@
     "semantic_hash": ""
   },
   "FotR/characters/legolas/__init__.py": {
-    "mtime": 1797343577.087223,
-    "seen": 1797347032.253393,
-    "ast_hash": "abcad320f985a442faea49a29593a39e",
+    "mtime": 1797442705.4958029,
+    "seen": 1797442747.6123304,
+    "ast_hash": "bbe4499fc0f06043410f3b71e03e6ca5",
     "semantic_hash": ""
   },
   "FotR/characters/legolas/census.py": {
@@ -666,15 +666,15 @@
     "semantic_hash": ""
   },
   "FotR/characters/legolas/solution.py": {
-    "mtime": 1797343577.4122207,
-    "seen": 1797347032.2534223,
-    "ast_hash": "14ccfc5f1ae0e516b5310bc034ee00d5",
+    "mtime": 1797442705.498803,
+    "seen": 1797442747.6123617,
+    "ast_hash": "079b3e20d6454d42cd19d9b008deb18b",
     "semantic_hash": ""
   },
   "FotR/tests/test_legolas_solution.py": {
-    "mtime": 1797343580.7251961,
-    "seen": 1797347032.2535253,
-    "ast_hash": "2005c25c49efdef9bfe6c69109c57004",
+    "mtime": 1797442687.761942,
+    "seen": 1797442747.6124694,
+    "ast_hash": "7bb133ec2f57c8373c8d96ae104b9438",
     "semantic_hash": ""
   },
   "examples/horses3d/marino2024_casos.py": {
@@ -1386,9 +1386,9 @@
     "semantic_hash": ""
   },
   "doc/contenido/en/problemas.md": {
-    "mtime": 1797441254.079964,
-    "seen": 1797441288.2595239,
-    "ast_hash": "4d2797c4097bac078c4def8778c30a0e",
+    "mtime": 1797442716.3997173,
+    "seen": 1797442747.6126,
+    "ast_hash": "4a225438b0c7f1acd7cd5ff4c60ada60",
     "semantic_hash": ""
   },
   "doc/contenido/en/sam.md": {
@@ -1464,9 +1464,9 @@
     "semantic_hash": ""
   },
   "doc/contenido/es/problemas.md": {
-    "mtime": 1797441254.0539641,
-    "seen": 1797441288.2595744,
-    "ast_hash": "9f48810160e2e9dea7327012cdddc2e9",
+    "mtime": 1797442716.3797174,
+    "seen": 1797442747.6126552,
+    "ast_hash": "0f29060730a18bd2c0a92201192bbefd",
     "semantic_hash": ""
   },
   "doc/contenido/es/sam.md": {
@@ -1542,9 +1542,9 @@
     "semantic_hash": ""
   },
   "doc/contenido/en/legolas_soluciones.md": {
-    "mtime": 1797441254.0439641,
-    "seen": 1797441288.2595208,
-    "ast_hash": "77d06bf6e03f37c19ebc7904d0cf1b12",
+    "mtime": 1797442716.3747175,
+    "seen": 1797442747.6125968,
+    "ast_hash": "41000a7e4df82c3731dc4f18fd0d3a80",
     "semantic_hash": ""
   },
   "doc/contenido/en/legolas_visor.md": {
@@ -1626,9 +1626,9 @@
     "semantic_hash": ""
   },
   "doc/contenido/es/legolas_soluciones.md": {
-    "mtime": 1797441254.0239644,
-    "seen": 1797441288.2595713,
-    "ast_hash": "9d7bf44376e9a1acf009d465f4e9be70",
+    "mtime": 1797442716.3607175,
+    "seen": 1797442747.6126518,
+    "ast_hash": "05f78ba00ea00ed6dd533aed6cf049e9",
     "semantic_hash": ""
   },
   "doc/contenido/es/legolas_visor.md": {
@@ -1686,9 +1686,9 @@
     "semantic_hash": ""
   },
   "doc/dev/PLAN_HORSES3D.md": {
-    "mtime": 1797441281.4107554,
-    "seen": 1797441288.2595882,
-    "ast_hash": "afb1bf5c7373c6921d74b62629120f6d",
+    "mtime": 1797442740.4555285,
+    "seen": 1797442747.6126711,
+    "ast_hash": "66f9ab0513e71368197f1d974a426f5a",
     "semantic_hash": ""
   },
   "doc/dev/PLAN_LEGOLAS.md": {
