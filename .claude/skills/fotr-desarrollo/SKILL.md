@@ -25,7 +25,7 @@ Esta skill dice cómo cumplir las dos. El diseño de la guía está en `doc/DESI
 
 ```sh
 git switch develop
-git switch -c <tipo>/<tema>
+git switch -c <tipo>/<área>       # o la del área, si ya está abierta
 ```
 
 `git fetch` y `git push` fallan desde la sesión de Claude (sin agente SSH con permisos): si hace falta
@@ -33,19 +33,29 @@ traer o publicar, pídeselo al usuario.
 
 ### Nombre de la rama
 
-`<tipo>/<tema>`, con el tema en minúsculas, corto y con guiones bajos o medios:
+`<tipo>/<área>`: **una rama por área de trabajo, no por fallo** (regla del usuario, 16/12/2026). El
+área es la parte de la librería que se toca, en minúsculas, corta y con guiones bajos:
 
 | tipo | para qué | ejemplo |
 |---|---|---|
-| `feat/` | funcionalidad nueva | `feat/horses3d_stats` |
-| `fix/` | arreglo de un fallo | `fix/coda_restart_stage` |
+| `feat/` | funcionalidad nueva | `feat/horses`, `feat/legolas_viewer` |
+| `fix/` | arreglos de fallos de un área | `fix/horses`, `fix/legolas_interpretation`, `fix/coda` |
 | `refactor/` | reorganizar sin cambiar el comportamiento | `refactor/lazy_registry` |
 | `doc/` | solo la guía, sin código | `doc/problemas_legolas` |
 | `chore/` | herramientas, CI, configuración del repositorio | `chore/skill-desarrollo` |
 
-**Una línea, una rama.** Si a mitad de trabajo aparece otra cosa (un fallo ajeno, una mejora que no
-toca), apúntala y se abre otra rama después; no se mezcla. Excepción: un arreglo pequeño sin el que la
-línea actual no funciona va en la misma rama, en su propio commit y explicado en el mensaje.
+**Varios fallos de la misma área van en la misma rama**, uno por commit. La trazabilidad no la da
+la rama sino el identificador del fallo:
+
+- cada fallo tiene un identificador y una entrada en el `PLAN_*.md` de su línea (por ejemplo,
+  `ADP-04` en `doc/dev/PLAN_HORSES3D.md`), con su estado y la rama donde se trabaja;
+- el mensaje del commit que lo arregla lo nombra (`HORSES3D: … (ADP-04)`), así que
+  `git log --grep ADP-04` encuentra el arreglo;
+- su test lo cita en un comentario.
+
+Un fallo de **otra área** no se mezcla: se apunta en su plan y va a la rama de esa área. Excepción:
+un arreglo pequeño sin el que el trabajo actual no funciona va en la misma rama, en su propio commit y
+explicado en el mensaje.
 
 ## 2. Mientras desarrollas
 
@@ -134,14 +144,19 @@ Lista de comprobación antes de proponer la fusión:
 - [ ] `graphify update .` y su commit.
 - [ ] Nada ajeno en los commits de la rama (`git diff develop --stat`).
 
-Después, informa al usuario de qué hace la rama, qué se añadió a la guía y qué queda. **La fusión la
-decide el usuario:**
+**Cuándo se cierra:** cuando los fallos abiertos del área están arreglados (o se aparcan los que
+esperan algo externo, como una ejecución del solver). Entonces se fusiona en `develop` sin esperar
+a que el usuario lo pida (regla suya del 16/12/2026), y se le informa de qué hace la rama, qué se
+añadió a la guía y qué queda. Si después salen más fallos de esa área, se vuelve a abrir una rama con
+el mismo nombre desde `develop`.
 
 ```sh
 git switch develop
-git merge --ff-only <tipo>/<tema>     # si develop no avanzó; si avanzó, rebase de la rama antes
-git branch -d <tipo>/<tema>
+git merge --ff-only <tipo>/<área>     # si develop no avanzó; si avanzó, rebase de la rama antes
+git branch -d <tipo>/<área>
 ```
+
+En el rebase, `doc/index.html` y `graphify-out/` se regeneran en vez de resolverse a mano.
 
 Publicar (`git push`) y llevar `develop` a `main` también son decisiones suyas: `main` es lo que se
 publica en GitHub Pages. No borres ramas remotas ni hagas `push --force` sin que lo pida.

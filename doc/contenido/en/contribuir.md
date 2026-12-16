@@ -1,6 +1,6 @@
 # Contributing
 
-Every line of development lives in its own branch, and its documentation goes in that same branch: a
+Every area of work lives in its own branch, and its documentation goes in that same branch: a
 code change is not finished until this guide explains it. The full workflow, with the commands, is in
 [.claude/skills/fotr-desarrollo/SKILL.md](../.claude/skills/fotr-desarrollo/SKILL.md), which is also
 the instruction that Claude Code agents follow in this repository.
@@ -14,19 +14,21 @@ main ──────────────●──────────
                   ↑ merge decided by the owner
 develop ──●───────●───────●───────  integration
            \     ↗         \
-            feat/topic      fix/topic …
+            feat/area       fix/area …
 ```
 
 | prefix | for |
 |---|---|
-| `feat/` | new functionality |
-| `fix/` | a bug fix, with the test that reproduces it |
+| `feat/` | new functionality in an area (`feat/horses`) |
+| `fix/` | bug fixes in an area, each with the test that reproduces it (`fix/horses`, `fix/legolas_interpretation`) |
 | `refactor/` | reorganising without changing behaviour |
 | `doc/` | this guide only |
 | `chore/` | tooling, CI, configuration |
 
-A branch holds a single line of work. Anything that turns up on the way and does not belong to it is
-opened later in another branch.
+A branch is an area, not a bug: the HORSES3D fixes go together in `fix/horses`, one per commit. Each
+bug has an identifier and its entry in the line's plan (`doc/dev/PLAN_*.md`), and the commit that fixes
+it names it, so `git log --grep <ID>` finds it. A bug in another area goes to that area's branch. When
+the area's open bugs are fixed, the branch is merged into `develop`.
 
 ## What each change adds to the guide
 

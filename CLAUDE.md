@@ -1,9 +1,9 @@
 ## Development workflow
 
 Every code change follows the project skill `.claude/skills/fotr-desarrollo/SKILL.md`: load it before touching `FotR/` or `examples/`, creating a branch, committing or merging.
-- Each line of development goes in its own branch from `develop` (`feat/`, `fix/`, `refactor/`, `doc/`, `chore/`), together with its part of the guide.
+- One branch per area of work from `develop`, not per bug (`fix/horses`, `fix/legolas_interpretation`, `feat/…`, `refactor/…`, `doc/…`, `chore/…`), together with its part of the guide. Each bug keeps its ID in the line's `PLAN_*.md` and in the message of the commit that fixes it.
 - Each change adds its contribution or explanation to the guide (`doc/index.html`, built from `doc/contenido/`); a change without it is not finished.
-- Merging, pushing and moving `develop` to `main` are the user's decisions.
+- When the area's open bugs are fixed, the branch is merged into `develop` (fast-forward). Pushing and moving `develop` to `main` are the user's decisions.
 
 ## graphify
 

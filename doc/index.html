@@ -10138,7 +10138,7 @@ test</a>.</p>
 </table>
 </div><div class="prosa"></div></article><hr class="no-js-sep">
 <article class="pagina" id="p:contribuir" data-id="contribuir"><div lang="es" class="prosa"><h1>Contribuir</h1>
-<p>Cada línea de desarrollo vive en su propia rama, y su documentación va en esa misma rama: un cambio de
+<p>Cada área de trabajo vive en su propia rama, y su documentación va en esa misma rama: un cambio de
 código no se da por terminado hasta que esta guía lo explica. El flujo completo, con los comandos, está
 en <a href="https://github.com/ninjaraiz/fellowship-of-the-ring/blob/main/.claude/skills/fotr-desarrollo/SKILL.md">.claude/skills/fotr-desarrollo/SKILL.md</a>, que es también
 la instrucción que siguen los agentes de Claude Code en este repositorio.</p>
@@ -10148,7 +10148,7 @@ la instrucción que siguen los agentes de Claude Code en este repositorio.</p>
                   ↑ fusión decidida por el dueño
 develop ──●───────●───────●───────  integración
            \     ↗         \
-            feat/tema       fix/tema …
+            feat/área       fix/área …
 </code></pre>
 <table>
 <thead>
@@ -10160,11 +10160,11 @@ develop ──●───────●───────●─────
 <tbody>
 <tr>
 <td><code>feat/</code></td>
-<td>funcionalidad nueva</td>
+<td>funcionalidad nueva de un área (<code>feat/horses</code>)</td>
 </tr>
 <tr>
 <td><code>fix/</code></td>
-<td>arreglo de un fallo, con el test que lo reproduce</td>
+<td>arreglos de fallos de un área, cada uno con el test que lo reproduce (<code>fix/horses</code>, <code>fix/legolas_interpretation</code>)</td>
 </tr>
 <tr>
 <td><code>refactor/</code></td>
@@ -10180,8 +10180,10 @@ develop ──●───────●───────●─────
 </tr>
 </tbody>
 </table>
-<p>Una rama contiene una sola línea de trabajo. Lo que aparezca por el camino y no le pertenezca se abre
-después en otra rama.</p>
+<p>Una rama es un área, no un fallo: los arreglos de HORSES3D van juntos en <code>fix/horses</code>, uno por commit.
+Cada fallo tiene un identificador y su entrada en el plan de la línea (<code>doc/dev/PLAN_*.md</code>), y el commit
+que lo arregla lo nombra, así que <code>git log --grep &lt;ID&gt;</code> lo encuentra. Un fallo de otra área va a la rama
+de esa área. Cuando los fallos abiertos del área están arreglados, la rama se fusiona en <code>develop</code>.</p>
 <h2 id="contribuir:que-anade-cada-cambio-a-la-guia">Qué añade cada cambio a la guía</h2>
 <table>
 <thead>
@@ -10245,7 +10247,7 @@ después en otra rama.</p>
 commiteado; no genera nada. Antes de proponer la fusión, la rama tiene los tests en verde, la guía
 regenerada y el grafo de graphify actualizado.</p>
 </div><div lang="en" class="prosa"><h1>Contributing</h1>
-<p>Every line of development lives in its own branch, and its documentation goes in that same branch: a
+<p>Every area of work lives in its own branch, and its documentation goes in that same branch: a
 code change is not finished until this guide explains it. The full workflow, with the commands, is in
 <a href="https://github.com/ninjaraiz/fellowship-of-the-ring/blob/main/.claude/skills/fotr-desarrollo/SKILL.md">.claude/skills/fotr-desarrollo/SKILL.md</a>, which is also
 the instruction that Claude Code agents follow in this repository.</p>
@@ -10255,7 +10257,7 @@ the instruction that Claude Code agents follow in this repository.</p>
                   ↑ merge decided by the owner
 develop ──●───────●───────●───────  integration
            \     ↗         \
-            feat/topic      fix/topic …
+            feat/area       fix/area …
 </code></pre>
 <table>
 <thead>
@@ -10267,11 +10269,11 @@ develop ──●───────●───────●─────
 <tbody>
 <tr>
 <td><code>feat/</code></td>
-<td>new functionality</td>
+<td>new functionality in an area (<code>feat/horses</code>)</td>
 </tr>
 <tr>
 <td><code>fix/</code></td>
-<td>a bug fix, with the test that reproduces it</td>
+<td>bug fixes in an area, each with the test that reproduces it (<code>fix/horses</code>, <code>fix/legolas_interpretation</code>)</td>
 </tr>
 <tr>
 <td><code>refactor/</code></td>
@@ -10287,8 +10289,10 @@ develop ──●───────●───────●─────
 </tr>
 </tbody>
 </table>
-<p>A branch holds a single line of work. Anything that turns up on the way and does not belong to it is
-opened later in another branch.</p>
+<p>A branch is an area, not a bug: the HORSES3D fixes go together in <code>fix/horses</code>, one per commit. Each
+bug has an identifier and its entry in the line's plan (<code>doc/dev/PLAN_*.md</code>), and the commit that fixes
+it names it, so <code>git log --grep &lt;ID&gt;</code> finds it. A bug in another area goes to that area's branch. When
+the area's open bugs are fixed, the branch is merged into <code>develop</code>.</p>
 <h2 id="contribuir:what-each-change-adds-to-the-guide">What each change adds to the guide</h2>
 <table>
 <thead>

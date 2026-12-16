@@ -1,6 +1,6 @@
 # Contribuir
 
-Cada línea de desarrollo vive en su propia rama, y su documentación va en esa misma rama: un cambio de
+Cada área de trabajo vive en su propia rama, y su documentación va en esa misma rama: un cambio de
 código no se da por terminado hasta que esta guía lo explica. El flujo completo, con los comandos, está
 en [.claude/skills/fotr-desarrollo/SKILL.md](../.claude/skills/fotr-desarrollo/SKILL.md), que es también
 la instrucción que siguen los agentes de Claude Code en este repositorio.
@@ -14,19 +14,21 @@ main ──────────────●──────────
                   ↑ fusión decidida por el dueño
 develop ──●───────●───────●───────  integración
            \     ↗         \
-            feat/tema       fix/tema …
+            feat/área       fix/área …
 ```
 
 | prefijo | para qué |
 |---|---|
-| `feat/` | funcionalidad nueva |
-| `fix/` | arreglo de un fallo, con el test que lo reproduce |
+| `feat/` | funcionalidad nueva de un área (`feat/horses`) |
+| `fix/` | arreglos de fallos de un área, cada uno con el test que lo reproduce (`fix/horses`, `fix/legolas_interpretation`) |
 | `refactor/` | reorganizar sin cambiar el comportamiento |
 | `doc/` | solo esta guía |
 | `chore/` | herramientas, CI, configuración |
 
-Una rama contiene una sola línea de trabajo. Lo que aparezca por el camino y no le pertenezca se abre
-después en otra rama.
+Una rama es un área, no un fallo: los arreglos de HORSES3D van juntos en `fix/horses`, uno por commit.
+Cada fallo tiene un identificador y su entrada en el plan de la línea (`doc/dev/PLAN_*.md`), y el commit
+que lo arregla lo nombra, así que `git log --grep <ID>` lo encuentra. Un fallo de otra área va a la rama
+de esa área. Cuando los fallos abiertos del área están arreglados, la rama se fusiona en `develop`.
 
 ## Qué añade cada cambio a la guía
 
