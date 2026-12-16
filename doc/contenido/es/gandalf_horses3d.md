@@ -83,6 +83,38 @@ gdf.submit_cases(2, repo, dry_run=False)            # cálculo real
 gdf.submit_cases([2, 3], repo, ngpu=4, dry_run=False)   # p2 → p3 encadenados
 ```
 
+### Conservar condiciones en la FSP
+
+Algunas condiciones también admiten la corriente uniforme como solución exacta, y conviene que la
+FSP las pruebe junto con la malla:
+
+- **Las caras `Periodic` de un sector**, si U∞ es paralela al eje de rotación (AOA 0): el estado
+  uniforme no cambia al girar alrededor del eje. Conservarlas comprueba además el emparejamiento
+  de caras, que es lo más delicado de una malla de sector.
+- **Un `TotalInflow` con p₀∞ y T₀∞**, o **un `Outflow` con p∞**: imponen el mismo estado libre.
+
+`generate_folders(..., fsp_keep_zones=[...])` copia del control del caso el `#define boundary` de
+esas zonas y los monitores de superficie cuyo `marker` es una de ellas; el resto de zonas va a
+`Inflow`. `fsp_keep_defines=[...]` conserva además otros bloques por su cabecera, como el
+controlador `mass flow balance`. Si una frontera tiene `mass flow statistics = .true.`, HORSES3D
+exige un monitor `mass-flow` activo sobre ella; por eso los monitores de las zonas conservadas
+también se quedan.
+
+| Error o aviso | Cuándo |
+|---|---|
+| `ValueError` | una zona `Periodic` sin su `coupled boundary` en la lista; un bloque `a__b` con una zona conservada y otra no (hay que separarlo en la plantilla); una zona que no es de la malla; un bloque de `fsp_keep_defines` que el control no tiene |
+| aviso | `minimum settle steps` de un bloque conservado no supera `fsp_steps`: el controlador podría mover una presión durante la prueba, y con áreas distintas en las dos fronteras `equal-mass-flow` no se cumple con flujo uniforme |
+
+Todo se comprueba antes de escribir ninguna carpeta. `fsp_report` no cambia, y las listas quedan
+en `cases_metadata.json`.
+
+```python
+gdf.generate_folders(control_template=..., mesh_path=..._g2_mesh.h5, tag='adp',
+                     folder_fmt='adp_M_{M:.2f}', p_levels=[2, 3],
+                     fsp_keep_zones=['periodic_1', 'periodic_2', 'core_sink', 'core_source'],
+                     fsp_keep_defines=['mass flow balance'])
+```
+
 ## Lanzamiento
 
 `assign_jobs` no existe en este ring (lanza `NotImplementedError`): `run.sh` recibe nodo, GPUs y

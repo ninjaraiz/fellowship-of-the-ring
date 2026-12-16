@@ -244,6 +244,38 @@ def _referenced_zones(text: str) -> tuple:
     return markers, saved
 
 
+def _define_blocks(text: str) -> list:
+    """``[(header, block text), ...]`` of the ``#define … #end`` blocks, in
+    order. The header is lowercase with single spaces
+    (``'#define boundary core_sink'``); the text has no comments."""
+    blocks, current, header = [], None, None
+    for raw in text.splitlines():
+        line = _strip_comment(raw).rstrip()
+        low = line.strip().lower()
+        if current is None:
+            if low.startswith('#define'):
+                current, header = [line.strip()], _norm_key(low)
+            continue
+        if not line.strip():
+            continue
+        current.append(line)
+        if low.startswith('#end'):
+            blocks.append((header, '\n'.join(current) + '\n'))
+            current = None
+    return blocks
+
+
+def _block_values(block: str) -> dict:
+    """``{normalised key: value}`` of the lines inside one block (quotes
+    removed)."""
+    found = {}
+    for line in block.splitlines()[1:]:
+        m = _KEY_RE.match(line)
+        if m:
+            found[_norm_key(m.group('key'))] = m.group('value').strip().strip('"\'')
+    return found
+
+
 def _read_mesh_info(mesh_path: str) -> dict:
     """``Ngeo`` and the boundary names (inner ones, BCType 100, apart)."""
     import h5py   # deferred: only this ring needs it
@@ -355,6 +387,8 @@ class Horses3DRing(BaseRing):
         run_script: Optional[str] = None,
         fsp: bool = True,
         fsp_steps: int = 200,
+        fsp_keep_zones: Optional[Union[list, tuple]] = None,
+        fsp_keep_defines: Union[list, tuple] = (),
         strip_comments: bool = True,
         overwrite: bool = False,
     ) -> pd.DataFrame:
@@ -424,6 +458,13 @@ class Horses3DRing(BaseRing):
             Default True.
         fsp_steps : int
             Time steps of the FSP test. Default 200.
+        fsp_keep_zones : list of str, optional
+            Zones whose condition the FSP keeps instead of ``Inflow``
+            (``Periodic`` pairs, free-stream ``TotalInflow``/``Outflow``),
+            with their surface monitors. See :meth:`fsp_control`.
+        fsp_keep_defines : list of str
+            Other blocks the FSP keeps, by header without ``#define``, e.g.
+            ``('mass flow balance',)``. Default none.
         strip_comments : bool
             Remove ``!`` comments from the controls. Default True.
         overwrite : bool
@@ -537,7 +578,8 @@ class Horses3DRing(BaseRing):
             self._check_zones(text, self.control_name(p), zones)
             if fsp:
                 self._check_mandatory(
-                    self.fsp_control(text, p, zones, fsp_steps),
+                    self.fsp_control(text, p, zones, fsp_steps,
+                                     fsp_keep_zones, fsp_keep_defines),
                     self.control_name(p, fsp=True),
                 )
 
@@ -593,7 +635,9 @@ class Horses3DRing(BaseRing):
                 if fsp:
                     os.makedirs(os.path.join(case_dir, 'RESULTS', 'FSP'), exist_ok=True)
                     with open(os.path.join(case_dir, self.control_name(p, fsp=True)), 'w') as fh:
-                        fh.write(self.fsp_control(text, p, zones, fsp_steps))
+                        fh.write(self.fsp_control(text, p, zones, fsp_steps,
+                                                  fsp_keep_zones,
+                                                  fsp_keep_defines))
 
             for src in extra_dirs or []:
                 dst = os.path.join(case_dir, os.path.basename(os.path.normpath(src)))
@@ -620,6 +664,8 @@ class Horses3DRing(BaseRing):
             'p_levels': p_levels,
             'control_template': os.path.abspath(control_template),
             'fsp': bool(fsp),
+            'fsp_keep_zones': list(fsp_keep_zones or []),
+            'fsp_keep_defines': list(fsp_keep_defines),
         })
         return df_cases
 
@@ -661,6 +707,8 @@ class Horses3DRing(BaseRing):
 
     def fsp_control(
         self, control_text: str, p: int, zones: list, steps: int = 200,
+        keep_zones: Optional[Union[list, tuple]] = None,
+        keep_defines: Union[list, tuple] = (),
     ) -> str:
         """
         Free-stream preservation test derived from a case control.
@@ -674,6 +722,14 @@ class Horses3DRing(BaseRing):
         it with :meth:`fsp_report`). It checks the mesh, not any
         physics.
 
+        ``keep_zones`` keeps the case's own condition on some zones, for
+        conditions the uniform state still satisfies: ``Periodic`` faces of
+        a sector when U∞ is parallel to the rotation axis (the test then
+        also checks the face pairing), or a ``TotalInflow``/``Outflow`` set
+        to the free-stream state. Their ``#define boundary`` blocks and the
+        surface monitors whose ``marker`` is one of them are copied from
+        the case control; the other zones get ``Inflow``.
+
         Parameters
         ----------
         control_text : str
@@ -686,12 +742,30 @@ class Horses3DRing(BaseRing):
             boundary faces, so ``Inflow`` there changes nothing.
         steps : int
             Time steps. Default 200.
+        keep_zones : list of str, optional
+            Zones that keep their block. A ``Periodic`` zone needs its
+            ``coupled boundary`` in the list too, and a block naming
+            several zones (``a__b``) is kept whole or not at all.
+        keep_defines : list of str
+            Other blocks kept by header, without ``#define``, e.g.
+            ``('mass flow balance',)``. Warns if its ``minimum settle
+            steps`` is not above ``steps``: the controller could then move
+            a pressure during the test.
 
         Returns
         -------
         str
             Text of ``fsp_p<p>.control``.
+
+        Raises
+        ------
+        ValueError
+            A kept zone that is not a mesh zone, a ``Periodic`` zone kept
+            without its pair, a block that mixes kept and other zones, or a
+            ``keep_defines`` header the control does not have.
         """
+        kept_blocks, rest = self._fsp_kept_blocks(
+            control_text, zones, keep_zones, keep_defines, steps)
         keys = _control_keys(control_text)
         values = {k: None for k in keys if k.startswith(_FSP_DROP_PREFIXES)}
         values.update({k: False for k in _FSP_OFF_KEYS if k in keys})
@@ -705,9 +779,66 @@ class Horses3DRing(BaseRing):
             'solution file name': _quoted(self.solution_name(p, fsp=True)),
         })
         text = _rewrite_control(control_text, values, drop_defines=True)
-        block = (f"\n#define boundary {'__'.join(zones)}\n"
-                 "   type = Inflow\n#end\n")
-        return text + block
+        if rest:
+            text += (f"\n#define boundary {'__'.join(rest)}\n"
+                     "   type = Inflow\n#end\n")
+        for block in kept_blocks:
+            text += '\n' + block
+        return text
+
+    @staticmethod
+    def _fsp_kept_blocks(control_text: str, zones: list, keep_zones,
+                         keep_defines, steps: int) -> tuple:
+        """Blocks of the case control that the FSP keeps (see
+        :meth:`fsp_control`), in their order, and the zones left for
+        ``Inflow``."""
+        keep = {_norm_key(z) for z in (keep_zones or ())}
+        unknown = sorted(keep - {z.lower() for z in zones})
+        if unknown:
+            raise ValueError(f"fsp_keep_zones {unknown} are not zones of the "
+                             f"mesh {list(zones)}.")
+        headers = {'#define ' + _norm_key(h) for h in keep_defines}
+        blocks = _define_blocks(control_text)
+        missing = sorted(headers - {h for h, _ in blocks})
+        if missing:
+            raise ValueError(f"fsp_keep_defines: the control has no block "
+                             f"{missing}.")
+        kept = []
+        for header, block in blocks:
+            body = _block_values(block)
+            if header.startswith('#define boundary'):
+                names = [n for n in header[len('#define boundary'):].strip()
+                         .split('__') if n]
+                inside = [n for n in names if n in keep]
+                if not inside:
+                    continue
+                if len(inside) != len(names):
+                    raise ValueError(
+                        f"'{header}' names kept zones {inside} and others "
+                        f"{[n for n in names if n not in keep]}: split the "
+                        "block in the template or keep all its zones.")
+                pair = body.get('coupled boundary')
+                if body.get('type', '').lower() == 'periodic' and (
+                        pair is None or pair.lower() not in keep):
+                    raise ValueError(
+                        f"fsp_keep_zones keeps the Periodic zone(s) {names} "
+                        f"but not its coupled boundary '{pair}': keep both "
+                        "sides of the pair.")
+                kept.append(block)
+            elif header.startswith('#define surface monitor'):
+                if body.get('marker', '').lower() in keep:
+                    kept.append(block)
+            elif header in headers:
+                settle = body.get('minimum settle steps')
+                if settle is not None and float(settle) <= steps:
+                    warnings.warn(
+                        f"FSP keeps '{header}' with minimum settle steps = "
+                        f"{settle} <= {steps} FSP steps: the controller may "
+                        "act during the test and break the uniform state.",
+                        stacklevel=4)
+                kept.append(block)
+        rest = [z for z in zones if z.lower() not in keep]
+        return kept, rest
 
     @staticmethod
     def _check_zones(text: str, name: str, zones: list) -> None:

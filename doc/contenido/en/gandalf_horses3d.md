@@ -85,6 +85,38 @@ gdf.submit_cases(2, repo, dry_run=False)            # actual run
 gdf.submit_cases([2, 3], repo, ngpu=4, dry_run=False)   # p2 → p3 chained
 ```
 
+### Keeping conditions in the FSP
+
+Some conditions also have uniform flow as an exact solution, and the FSP should test them along
+with the mesh:
+
+- **The `Periodic` faces of a sector**, if U∞ is parallel to the rotation axis (AOA 0): the
+  uniform state does not change under a rotation about the axis. Keeping them also checks the face
+  pairing, the most delicate part of a sector mesh.
+- **A `TotalInflow` with p₀∞ and T₀∞**, or **an `Outflow` with p∞**: they impose the same free
+  stream.
+
+`generate_folders(..., fsp_keep_zones=[...])` copies from the case control the `#define boundary`
+of those zones and the surface monitors whose `marker` is one of them; the other zones get
+`Inflow`. `fsp_keep_defines=[...]` also keeps other blocks by header, such as the
+`mass flow balance` controller. If a boundary has `mass flow statistics = .true.`, HORSES3D
+requires an active `mass-flow` monitor on it; that is why the monitors of the kept zones stay too.
+
+| Error or warning | When |
+|---|---|
+| `ValueError` | a `Periodic` zone without its `coupled boundary` in the list; an `a__b` block with one kept zone and one not (split it in the template); a zone that is not in the mesh; a `fsp_keep_defines` block the control does not have |
+| warning | the `minimum settle steps` of a kept block is not above `fsp_steps`: the controller could move a pressure during the test, and with different areas on the two boundaries `equal-mass-flow` does not hold with uniform flow |
+
+Everything is checked before any folder is written. `fsp_report` does not change, and the lists
+are stored in `cases_metadata.json`.
+
+```python
+gdf.generate_folders(control_template=..., mesh_path=..._g2_mesh.h5, tag='adp',
+                     folder_fmt='adp_M_{M:.2f}', p_levels=[2, 3],
+                     fsp_keep_zones=['periodic_1', 'periodic_2', 'core_sink', 'core_source'],
+                     fsp_keep_defines=['mass flow balance'])
+```
+
 ## Submission
 
 `assign_jobs` does not exist in this ring (it raises `NotImplementedError`): `run.sh` takes node,

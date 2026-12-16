@@ -205,6 +205,133 @@ def test_fsp_control_drops_wall_function_trip_and_acoustics(tmp_path, src):
     assert fsp["use trip"] == ".false."
 
 
+SECTOR_TEMPLATE = """Flow equations        = "NS"
+mesh file name        = "MESH/old_mesh.h5"
+Polynomial order      = 2
+Number of time steps  = 50000
+Output Interval       = 2000
+Convergence tolerance = 1.d-10
+mach number           = 0.2
+Reynolds number       = 1000.0
+solution file name    = "RESULTS/old.hsol"
+restart               = .false.
+restart file name     = "RESULTS/old.hsol"
+periodic enabled      = .true.
+rotation axis         = [1.0,0.0,0.0]
+
+#define surface monitor 1
+   Name = mflow_sink
+   Marker = core_sink
+   Variable = mass-flow
+#end
+
+#define surface monitor 2
+   Name = drag_hub
+   Marker = hub
+   Variable = drag
+#end
+
+#define boundary inlet__hub
+   type = NoSlipWall
+#end
+
+#define boundary core_sink
+   type = Outflow
+   pressure = 101325.0
+   mass flow statistics = .true.
+#end
+
+#define mass flow balance
+   enabled = .true.
+   controlled boundaries = core_sink
+   minimum settle steps = 85000
+#end
+
+#define boundary periodic_1
+   type = Periodic
+   coupled boundary = periodic_2
+#end
+
+#define boundary periodic_2
+   type = Periodic
+   coupled boundary = periodic_1
+#end
+"""
+
+
+@pytest.fixture
+def sector(tmp_path, src):
+    template = tmp_path / "sector.control"
+    template.write_text(SECTOR_TEMPLATE)
+    mesh = tmp_path / "sector_g2_mesh.h5"
+    names = [b"inlet", b"hub", b"core_sink", b"periodic_1", b"periodic_2", b"fan_face"]
+    with h5py.File(mesh, "w") as fh:
+        fh.create_dataset("NodeCoords", data=np.zeros((4, 3)))
+        fh.create_dataset("BCNames", data=np.array(names, dtype="S255"))
+        fh.create_dataset("BCType", data=np.array(
+            [[4, 0, 0, 0]] * 5 + [[100, 0, 0, 0]], dtype=np.int32))
+        fh.attrs["Ngeo"] = 2
+    return dict(src, template=str(template), mesh=str(mesh))
+
+
+def _generate_sector(tmp_path, sector, **kw):
+    ring = _ring(tmp_path / "camp")
+    args = dict(control_template=sector["template"], mesh_path=sector["mesh"],
+                tag="adp", folder_fmt="tsr_{tsr:.1f}", p_levels=[2],
+                run_script=sector["run"])
+    args.update(kw)
+    ring.generate_folders(**args)
+    return (tmp_path / "camp" / "outputs" / "tsr_5.0" / "fsp_p2.control").read_text()
+
+
+def test_fsp_keeps_periodic_pair_coupled_bcs_and_their_monitors(tmp_path, sector):
+    # ADP-03 (16/12/2026): a sector FSP that also checks the periodic pairing.
+    text = _generate_sector(
+        tmp_path, sector,
+        fsp_keep_zones=["periodic_1", "periodic_2", "core_sink"],
+        fsp_keep_defines=["mass flow balance"], fsp_steps=200)
+    blocks = dict(ring_mod._define_blocks(text))
+    assert set(blocks) == {
+        "#define boundary inlet__hub__fan_face", "#define boundary core_sink",
+        "#define boundary periodic_1", "#define boundary periodic_2",
+        "#define surface monitor 1", "#define mass flow balance"}
+    assert "type = Inflow" in blocks["#define boundary inlet__hub__fan_face"]
+    assert "coupled boundary = periodic_2" in blocks["#define boundary periodic_1"]
+    assert "mass flow statistics = .true." in blocks["#define boundary core_sink"]
+    assert "Marker = core_sink" in blocks["#define surface monitor 1"]
+    keys = ring_mod._control_keys(text)
+    assert keys["periodic enabled"] == ".true."
+    assert keys["solution file name"] == "RESULTS/FSP/adp_g2p2_fsp.hsol"
+    meta = json.load(open(tmp_path / "camp" / "metadata" / "cases_metadata.json"))
+    assert meta["fsp_keep_zones"] == ["periodic_1", "periodic_2", "core_sink"]
+    assert meta["fsp_keep_defines"] == ["mass flow balance"]
+
+
+def test_fsp_without_keep_zones_is_all_inflow(tmp_path, sector):
+    text = _generate_sector(tmp_path, sector)
+    blocks = ring_mod._define_blocks(text)
+    assert [h for h, _ in blocks] == [
+        "#define boundary inlet__hub__core_sink__periodic_1__periodic_2__fan_face"]
+
+
+@pytest.mark.parametrize("kw, match", [
+    (dict(fsp_keep_zones=["periodic_1"]), "coupled boundary 'periodic_2'"),
+    (dict(fsp_keep_zones=["inlet"]), "split the block"),
+    (dict(fsp_keep_zones=["nacelle"]), "not zones of the mesh"),
+    (dict(fsp_keep_defines=["statistics"]), "no block"),
+])
+def test_fsp_keep_errors_before_writing(tmp_path, sector, kw, match):
+    with pytest.raises(ValueError, match=match):
+        _generate_sector(tmp_path, sector, **kw)
+    assert not (tmp_path / "camp" / "outputs").exists()
+
+
+def test_fsp_warns_when_the_mass_flow_controller_may_act(tmp_path, sector):
+    with pytest.warns(UserWarning, match="minimum settle steps = 85000 <= 90000"):
+        _generate_sector(tmp_path, sector, fsp_keep_zones=["core_sink"],
+                         fsp_keep_defines=["mass flow balance"], fsp_steps=90000)
+
+
 def test_metadata(tmp_path, src):
     _generate(_ring(tmp_path / "camp"), src)
     meta = json.load(open(tmp_path / "camp" / "metadata" / "cases_metadata.json"))

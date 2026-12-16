@@ -123,7 +123,7 @@ prueba corta antes de producción. Luego: monitor en directo para HORSES3D, hito
 | 5. Turbina | FSP p2 superada (job 4271, 19/11/2026); disco actuador, recursos y escalera p2→p5 lanzados (22/11); queda del usuario: modelo de rotor, IBM y condiciones iniciales |
 | 6. Tecplot con `horses2plt` | hecho (24/11/2026): `db.to_tecplot`, validado con Mariño 2024 A p2; script versionado y huella de opciones (25/11) |
 | 7. Auditoría | 25/11/2026: valorada y corregida en `fix/legolas_horses` (ver «Respuesta») |
-| 8. Caso ADP fan (NASA) | **en curso** (15/12/2026): formato HORSES3D en LEGOLAS y FRODO con un caso nuevo; ver «Incidencias abiertas» (ADP-01 y ADP-02 resueltos; ADP-03 abierta, FSP) |
+| 8. Caso ADP fan (NASA) | **en curso** (15/12/2026): formato HORSES3D en LEGOLAS y FRODO con un caso nuevo; ver «Incidencias abiertas» (ADP-01 y ADP-02 resueltos; ADP-03 hecha, pendiente de la FSP del job 14000) |
 
 ## Incidencias abiertas
 
@@ -213,7 +213,7 @@ Fallos que salen al usar el formato HORSES3D con casos nuevos. Cada uno se traba
   - el rodeo `coupled_fsp` de `adp_casos.py` ya no hace falta para esto: basta con volver a
     llamar a `generate_folders`.
 
-### ADP-03 — FSP que conserve la periodicidad y las BCs acopladas (16/12/2026, abierta)
+### ADP-03 — FSP que conserve la periodicidad y las BCs acopladas (16/12/2026, hecha en `feat/horses3d_fsp_keep_zones`, falta validar)
 
 - **Qué falta:** la FSP descarta todos los `#define` (`drop_defines=True`) y escribe un único
   bloque `Inflow` para todas las zonas (`horses3d.py:699`).
@@ -268,6 +268,25 @@ Fallos que salen al usar el formato HORSES3D con casos nuevos. Cada uno se traba
   - si falta la pareja de un `Periodic` en `fsp_keep_zones`, error.
 - **Validación pendiente:** la FSP del ADP con `coupled_fsp`, en nibbler GPU con
   `horses3d-gpu_swirl-xs` (16/12). Si se conserva la corriente libre, el planteamiento sirve.
+- **Hecho (16/12/2026, rama `feat/horses3d_fsp_keep_zones`, sin fusionar):**
+  - `generate_folders(..., fsp_keep_zones=None, fsp_keep_defines=())`, que pasan a
+    `fsp_control(..., keep_zones, keep_defines)`. Las zonas conservadas mantienen su
+    `#define boundary` y sus monitores de superficie (por `marker`); el resto va a un único bloque
+    `Inflow` (ninguno si no queda zona). Los bloques de `keep_defines` se conservan por cabecera.
+  - `ValueError`, antes de escribir nada: una `Periodic` sin su `coupled boundary` en la lista;
+    un bloque `a__b` que mezcla zonas conservadas y no conservadas; una zona que no es de la malla;
+    un bloque de `keep_defines` que no está en el control. Aviso si `minimum settle steps ≤
+    fsp_steps`.
+  - Las listas quedan en `cases_metadata.json` (`fsp_keep_zones`, `fsp_keep_defines`).
+  - Helpers `_define_blocks` y `_block_values` en el ring.
+  - 7 tests nuevos en `test_rings_horses3d.py` (53 en total).
+  - Guía ES/EN: «Conservar condiciones en la FSP» en `gandalf/rings/horses3d`.
+  - **Con el caso real:** con `KEEP_IN_FSP` y `fsp_keep_defines=['mass flow balance']`, el ring
+    genera un `fsp_p2.control` y un `fsp_p3.control` idénticos línea a línea (sin contar líneas en
+    blanco) a los de `coupled_fsp`. El job 14000 prueba, por tanto, exactamente lo que genera FotR.
+- **Para cerrar:** el `fsp_report(2)` del job 14000 (en cola el 16/12 a las 11:33). Si la corriente
+  libre se conserva, se fusiona la rama y `adp_casos.py` puede dejar `coupled_fsp`. Si no, hay que
+  ver si el fallo es de la malla, del emparejamiento periódico o del planteamiento.
 
 ## Diario
 

@@ -1224,7 +1224,7 @@
               "id": "Horses3DRing.generate_folders",
               "class": "Horses3DRing",
               "name": "generate_folders",
-              "signature": "generate_folders(control_template: str, mesh_path: str, tag: str, folder_fmt: str, p_levels: Union[list, tuple] = (2,), control_values: Optional[dict] = None, p_values: Optional[dict] = None, extra_dirs: Optional[list] = None, data_to_update: Optional[dict] = None, setup_dir: Optional[str] = None, run_script: Optional[str] = None, fsp: bool = True, fsp_steps: int = 200, strip_comments: bool = True, overwrite: bool = False)",
+              "signature": "generate_folders(control_template: str, mesh_path: str, tag: str, folder_fmt: str, p_levels: Union[list, tuple] = (2,), control_values: Optional[dict] = None, p_values: Optional[dict] = None, extra_dirs: Optional[list] = None, data_to_update: Optional[dict] = None, setup_dir: Optional[str] = None, run_script: Optional[str] = None, fsp: bool = True, fsp_steps: int = 200, fsp_keep_zones: Optional[Union[list, tuple]] = None, fsp_keep_defines: Union[list, tuple] = (), strip_comments: bool = True, overwrite: bool = False)",
               "returns": "pd.DataFrame",
               "kind": "method",
               "is_private": false,
@@ -1296,6 +1296,16 @@
                     "name": "fsp_steps",
                     "type": "int",
                     "desc": "Time steps of the FSP test. Default 200."
+                  },
+                  {
+                    "name": "fsp_keep_zones",
+                    "type": "list of str, optional",
+                    "desc": "Zones whose condition the FSP keeps instead of ``Inflow`` (``Periodic`` pairs, free-stream ``TotalInflow``/``Outflow``), with their surface monitors. See :meth:`fsp_control`."
+                  },
+                  {
+                    "name": "fsp_keep_defines",
+                    "type": "list of str",
+                    "desc": "Other blocks the FSP keeps, by header without ``#define``, e.g. ``('mass flow balance',)``. Default none."
                   },
                   {
                     "name": "strip_comments",
@@ -1387,13 +1397,13 @@
               "id": "Horses3DRing.fsp_control",
               "class": "Horses3DRing",
               "name": "fsp_control",
-              "signature": "fsp_control(control_text: str, p: int, zones: list, steps: int = 200)",
+              "signature": "fsp_control(control_text: str, p: int, zones: list, steps: int = 200, keep_zones: Optional[Union[list, tuple]] = None, keep_defines: Union[list, tuple] = ())",
               "returns": "str",
               "kind": "method",
               "is_private": false,
               "doc": {
                 "summary": "Free-stream preservation test derived from a case control.",
-                "description": "The same flow, the same mesh and order, but ``Inflow`` on every\nboundary of the mesh and nothing else: no restart, actuator line or\ndisk, trip forcing, wall function, IBM, monitors, probes, acoustic\nanalogy or saved surfaces. The uniform initial\nstate is then an exact solution, and a valid mesh (consistent\nmetric terms, no inverted elements) keeps it to round-off (judge\nit with :meth:`fsp_report`). It checks the mesh, not any\nphysics.",
+                "description": "The same flow, the same mesh and order, but ``Inflow`` on every\nboundary of the mesh and nothing else: no restart, actuator line or\ndisk, trip forcing, wall function, IBM, monitors, probes, acoustic\nanalogy or saved surfaces. The uniform initial\nstate is then an exact solution, and a valid mesh (consistent\nmetric terms, no inverted elements) keeps it to round-off (judge\nit with :meth:`fsp_report`). It checks the mesh, not any\nphysics.\n\n``keep_zones`` keeps the case's own condition on some zones, for\nconditions the uniform state still satisfies: ``Periodic`` faces of\na sector when U∞ is parallel to the rotation axis (the test then\nalso checks the face pairing), or a ``TotalInflow``/``Outflow`` set\nto the free-stream state. Their ``#define boundary`` blocks and the\nsurface monitors whose ``marker`` is one of them are copied from\nthe case control; the other zones get ``Inflow``.",
                 "params": [
                   {
                     "name": "control_text",
@@ -1414,6 +1424,16 @@
                     "name": "steps",
                     "type": "int",
                     "desc": "Time steps. Default 200."
+                  },
+                  {
+                    "name": "keep_zones",
+                    "type": "list of str, optional",
+                    "desc": "Zones that keep their block. A ``Periodic`` zone needs its ``coupled boundary`` in the list too, and a block naming several zones (``a__b``) is kept whole or not at all."
+                  },
+                  {
+                    "name": "keep_defines",
+                    "type": "list of str",
+                    "desc": "Other blocks kept by header, without ``#define``, e.g. ``('mass flow balance',)``. Warns if its ``minimum settle steps`` is not above ``steps``: the controller could then move a pressure during the test."
                   }
                 ],
                 "returns": [
@@ -1423,6 +1443,32 @@
                     "desc": "Text of ``fsp_p<p>.control``."
                   }
                 ],
+                "raises": [
+                  {
+                    "name": "",
+                    "type": "ValueError",
+                    "desc": "A kept zone that is not a mesh zone, a ``Periodic`` zone kept without its pair, a block that mixes kept and other zones, or a ``keep_defines`` header the control does not have."
+                  }
+                ],
+                "attributes": [],
+                "methods": [],
+                "text_sections": [],
+                "has_doc": true
+              }
+            },
+            {
+              "id": "Horses3DRing._fsp_kept_blocks",
+              "class": "Horses3DRing",
+              "name": "_fsp_kept_blocks",
+              "signature": "_fsp_kept_blocks(control_text: str, zones: list, keep_zones, keep_defines, steps: int)",
+              "returns": "tuple",
+              "kind": "staticmethod",
+              "is_private": true,
+              "doc": {
+                "summary": "Blocks of the case control that the FSP keeps (see :meth:`fsp_control`), in their order, and the zones left for ``Inflow``.",
+                "description": "",
+                "params": [],
+                "returns": [],
                 "raises": [],
                 "attributes": [],
                 "methods": [],
