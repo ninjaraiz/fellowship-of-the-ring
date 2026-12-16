@@ -123,7 +123,7 @@ prueba corta antes de producción. Luego: monitor en directo para HORSES3D, hito
 | 5. Turbina | FSP p2 superada (job 4271, 19/11/2026); disco actuador, recursos y escalera p2→p5 lanzados (22/11); queda del usuario: modelo de rotor, IBM y condiciones iniciales |
 | 6. Tecplot con `horses2plt` | hecho (24/11/2026): `db.to_tecplot`, validado con Mariño 2024 A p2; script versionado y huella de opciones (25/11) |
 | 7. Auditoría | 25/11/2026: valorada y corregida en `fix/legolas_horses` (ver «Respuesta») |
-| 8. Caso ADP fan (NASA) | **en curso** (15/12/2026): formato HORSES3D en LEGOLAS y FRODO con un caso nuevo; ver «Incidencias abiertas» (ADP-01 resuelto) |
+| 8. Caso ADP fan (NASA) | **en curso** (15/12/2026): formato HORSES3D en LEGOLAS y FRODO con un caso nuevo; ver «Incidencias abiertas» (ADP-01 resuelto; ADP-02 y ADP-03 abiertas, FSP) |
 
 ## Incidencias abiertas
 
@@ -163,6 +163,92 @@ Fallos que salen al usar el formato HORSES3D con casos nuevos. Cada uno se traba
   - test `test_show_again_replaces_the_previous_server`, que falla sin el arreglo;
   - guía «Visor» (paso 3 y nota) y «Problemas frecuentes» de LEGOLAS, en ES y EN, y el docstring
     de `Viewer`.
+
+### ADP-02 — La FSP conserva la ley de pared (16/12/2026, abierta)
+
+- **Caso:** `~/Documentos/COMAC/ADP_fan_NASA`, plantilla `sources/adp.control`, con tres claves
+  de nivel superior:
+  - `wall function = standard`;
+  - `wall function boundaries = "[nacelle,hub,splitter]"`;
+  - `wall function use average = .false.`.
+- **Qué pasa:** `fsp_control` (`FotR/characters/rings/horses3d.py:654`) pone `Inflow` en todas
+  las zonas, pero deja esas claves en `fsp_p<p>.control`. No están en `_FSP_DROP_PREFIXES`
+  (`:53`), y como no van dentro de un `#define`, `drop_defines` tampoco las quita.
+- **Por qué importa:** HORSES3D aplica la ley de pared **por zona, sea cual sea su `type`**
+  (comprobado en `~/repos/horses3d-gpu_swirl-xs` @ d6148319):
+  - `libs/physics/common/bcs/WallFunctionConnectivity.f90:91-108` marca `useWallFunction` en
+    las zonas de la lista;
+  - `NavierStokesSolver/SpatialDiscretization.f90:1866` sustituye el flujo viscoso en sus caras
+    sin mirar la BC.
+
+  En la FSP, las caras de `nacelle`, `hub` y `splitter` llevan `Inflow` y además el modelo de
+  pared. La corriente libre deja de ser solución exacta, y la prueba falla (o queda
+  enmascarada) por algo que no es la malla.
+- **Rodeo de hoy:** `coupled_fsp` en `ADP_fan_NASA/sources/adp_casos.py` borra las líneas
+  `wall function*` de `fsp_p<p>.control` después de `generate_folders`. La primera FSP (job
+  58084 en Flexo) se generó con una plantilla sin esas claves.
+- **Propuesta:**
+  - añadir `'wall function'` a `_FSP_DROP_PREFIXES`;
+  - revisar si hay otras claves de nivel superior que actúen sobre zonas por nombre y deban
+    salir también;
+  - test: una plantilla con las tres claves da un `fsp_p2.control` sin ninguna y un
+    `file_control_p2.control` con las tres.
+
+### ADP-03 — FSP que conserve la periodicidad y las BCs acopladas (16/12/2026, abierta)
+
+- **Qué falta:** la FSP descarta todos los `#define` (`drop_defines=True`) y escribe un único
+  bloque `Inflow` para todas las zonas (`horses3d.py:699`).
+  - Con periodicidad rotacional (PR #145), las caras periódicas quedan como `Inflow`. Esa
+    periodicidad son las claves `periodic enabled`, `rotation axis` y `rotation center` de
+    nivel superior, más `type = Periodic` y `coupled boundary` en cada lado.
+  - Así, la FSP no prueba el emparejamiento, que es lo más delicado de una malla de sector. El
+    solver empareja las caras por las esquinas en (x, r) y saca el ángulo de los centroides;
+    si falla, quedan caras sin pareja o el ángulo sale mal.
+  - Las claves periódicas de nivel superior ya pasan a la FSP, porque no están en
+    `_FSP_DROP_PREFIXES`; lo que se pierde son los bloques.
+- **Por qué se puede:**
+  - la corriente libre axial uniforme (AOA 0, eje de rotación paralelo a U∞) no cambia al girar
+    alrededor del eje, así que con `Periodic` sigue siendo la solución exacta;
+  - lo mismo pasa con las BCs que imponen el estado libre: `TotalInflow` con p₀∞ y T₀∞, y
+    `Outflow` con p∞.
+- **Caso ADP:** además del par periódico (`periodic_1`/`periodic_2`), el núcleo lleva las BCs
+  de Xinsheng (rama `xs/mass-flow-BC` del repo del grupo):
+  - `core_sink`: `Outflow` con `pressure` y `mass flow statistics = .true.`;
+  - `core_source`: `TotalInflow` con `mass flow statistics = .true.`;
+  - el bloque `#define mass flow balance`.
+
+  Con `mass flow statistics = .true.` en una frontera, HORSES3D exige un monitor de superficie
+  `mass-flow` activo sobre ella (`libs/monitors/MassFlowMonitorManager.f90:176`, `Fatal`).
+  Conservar el bloque de frontera obliga, por tanto, a conservar esos monitores, que la FSP de
+  hoy quita.
+- **Rodeo de hoy:** `coupled_fsp` en `adp_casos.py`, con
+  `KEEP_IN_FSP = ('periodic_1', 'periodic_2', 'core_sink', 'core_source')`:
+  - quita el bloque `Inflow` final y escribe otro `Inflow` solo para las zonas que no están en
+    `KEEP_IN_FSP`;
+  - copia de `file_control_p<p>` los `#define boundary` de esas zonas, el
+    `#define mass flow balance` y los `#define surface monitor` cuyo `marker` está en
+    `KEEP_IN_FSP`.
+- **Propuesta:** parámetros nuevos en `generate_folders`, que pasan a `fsp_control`:
+  - `fsp_keep_zones=None`: las zonas de la lista conservan su `#define boundary` de la
+    plantilla. Si una es `Periodic`, su `coupled boundary` tiene que estar también en la lista:
+    error si falta;
+  - se conservan los monitores de superficie cuyo `marker` esté en `fsp_keep_zones` (como
+    mínimo, los `mass-flow` de las fronteras con `mass flow statistics`);
+  - `fsp_keep_defines=()`: bloques que no son de frontera y se conservan por su cabecera, p.
+    ej. `('mass flow balance',)`;
+  - `fsp_report` no cambia: el criterio sigue siendo la desviación frente a la solución
+    inicial.
+- **Cuidado con el controlador de gasto:** en el ADP, las áreas de `core_sink` y `core_source`
+  no son iguales, así que con flujo uniforme `equal-mass-flow` no se cumple. Si el controlador
+  llegara a mover la presión, la corriente libre dejaría de ser solución. Hoy no actúa dentro
+  de la FSP, porque `minimum settle steps` (85 000) es mayor que `fsp_steps` (200). Habría que
+  avisar si `minimum settle steps ≤ fsp_steps`.
+- **Tests:** una plantilla con el par `Periodic`, un bloque con `mass flow statistics` y su
+  monitor:
+  - la FSP conserva los tres, y el resto va a `Inflow`;
+  - si falta la pareja de un `Periodic` en `fsp_keep_zones`, error.
+- **Validación pendiente:** la FSP del ADP con `coupled_fsp`, en nibbler GPU con
+  `horses3d-gpu_swirl-xs` (16/12). Si se conserva la corriente libre, el planteamiento sirve.
 
 ## Diario
 
