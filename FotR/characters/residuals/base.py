@@ -178,6 +178,101 @@ class BaseResiduals(ABC):
             )
         return p_use
 
+    # =========================================================================
+    # Case selection of ``monitor_cases``
+    # =========================================================================
+
+    def _monitor_table(self) -> tuple:
+        """Table that ``query``, ``'all'`` and DataFrames select from.
+
+        Returns
+        -------
+        tuple
+            ``(DataFrame or None, name of its folder column)``. Default
+            ``metadata['df_cases']`` and ``'folder'`` (CODA).
+        """
+        return self.db.metadata.get('df_cases'), 'folder'
+
+    def _monitor_subset(self, subset: str) -> list:
+        """Folders of a subset, in its order (default: CODA rows of
+        ``df_cases``)."""
+        df, col = self._monitor_table()
+        return list(df.iloc[self.db.reader.get_subset(subset)][col])
+
+    def _monitor_folders(self, cases, subset, query) -> list:
+        """Folder names selected by ``monitor_cases``, in the order given.
+
+        Exactly one of ``cases``, ``subset`` or ``query`` must be given.
+        ``cases`` takes case indices, folder names, a list mixing both, a
+        DataFrame with the folder column of :meth:`_monitor_table` (or
+        ``folder`` or ``case_idx``) or ``'all'``.
+        """
+        given = [x is not None for x in (cases, subset, query)]
+        if sum(given) != 1:
+            raise ValueError(
+                "Give exactly one of 'cases', 'subset' or 'query'."
+            )
+        table, col = self._monitor_table()
+
+        if subset is not None or query is not None:
+            if table is None or col not in table.columns:
+                raise ValueError(
+                    f"No table of cases with a '{col}' column; run "
+                    "parse_simulation_dirs() first."
+                )
+            if subset is not None:
+                items = self._monitor_subset(subset)
+            else:
+                items = list(table.query(query)[col])
+        elif isinstance(cases, str) and cases.lower() == 'all':
+            items = [f for f in (table[col] if table is not None
+                                 and col in table.columns else [])
+                     if isinstance(f, str)]
+            items += [f for f in self.db.sim_metadata if f not in items]
+        elif isinstance(cases, pd.DataFrame):
+            for name in (col, 'folder'):
+                if name in cases.columns:
+                    items = list(cases[name])
+                    break
+            else:
+                if 'case_idx' not in cases.columns:
+                    raise ValueError(
+                        f"A DataFrame of cases needs a '{col}' or a "
+                        "'case_idx' column."
+                    )
+                items = [int(i) for i in cases['case_idx']]
+        elif isinstance(cases, (str, int, np.integer)):
+            items = [cases]
+        else:
+            items = list(cases)
+
+        folders, skipped = [], []
+        for item in items:
+            if isinstance(item, (int, np.integer)) and not isinstance(item, bool):
+                folder = self._resolve_case_name(case_idx=int(item))
+            elif isinstance(item, str):
+                folder = item
+            else:
+                skipped.append(item)
+                continue
+            if folder not in folders:
+                folders.append(folder)
+        if skipped:
+            warnings.warn(
+                f"{len(skipped)} case(s) without a folder were skipped "
+                "(not generated yet?).",
+                UserWarning,
+            )
+        unknown = [f for f in folders if f not in self.db.sim_metadata]
+        if unknown:
+            raise ValueError(
+                f"Not in db.sim_metadata: {unknown}. Folder names must match "
+                "outputs/; run parse_simulation_dirs() if they are new."
+            )
+        if not folders:
+            raise ValueError("No case selected.")
+        return folders
+
     @staticmethod
     def _cycled_colors(n: int, cmap: str = 'turbo'):
         """``n`` visually distinct colors, never repeating.
