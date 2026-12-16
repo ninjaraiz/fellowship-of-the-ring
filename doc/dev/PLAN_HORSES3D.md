@@ -253,6 +253,10 @@ Fallos que salen al usar el formato HORSES3D con casos nuevos. Cada uno se traba
     error si falta;
   - se conservan los monitores de superficie cuyo `marker` esté en `fsp_keep_zones` (como
     mínimo, los `mass-flow` de las fronteras con `mass flow statistics`);
+  - **hay que renumerarlos de forma seguida (1…n):** HORSES3D cuenta los bloques
+    `#define surface monitor` y lee los de número 1…n (`libs/monitors/Monitors.f90:376-379`). Con
+    los números saltados, los que faltan salen vacíos («Marker not specified … disabled») y los
+    últimos no se leen (visto en el job 60627 de Flexo, 16/12);
   - `fsp_keep_defines=()`: bloques que no son de frontera y se conservan por su cabecera, p.
     ej. `('mass flow balance',)`;
   - `fsp_report` no cambia: el criterio sigue siendo la desviación frente a la solución
@@ -287,6 +291,27 @@ Fallos que salen al usar el formato HORSES3D con casos nuevos. Cada uno se traba
 - **Para cerrar:** el `fsp_report(2)` del job 14000 (en cola el 16/12 a las 11:33). Si la corriente
   libre se conserva, se fusiona la rama y `adp_casos.py` puede dejar `coupled_fsp`. Si no, hay que
   ver si el fallo es de la malla, del emparejamiento periódico o del planteamiento.
+
+### ADP-04 — `read_solution` rechaza los `.hsol` con estadística de gasto (16/12/2026, abierta)
+
+- **Caso:** FSP del ADP con la rama `xs/mass-flow-BC` (job 60780 de Flexo), con
+  `mass flow statistics = .true.` en dos fronteras.
+- **Qué pasa:** el `.hsol` final ocupa 35 368 045 bytes, frente a los 34 318 008 del inicial.
+  - Lleva la solución completa, cerrada con el marcador 99, y detrás los registros de la
+    estadística ADF de cada frontera (nombre de la frontera, historia…), con otro 99 al final.
+    El código está en `MassFlowMonitorManager.f90`: «embedded boundary statistics», hacia
+    `:965` y `:1011-1033`. El bloque `mass flow balance` también guarda ahí su registro
+    (`MassFlowBalanceController.f90:765-790`).
+  - `is_finished` y `read_header(...).complete` dan `True`, pero `read_solution` lanza
+    `ValueError: no record layout matches the file size`. Por eso `_fsp_deviation` devuelve
+    `None` y `fsp_report` deja el caso en `running`, sin desviación.
+  - Pasará igual con **todas** las soluciones de producción de este caso (FRODO, LEGOLAS).
+- **Rodeo de hoy:** `_fsp_deviation` sobre una copia recortada al tamaño de la solución. Dio
+  2,85·10⁻⁸: FSP superada.
+- **Propuesta:** que `read_solution` lea los registros de la solución según la cabecera y
+  acepte datos de más detrás del primer 99, ignorándolos o, mejor, exponiéndolos como «registros
+  incrustados» para leer la estadística de gasto más adelante. Test: un `.hsol` sintético con
+  bytes de más detrás del marcador.
 
 ## Diario
 
