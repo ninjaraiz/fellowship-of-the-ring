@@ -123,7 +123,7 @@ prueba corta antes de producción. Luego: monitor en directo para HORSES3D, hito
 | 5. Turbina | FSP p2 superada (job 4271, 19/11/2026); disco actuador, recursos y escalera p2→p5 lanzados (22/11); queda del usuario: modelo de rotor, IBM y condiciones iniciales |
 | 6. Tecplot con `horses2plt` | hecho (24/11/2026): `db.to_tecplot`, validado con Mariño 2024 A p2; script versionado y huella de opciones (25/11) |
 | 7. Auditoría | 25/11/2026: valorada y corregida en `fix/legolas_horses` (ver «Respuesta») |
-| 8. Caso ADP fan (NASA) | **en curso** (15/12/2026): formato HORSES3D en LEGOLAS y FRODO con un caso nuevo; ver «Incidencias abiertas» (ADP-01, ADP-02 y ADP-03 resueltos; ADP-04 abierta). Rama del área: `fix/horses` |
+| 8. Caso ADP fan (NASA) | **en curso** (15/12/2026): formato HORSES3D en LEGOLAS y FRODO con un caso nuevo; ver «Incidencias abiertas» (ADP-01 a ADP-04 resueltos). Rama del área: `fix/horses` |
 
 ## Incidencias abiertas
 
@@ -305,7 +305,7 @@ ADP-01 y ADP-02 se hicieron antes de esa regla, en `fix/legolas_viewer_adp` y
   `fsp_keep_zones=KEEP_IN_FSP` y `fsp_keep_defines=['mass flow balance']` en lugar de
   `coupled_fsp`.
 
-### ADP-04 — `read_solution` rechaza los `.hsol` con estadística de gasto (16/12/2026, abierta)
+### ADP-04 — `read_solution` rechaza los `.hsol` con estadística de gasto (16/12/2026, resuelto en `fix/horses`)
 
 - **Caso:** FSP del ADP con la rama `xs/mass-flow-BC` (job 60780 de Flexo), con
   `mass flow statistics = .true.` en dos fronteras.
@@ -325,6 +325,33 @@ ADP-01 y ADP-02 se hicieron antes de esa regla, en `fix/legolas_viewer_adp` y
   acepte datos de más detrás del primer 99, ignorándolos o, mejor, exponiéndolos como «registros
   incrustados» para leer la estadística de gasto más adelante. Test: un `.hsol` sintético con
   bytes de más detrás del marcador.
+- **Formato (comprobado en HORSES3D @ d6148319 y en el fichero real):** `SaveMassFlowState`
+  (`TimeIntegrator.f90:108-133`) reabre la solución ya cerrada y escribe:
+  - un int32 con el número de fronteras;
+  - por frontera, el int64 `next` (posición 1-based del registro siguiente), el nombre en 132
+    caracteres y la estadística ADF;
+  - el registro `MASSFLOW-CONTROL` del controlador;
+  - un pie con el int64 `start` (posición 1-based del primer byte de la extensión) y un int32 99.
+
+  En la FSP del ADP, `start − 1` = 34 318 008 bytes, el tamaño exacto del `.hsol` inicial. Los
+  registros son `core_sink` y `core_source` (524 900 bytes cada uno) y `MASSFLOW-CONTROL` (221).
+- **Hecho:**
+  - `read_header` detecta el pie y lo comprueba: 99 final, 99 de la solución justo antes de
+    `start` y número de fronteras ≥ 1. Lo deja en `HorsesHeader.extension` (`(inicio, fin)`, 0-based);
+  - `HorsesHeader.data_size` es el tamaño sin la extensión, y `scan` y `read_stats` lo usan en
+    vez de `size`;
+  - `read_extension(path)` lista los registros (`name`, `kind`, `offset`, `size`) sin descifrarlos;
+  - 3 tests: uno sintético con órdenes uniformes y otro con órdenes variables (`_walk`), más el
+    fichero real del ADP (se salta si no está). Los tres fallan sin el arreglo; pasan los 162
+    tests de HORSES3D y de las soluciones de LEGOLAS;
+  - con el caso real, sin recortar nada, `fsp_report(2)` da `done` con desviación 2,85·10⁻⁸ y
+    `preserved=True`, el mismo valor del rodeo;
+  - guía: párrafo «Soluciones con estadística de gasto» en `legolas/soluciones` y fila en
+    «Problemas frecuentes» (ES/EN).
+- **Queda:** descifrar el contenido de los registros (historia de gasto, estado ADF, presiones
+  del controlador) cuando haga falta. El formato de cada registro está en `FlowSave`
+  (`MassFlowMonitorManager.f90:930-965`) y en `BalanceSave`
+  (`MassFlowBalanceController.f90:740-790`).
 
 ## Diario
 

@@ -8751,6 +8751,13 @@ después se interpolan.</p>
 las coordenadas del <code>.hmesh</code> de HORSES3D con un error de 10⁻¹⁴ (turbina, nodos de Gauss, p = 2,
 3 y 4; esfera, Gauss–Lobatto, p = 2).</p>
 </div>
+<p><strong>Soluciones con estadística de gasto.</strong> Con <code>mass flow statistics = .true.</code> en alguna frontera
+(rama <code>xs/mass-flow-BC</code> de HORSES3D), el solver añade detrás del marcador 99 de la solución unos
+registros incrustados: la estadística ADF de cada frontera y el estado del controlador <code>mass flow balance</code>, con un pie que apunta a dónde empiezan. FotR detecta ese pie y lee la solución hasta su
+propio 99, así que LEGOLAS, FRODO y <code>fsp_report</code> la abren igual que cualquier otra.
+<code>FotR.solver_tools.horses3d.read_extension(path)</code> lista los registros (frontera, tipo, posición y
+tamaño), sin descifrarlos. En la FSP del fan ADP: <code>core_sink</code> y <code>core_source</code> (524 900 bytes cada
+uno) y <code>MASSFLOW-CONTROL</code> (221 bytes).</p>
 <table>
 <thead>
 <tr>
@@ -8822,6 +8829,14 @@ v, w, p, T, Mach, Cp and ‖V‖) are computed at the solution nodes and then in
 coordinates of HORSES3D's <code>.hmesh</code> to 10⁻¹⁴ (turbine, Gauss nodes, p = 2, 3 and 4; sphere,
 Gauss–Lobatto, p = 2).</p>
 </div>
+<p><strong>Solutions with mass-flow statistics.</strong> With <code>mass flow statistics = .true.</code> on some boundary
+(HORSES3D's <code>xs/mass-flow-BC</code> branch), the solver appends embedded records after the solution's 99
+marker: the ADF statistics of each boundary and the state of the <code>mass flow balance</code> controller,
+with a footer that points to where they start. FotR detects that footer and reads the solution up to
+its own 99, so LEGOLAS, FRODO and <code>fsp_report</code> open it like any other.
+<code>FotR.solver_tools.horses3d.read_extension(path)</code> lists the records (boundary, kind, offset and
+size) without decoding them. In the ADP fan FSP: <code>core_sink</code> and <code>core_source</code> (524,900 bytes each)
+and <code>MASSFLOW-CONTROL</code> (221 bytes).</p>
 <table>
 <thead>
 <tr>
@@ -10022,6 +10037,11 @@ seguidos. En la FSP, el ring renumera los que conserva.</p>
 <td><code>lg.locate.horses3d_ad(dat, nranks)</code> dice cuáles se perderían; mover las estaciones o el plano</td>
 </tr>
 <tr>
+<td><code>ValueError: no record layout matches the file size</code> con un <code>.hsol</code> de un caso con <code>mass flow statistics</code>, y <code>fsp_report</code> dejándolo en <code>running</code></td>
+<td>antes del 16/12/2026, el lector no conocía los registros incrustados detrás de la solución</td>
+<td>ya se leen; <code>read_extension</code> los lista (<a href="#legolas/soluciones">cómo</a>)</td>
+</tr>
+<tr>
 <td>«not a solution of this mesh»</td>
 <td>el <code>.hsol</code> tiene otro número de elementos: es de otra malla</td>
 <td>abrir el caso con <code>LEGOLAS.from_control</code>, que toma la malla del propio control</td>
@@ -10220,6 +10240,11 @@ gaps. In the FSP, the ring renumbers the ones it keeps.</p>
 <td>HORSES3D: «Actuator disk point not found in mesh»</td>
 <td>a station falls between the chord and the arc of a curved face</td>
 <td><code>lg.locate.horses3d_ad(dat, nranks)</code> tells which would be lost; move the stations or the plane</td>
+</tr>
+<tr>
+<td><code>ValueError: no record layout matches the file size</code> on an <code>.hsol</code> of a case with <code>mass flow statistics</code>, and <code>fsp_report</code> leaving it as <code>running</code></td>
+<td>before 16/12/2026 the reader did not know the records embedded after the solution</td>
+<td>they are read now; <code>read_extension</code> lists them (<a href="#legolas/soluciones">how</a>)</td>
 </tr>
 <tr>
 <td>«not a solution of this mesh»</td>

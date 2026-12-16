@@ -112,4 +112,5 @@ gaps. In the FSP, the ring renumbers the ones it keeps.
 | the staircase is not visible when clipping | the cut faces point towards the removed side | rotate the camera or switch sides |
 | ParaView distorts the curved cells of a `.vtu` | the file declares a VTK version older than 2.2 | LEGOLAS writes `version="2.2"`; if the `.vtu` comes from another tool, check its header |
 | HORSES3D: «Actuator disk point not found in mesh» | a station falls between the chord and the arc of a curved face | `lg.locate.horses3d_ad(dat, nranks)` tells which would be lost; move the stations or the plane |
+| `ValueError: no record layout matches the file size` on an `.hsol` of a case with `mass flow statistics`, and `fsp_report` leaving it as `running` | before 16/12/2026 the reader did not know the records embedded after the solution | they are read now; `read_extension` lists them ([how](#legolas/soluciones)) |
 | «not a solution of this mesh» | the `.hsol` has a different element count: it belongs to another mesh | open the case with `LEGOLAS.from_control`, which takes the mesh from the control itself |

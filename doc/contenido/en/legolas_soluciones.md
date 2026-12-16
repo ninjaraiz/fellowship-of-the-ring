@@ -24,6 +24,15 @@ v, w, p, T, Mach, Cp and ‖V‖) are computed at the solution nodes and then in
 > coordinates of HORSES3D's `.hmesh` to 10⁻¹⁴ (turbine, Gauss nodes, p = 2, 3 and 4; sphere,
 > Gauss–Lobatto, p = 2).
 
+**Solutions with mass-flow statistics.** With `mass flow statistics = .true.` on some boundary
+(HORSES3D's `xs/mass-flow-BC` branch), the solver appends embedded records after the solution's 99
+marker: the ADF statistics of each boundary and the state of the `mass flow balance` controller,
+with a footer that points to where they start. FotR detects that footer and reads the solution up to
+its own 99, so LEGOLAS, FRODO and `fsp_report` open it like any other.
+`FotR.solver_tools.horses3d.read_extension(path)` lists the records (boundary, kind, offset and
+size) without decoding them. In the ADP fan FSP: `core_sink` and `core_source` (524,900 bytes each)
+and `MASSFLOW-CONTROL` (221 bytes).
+
 | Entry point | What it does |
 |---|---|
 | `LEGOLAS.from_control(control)` | opens the case as HORSES3D does: `mesh file name` and `solution file name` from the `.control`, relative to its folder; `solution=` for another `.hsol` (an autosave) or `''` for none |

@@ -341,6 +341,59 @@ def test_import_needs_numpy_only():
     assert res.stdout.strip() == '[]'
 
 
+# ── embedded mass-flow records (ADP-04) ─────────────────────────────────────
+
+ADP_FSP = ('/home/m.jaraiz/Documentos/COMAC/ADP_fan_NASA/outputs/adp_M_0.20/'
+           'RESULTS/FSP/adp_g2p2_fsp.hsol')
+
+
+def append_extension(path, boundaries, balance=b'pressure history'):
+    """Append the records of SaveMassFlowState (TimeIntegrator.f90): count,
+    per boundary int64 ``next`` (1-based) + 132-char name + payload, the
+    MASSFLOW-CONTROL record, and the footer int64 start (1-based) + 99."""
+    with open(path, 'ab') as f:
+        start = f.tell() + 1
+        f.write(struct.pack('<i', len(boundaries)))
+        for name, payload in boundaries:
+            nxt = f.tell() + 8 + 132 + len(payload) + 1
+            f.write(struct.pack('<q', nxt) + name.ljust(132).encode() + payload)
+        f.write(b'MASSFLOW-CONTROL' + balance)
+        f.write(struct.pack('<qi', start, 99))
+    return path
+
+
+@pytest.mark.parametrize('orders', [[(2, 2, 2)] * 3, [(1, 1, 1), (2, 2, 2), (3, 2, 1)]])
+def test_solution_with_embedded_records(tmp_path, orders):
+    # ADP-04 (16/12/2026): mass flow statistics append records after the
+    # solution's 99; read_solution used to reject the file.
+    q = [linear_q(element_coords(e, o)) for e, o in enumerate(orders)]
+    plain = write_horses_file(tmp_path / 'plain.hsol', 2, q)
+    path = append_extension(write_horses_file(tmp_path / 'ext.hsol', 2, q, name='plain.hsol'),
+                            [('core_sink', b'x' * 40), ('core_source', b'y' * 24)])
+    h = h3d.read_header(path)
+    assert h.complete and h.data_size == os.path.getsize(plain) == h.extension[0]
+    assert h3d.read_header(plain).extension is None
+    out = h3d.read_solution(path)
+    for e in range(len(q)):
+        np.testing.assert_array_equal(out['Q'][e], fortran_to_reader(q[e]))
+    recs = h3d.read_extension(path)
+    assert [(r['name'], r['kind']) for r in recs] == [
+        ('core_sink', 'boundary statistics'), ('core_source', 'boundary statistics'),
+        ('MASSFLOW-CONTROL', 'mass flow balance')]
+    assert [r['size'] for r in recs] == [8 + 132 + 40, 8 + 132 + 24, 16 + 16]
+    assert h3d.read_extension(plain) == []
+
+
+@pytest.mark.skipif(not os.path.isfile(ADP_FSP), reason='ADP fan FSP not available')
+def test_real_adp_fsp_with_mass_flow_statistics():
+    h = h3d.read_header(ADP_FSP)
+    assert h.extension == (34318008, 35368033)
+    assert [r['name'] for r in h3d.read_extension(ADP_FSP)] == [
+        'core_sink', 'core_source', 'MASSFLOW-CONTROL']
+    out = h3d.read_solution(ADP_FSP, elements=[0, 31197])
+    assert out['Q'].shape == (2, 3, 3, 3, 5) and np.all(np.isfinite(out['Q']))
+
+
 # ── real files (skipped when absent) ────────────────────────────────────────
 
 

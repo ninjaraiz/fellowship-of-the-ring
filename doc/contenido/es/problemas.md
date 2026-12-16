@@ -112,4 +112,5 @@ seguidos. En la FSP, el ring renumera los que conserva.
 | en el recorte no se ve la escalera | las caras del corte miran hacia el lado quitado | girar la cámara o cambiar de lado |
 | ParaView deforma las celdas curvas de un `.vtu` | el fichero declara una versión de VTK anterior a la 2.2 | LEGOLAS escribe `version="2.2"`; si el `.vtu` viene de otra herramienta, revisar su cabecera |
 | HORSES3D: «Actuator disk point not found in mesh» | una estación cae entre la cuerda y el arco de una cara curva | `lg.locate.horses3d_ad(dat, nranks)` dice cuáles se perderían; mover las estaciones o el plano |
+| `ValueError: no record layout matches the file size` con un `.hsol` de un caso con `mass flow statistics`, y `fsp_report` dejándolo en `running` | antes del 16/12/2026, el lector no conocía los registros incrustados detrás de la solución | ya se leen; `read_extension` los lista ([cómo](#legolas/soluciones)) |
 | «not a solution of this mesh» | el `.hsol` tiene otro número de elementos: es de otra malla | abrir el caso con `LEGOLAS.from_control`, que toma la malla del propio control |

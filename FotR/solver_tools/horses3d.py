@@ -49,6 +49,19 @@ variables and, if the statistics keep gradients, by their 3 gradients
 The file ends with an int32 ``99``. Its absence means that the solver is
 still writing it, or that it was truncated.
 
+Embedded records
+----------------
+With ``mass flow statistics`` on some boundary (``xs/mass-flow-BC``
+branch, ``TimeIntegrator.f90`` ``SaveMassFlowState``), the solver appends
+an *extension* after the solution's ``99``: an int32 count, one record per
+boundary (int64 ``next``, the 1-based position where the next record
+starts, then the boundary name in 132 characters and its ADF statistics),
+the ``mass flow balance`` record (tag ``MASSFLOW-CONTROL``) and a footer
+made of the int64 1-based position where the extension starts and another
+``99``. :func:`read_header` detects the footer (:attr:`HorsesHeader.extension`),
+the readers stop where the solution ends, and :func:`read_extension` lists
+the records without decoding them.
+
 Array layout
 ------------
 A Fortran array ``Q(var, i, j, k)`` read in C order is ``[k, j, i, var]``,
@@ -68,7 +81,7 @@ import numpy as np
 
 __all__ = [
     'FILE_TYPES', 'NODE_TYPES', 'HorsesHeader', 'HorsesLayout',
-    'IncompleteFileError', 'read_header', 'scan', 'read_solution',
+    'IncompleteFileError', 'read_header', 'read_extension', 'scan', 'read_solution',
     'read_mesh', 'read_stats', 'STATS_MOMENTS', 'to_nodes',
     'primitive_variables', 'find_solutions',
 ]
@@ -76,6 +89,10 @@ __all__ = [
 HEADER_SIZE = 204
 BEGINNING_DATA = 88
 END_OF_FILE = 99
+#: Footer of the embedded records: int64 start (1-based) and int32 99.
+EXTENSION_FOOTER = 12
+#: ``LINE_LENGTH`` of HORSES3D: length of a boundary name in the extension.
+_NAME_LENGTH = 132
 
 #: File type codes of ``SolutionFile.f90``.
 FILE_TYPES = {
@@ -138,6 +155,10 @@ class HorsesHeader:
         File size in bytes.
     complete : bool
         Whether the file ends with the end marker (99).
+    extension : tuple of int, optional
+        ``(start, end)`` byte offsets (0-based, ``end`` excluded) of the
+        records the solver appended after the solution (see
+        :func:`read_extension`); ``None`` if there are none.
     """
 
     path: str
@@ -150,6 +171,13 @@ class HorsesHeader:
     refs: dict
     size: int
     complete: bool
+    extension: tuple | None = None
+
+    @property
+    def data_size(self) -> int:
+        """Bytes of the file proper, up to its own end marker: the size
+        without the embedded records."""
+        return self.extension[0] if self.extension else self.size
 
     @property
     def file_type_name(self) -> str:
@@ -248,6 +276,7 @@ def read_header(path) -> HorsesHeader:
         raw = f.read(HEADER_SIZE)
         f.seek(size - 4)
         tail = f.read(4)
+        extension = _find_extension(f, size)
 
     terminator = int(np.frombuffer(raw, '<i4', 1, 200)[0])
     if terminator != BEGINNING_DATA:
@@ -269,7 +298,80 @@ def read_header(path) -> HorsesHeader:
         refs={k: float(v) for k, v in zip(_REF_NAMES, refs)},
         size=size,
         complete=int(np.frombuffer(tail, '<i4')[0]) == END_OF_FILE,
+        extension=extension,
     )
+
+
+def _find_extension(f, size):
+    """``(start, end)`` of the embedded records if the file ends with their
+    footer, else None. The footer points back to the solution's own ``99``
+    and to a record count of at least one."""
+    if size < HEADER_SIZE + 4 + 4 + EXTENSION_FOOTER:
+        return None
+    f.seek(size - EXTENSION_FOOTER)
+    foot = f.read(EXTENSION_FOOTER)
+    start = int(np.frombuffer(foot, '<i8', 1)[0]) - 1          # 0-based
+    if int(np.frombuffer(foot, '<i4', 1, 8)[0]) != END_OF_FILE:
+        return None
+    end = size - EXTENSION_FOOTER
+    if not HEADER_SIZE + 4 <= start < end - 4:
+        return None
+    f.seek(start - 4)
+    marker, count = np.frombuffer(f.read(8), '<i4')
+    if marker != END_OF_FILE or count < 1:
+        return None
+    return start, end
+
+
+def read_extension(path) -> list:
+    """List the records the solver appended after the solution.
+
+    Only files written with ``mass flow statistics`` have them (see the
+    module notes). The records are located, not decoded.
+
+    Parameters
+    ----------
+    path : str or path-like
+
+    Returns
+    -------
+    list of dict
+        One per record, in file order: ``name`` (the boundary, or
+        ``'MASSFLOW-CONTROL'`` for the ``mass flow balance`` controller),
+        ``kind`` (``'boundary statistics'`` or ``'mass flow balance'``),
+        ``offset`` and ``size`` in bytes. Empty if the file has no
+        extension.
+
+    Raises
+    ------
+    ValueError
+        If the record index is inconsistent with the extension.
+    """
+    header = read_header(path)
+    if header.extension is None:
+        return []
+    start, end = header.extension
+    with open(header.path, 'rb') as f:
+        f.seek(start)
+        count = int(np.frombuffer(f.read(4), '<i4')[0])
+        pos, records = start + 4, []
+        for _ in range(count):
+            f.seek(pos)
+            nxt = int(np.frombuffer(f.read(8), '<i8')[0]) - 1     # 0-based
+            name = f.read(_NAME_LENGTH).decode('latin-1').strip()
+            if not pos < nxt <= end:
+                raise ValueError(f"{header.path}: embedded record '{name}' ends at "
+                                 f"{nxt}, outside the extension [{pos}, {end}]")
+            records.append({'name': name, 'kind': 'boundary statistics',
+                            'offset': pos, 'size': nxt - pos})
+            pos = nxt
+        if pos < end:
+            f.seek(pos)
+            tag = f.read(16).decode('latin-1').strip()
+            records.append({'name': tag, 'kind': 'mass flow balance'
+                            if tag == 'MASSFLOW-CONTROL' else 'unknown',
+                            'offset': pos, 'size': end - pos})
+    return records
 
 
 def _record_bytes(nodes, n_vars, n_grad, sensor, les):
@@ -327,7 +429,8 @@ def scan(path, n_grad: int | None = None) -> HorsesLayout:
 
         # Uniform orders: the size alone gives the layout
         nodes = int(np.prod(first['dims'][1:]))
-        per_element, rem = divmod(header.size - HEADER_SIZE - 4, ne)
+        data_size = header.data_size
+        per_element, rem = divmod(data_size - HEADER_SIZE - 4, ne)
         if rem == 0:
             fit = _layout_from_size(per_element, nodes, n_vars, gradients, sensor, n_grad)
             if header.is_mesh and fit != (0, False):
@@ -336,7 +439,7 @@ def scan(path, n_grad: int | None = None) -> HorsesLayout:
                 ng, les = fit
                 step = _record_bytes(nodes, n_vars, ng, sensor, les)
                 offsets = HEADER_SIZE + np.arange(ne, dtype=np.int64) * step
-                if _sample_matches(fd, offsets, first['dims'], header.size):
+                if _sample_matches(fd, offsets, first['dims'], data_size):
                     orders = np.tile(first['dims'][1:] - 1, (ne, 1)).astype(np.int32)
                     return HorsesLayout(header, n_vars, ng, sensor, les, orders, offsets)
 
@@ -348,13 +451,13 @@ def scan(path, n_grad: int | None = None) -> HorsesLayout:
         if header.is_mesh:
             candidates = [(0, False)]
         for ng, les in candidates:
-            walked = _walk(fd, ne, n_vars, ng, sensor, les, header.size)
+            walked = _walk(fd, ne, n_vars, ng, sensor, les, data_size)
             if walked is not None:
                 orders, offsets = walked
                 return HorsesLayout(header, n_vars, ng, sensor, les, orders, offsets)
 
     raise ValueError(f"{header.path}: no record layout matches the file size "
-                     f"({header.size} bytes, {ne} elements)")
+                     f"({header.data_size} bytes, {ne} elements)")
 
 
 def _layout_from_size(per_element, nodes, n_vars, gradients, sensor, n_grad):
@@ -542,7 +645,7 @@ def read_stats(path, elements=None) -> dict:
         raise ValueError(f"{header.path}: first record is not a statistics record")
     nx, ny, nz = (int(n) for n in first['dims'][1:])
     nodes = nx * ny * nz
-    per_element, rem = divmod(header.size - HEADER_SIZE - 4, ne)
+    per_element, rem = divmod(header.data_size - HEADER_SIZE - 4, ne)
     extra, rem2 = divmod(per_element - 20 - 8 * nodes * (len(STATS_MOMENTS) + 5), 8 * nodes)
     if rem or rem2 or extra < 0 or extra % 3:
         raise NotImplementedError(f"{header.path}: {per_element} bytes per element do not "

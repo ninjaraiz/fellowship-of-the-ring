@@ -25,6 +25,15 @@ después se interpolan.
 > las coordenadas del `.hmesh` de HORSES3D con un error de 10⁻¹⁴ (turbina, nodos de Gauss, p = 2,
 > 3 y 4; esfera, Gauss–Lobatto, p = 2).
 
+**Soluciones con estadística de gasto.** Con `mass flow statistics = .true.` en alguna frontera
+(rama `xs/mass-flow-BC` de HORSES3D), el solver añade detrás del marcador 99 de la solución unos
+registros incrustados: la estadística ADF de cada frontera y el estado del controlador `mass flow
+balance`, con un pie que apunta a dónde empiezan. FotR detecta ese pie y lee la solución hasta su
+propio 99, así que LEGOLAS, FRODO y `fsp_report` la abren igual que cualquier otra.
+`FotR.solver_tools.horses3d.read_extension(path)` lista los registros (frontera, tipo, posición y
+tamaño), sin descifrarlos. En la FSP del fan ADP: `core_sink` y `core_source` (524 900 bytes cada
+uno) y `MASSFLOW-CONTROL` (221 bytes).
+
 | Entrada | Qué hace |
 |---|---|
 | `LEGOLAS.from_control(control)` | abre el caso como HORSES3D: `mesh file name` y `solution file name` del `.control`, relativos a su carpeta; `solution=` para otro `.hsol` (un autoguardado) o `''` para ninguno |
