@@ -480,15 +480,15 @@
     "semantic_hash": ""
   },
   "FotR/characters/rings/horses3d.py": {
-    "mtime": 1797343578.9082096,
-    "seen": 1797347032.2534547,
-    "ast_hash": "c28bb534d5824d97a3afa112d710bc03",
+    "mtime": 1797417783.0077627,
+    "seen": 1797417885.068276,
+    "ast_hash": "f4d4c8f8148144c0e408b3f3d13a1533",
     "semantic_hash": ""
   },
   "FotR/tests/test_rings_horses3d.py": {
-    "mtime": 1797343580.8351953,
-    "seen": 1797347032.2535353,
-    "ast_hash": "1e68b865192327ee86e139fd7788c0f4",
+    "mtime": 1797417778.5477977,
+    "seen": 1797417885.0683424,
+    "ast_hash": "9904cc0b4ee69a3ca1e9c837a46d1e2b",
     "semantic_hash": ""
   },
   "FotR/characters/legolas/__init__.py": {
@@ -1374,9 +1374,9 @@
     "semantic_hash": ""
   },
   "doc/contenido/en/gandalf_horses3d.md": {
-    "mtime": 1797343581.404191,
-    "seen": 1797347032.2536266,
-    "ast_hash": "db68f7e7daf347a937bf8029b5c38849",
+    "mtime": 1797417795.8246617,
+    "seen": 1797417885.0684204,
+    "ast_hash": "228da84643de26808e1056979a901f2b",
     "semantic_hash": ""
   },
   "doc/contenido/en/gandalf_rings.md": {
@@ -1386,9 +1386,9 @@
     "semantic_hash": ""
   },
   "doc/contenido/en/problemas.md": {
-    "mtime": 1797348223.1003025,
-    "seen": 1797348285.3969402,
-    "ast_hash": "04ff425c5d76aa9a8e33d5aacfebfedd",
+    "mtime": 1797417810.03055,
+    "seen": 1797417885.0684395,
+    "ast_hash": "5d381cae643ae8f275aba2d9a3ae175f",
     "semantic_hash": ""
   },
   "doc/contenido/en/sam.md": {
@@ -1452,9 +1452,9 @@
     "semantic_hash": ""
   },
   "doc/contenido/es/gandalf_horses3d.md": {
-    "mtime": 1797343582.0241864,
-    "seen": 1797347032.2536774,
-    "ast_hash": "c94ec2ac8afd1688bcc23ecf0eb8c2d8",
+    "mtime": 1797417795.7406626,
+    "seen": 1797417885.0684643,
+    "ast_hash": "723d61ba48328c9e8c3129a00e3a6430",
     "semantic_hash": ""
   },
   "doc/contenido/es/gandalf_rings.md": {
@@ -1464,9 +1464,9 @@
     "semantic_hash": ""
   },
   "doc/contenido/es/problemas.md": {
-    "mtime": 1797348223.0943027,
-    "seen": 1797348285.3969858,
-    "ast_hash": "39e9c028451e1f6b62aa8fab457b9c3f",
+    "mtime": 1797417810.0105503,
+    "seen": 1797417885.0684829,
+    "ast_hash": "465932269d994790246c824d6a18e2bb",
     "semantic_hash": ""
   },
   "doc/contenido/es/sam.md": {
@@ -1686,9 +1686,9 @@
     "semantic_hash": ""
   },
   "doc/dev/PLAN_HORSES3D.md": {
-    "mtime": 1797348272.4869077,
-    "seen": 1797348285.3969984,
-    "ast_hash": "ba7631f86176f12e591ff73c9822a032",
+    "mtime": 1797417863.5931287,
+    "seen": 1797417885.0684953,
+    "ast_hash": "b020a80a5698b86ed813683d3ad8b4ee",
     "semantic_hash": ""
   },
   "doc/dev/PLAN_LEGOLAS.md": {

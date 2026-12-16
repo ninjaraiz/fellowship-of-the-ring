@@ -480,15 +480,15 @@
     "semantic_hash": ""
   },
   "FotR/characters/rings/horses3d.py": {
-    "mtime": 1797417783.0077627,
-    "seen": 1797417885.068276,
-    "ast_hash": "f4d4c8f8148144c0e408b3f3d13a1533",
+    "mtime": 1797418057.0586112,
+    "seen": 1797418204.8390136,
+    "ast_hash": "3e8eca0d177a43f9c6f1093812869d53",
     "semantic_hash": ""
   },
   "FotR/tests/test_rings_horses3d.py": {
-    "mtime": 1797417778.5477977,
-    "seen": 1797417885.0683424,
-    "ast_hash": "9904cc0b4ee69a3ca1e9c837a46d1e2b",
+    "mtime": 1797418080.6424274,
+    "seen": 1797418204.839086,
+    "ast_hash": "345ed48615d97a9da2750d40277a022a",
     "semantic_hash": ""
   },
   "FotR/characters/legolas/__init__.py": {
@@ -1374,9 +1374,9 @@
     "semantic_hash": ""
   },
   "doc/contenido/en/gandalf_horses3d.md": {
-    "mtime": 1797417795.8246617,
-    "seen": 1797417885.0684204,
-    "ast_hash": "228da84643de26808e1056979a901f2b",
+    "mtime": 1797418120.9711134,
+    "seen": 1797418204.8391647,
+    "ast_hash": "a118a8b93785ad8109876556f0bc2f14",
     "semantic_hash": ""
   },
   "doc/contenido/en/gandalf_rings.md": {
@@ -1452,9 +1452,9 @@
     "semantic_hash": ""
   },
   "doc/contenido/es/gandalf_horses3d.md": {
-    "mtime": 1797417795.7406626,
-    "seen": 1797417885.0684643,
-    "ast_hash": "723d61ba48328c9e8c3129a00e3a6430",
+    "mtime": 1797418120.9531136,
+    "seen": 1797418204.839213,
+    "ast_hash": "798ad9f74a08e59d2b9d3e2a811a5b97",
     "semantic_hash": ""
   },
   "doc/contenido/es/gandalf_rings.md": {
@@ -1686,9 +1686,9 @@
     "semantic_hash": ""
   },
   "doc/dev/PLAN_HORSES3D.md": {
-    "mtime": 1797417863.5931287,
-    "seen": 1797417885.0684953,
-    "ast_hash": "b020a80a5698b86ed813683d3ad8b4ee",
+    "mtime": 1797418197.6155164,
+    "seen": 1797418204.8392475,
+    "ast_hash": "773610d4f86984986f861992b77b1465",
     "semantic_hash": ""
   },
   "doc/dev/PLAN_LEGOLAS.md": {
