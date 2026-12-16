@@ -109,7 +109,7 @@ regenerado, ejemplo `examples/gandalf/horses3d_wind_turbine.py`, HANDOFF, `graph
 ## 5. Después (fuera de este plan)
 
 Turbina: modelo de rotor, IBM, condiciones iniciales y física (las decide el usuario); FSP y
-prueba corta antes de producción. Luego: monitor en directo para HORSES3D, hitos M2–M5 del
+prueba corta antes de producción. Luego: monitor en directo para HORSES3D (hecho, ADP-06), hitos M2–M5 del
 `.hsol`, LEGOLAS desde cero.
 
 ## Estado
@@ -123,7 +123,7 @@ prueba corta antes de producción. Luego: monitor en directo para HORSES3D, hito
 | 5. Turbina | FSP p2 superada (job 4271, 19/11/2026); disco actuador, recursos y escalera p2→p5 lanzados (22/11); queda del usuario: modelo de rotor, IBM y condiciones iniciales |
 | 6. Tecplot con `horses2plt` | hecho (24/11/2026): `db.to_tecplot`, validado con Mariño 2024 A p2; script versionado y huella de opciones (25/11) |
 | 7. Auditoría | 25/11/2026: valorada y corregida en `fix/legolas_horses` (ver «Respuesta») |
-| 8. Caso ADP fan (NASA) | **en curso** (15/12/2026): formato HORSES3D en LEGOLAS y FRODO con un caso nuevo; ver «Incidencias abiertas» (ADP-01 a ADP-05 resueltos). Rama del área: `fix/horses` |
+| 8. Caso ADP fan (NASA) | **en curso** (15/12/2026): formato HORSES3D en LEGOLAS y FRODO con un caso nuevo; ver «Incidencias abiertas» (ADP-01 a ADP-06 resueltos). Rama del área: `fix/horses` |
 
 ## Incidencias abiertas
 
@@ -382,6 +382,52 @@ ADP-01 y ADP-02 se hicieron antes de esa regla, en `fix/legolas_viewer_adp` y
   `autosave interval = 1.0`). A las 18:37 iba por t ≈ 0,098 en la iteración 8199, así que el
   primer autoguardado después del inicial llegará hacia la iteración 84 000. Hasta entonces el
   visor solo puede enseñar t = 0. Para seguirlo más de cerca, el intervalo tiene que ser menor.
+
+### ADP-06 — Monitor en directo para HORSES3D (16/12/2026, resuelto en `fix/horses`)
+
+- **Petición:** CODA tiene `db.residuals.monitor_cases`, una página que sigue los casos mientras
+  corren. HORSES3D no la tiene. Para la producción p2 del ADP (job 14031) solo se puede abrir
+  `.residuals` a mano o pintar `plot_residuals_from_case`, que no se refresca.
+- **Qué escribe un caso en marcha** (comprobado en `outputs/adp_M_0.20`):
+  - `RESULTS/<stem>.residuals`: una fila por iteración (29 300 filas y 7 MB en 40 min);
+  - `<stem>.<nombre>.surface` y `<stem>.<nombre>.probe`: `Iteration Time <variable>`;
+  - `<stem>.<frontera>.massflow`: líneas `check` del test de estacionariedad (ADF, p, desviación
+    relativa y motivo);
+  - `<stem>.massflow-control`: arranque y cambios de presión del control de gasto;
+  - autoguardados `<stem>_<iteración>.hsol`;
+  - `LOG/out<job>.log` y `LOG/err<job>.log`. Se sabe a qué control corresponde cada uno por su
+    línea `Job name` (o `Control file`), y acaba con `Solver exit code`.
+- **Plan:**
+  - sacar de `coda_monitor` el servidor genérico a `solver_tools/live_monitor.py`, sin cambiar la
+    API de CODA;
+  - `solver_tools/horses3d_live.py`: lectura incremental de esos ficheros, solo con la
+    biblioteca estándar. Guarda como mucho unos miles de puntos por serie, diezmados, porque un
+    caso largo pasa de 800 000 iteraciones. Calcula estado, s/iteración y tiempo restante hasta
+    `final time` o `number of time steps`;
+  - `solver_tools/horses3d_monitor.py` y su página;
+  - `Horses3DResiduals.monitor_cases`, con la misma selección de casos que en CODA y `p`;
+  - tests, guía (ES/EN) y prueba con el caso real.
+- **Hecho:**
+  - `live_monitor.py` tiene el servidor, el proceso aparte (`launch`) y la línea de órdenes.
+    `coda_monitor.py` queda como subclase y sus 35 tests pasan sin cambios;
+  - la selección de casos (`cases`/`subset`/`query`) pasó a `BaseResiduals._monitor_folders`.
+    HORSES3D elige sobre `df_state` (columna `case`) y sus subsets;
+  - `horses3d_live.py` define `Stream` (lectura incremental, diezmado a 4000 filas, NaN buscado
+    en el texto de cada línea, reinicio si el fichero se reescribe) y `Horses3DRun` (estado,
+    ritmo, tiempo restante, próximo autoguardado, test de gasto, log de Slurm). El log se elige
+    por fecha de escritura, no por número de job, porque el ADP mezcla nibbler (14031) y Flexo
+    (607xx);
+  - `horses3d_monitor.py` y su página: grupos residuos, monitores, sondas y gasto; eje en
+    iteración o tiempo; tabla. Puerto 8766, para poder tener a la vez el de CODA;
+  - `Horses3DResiduals.monitor_cases(cases | subset | query, p='all', fsp=False, …)`;
+  - 24 tests en `test_horses3d_monitor.py`, entre ellos uno con el caso real (se salta si no
+    está);
+  - con el caso real (job 14031, iteración 33 800): la primera lectura de sus 15 ficheros tardó
+    0,5 s. Da 0,078 s/iteración y unas 17 h hasta `final time = 10`, y el próximo autoguardado
+    en t = 1, a una hora vista. La página, probada en QtWebEngine sin pantalla, no da errores
+    de consola;
+  - guía: sección `monitor_cases` en `frodo/horses3d/residuals` (ES/EN, con dos capturas) y la
+    fila de residuals en la página de FRODO/HORSES3D.
 
 ## Diario
 

@@ -12968,6 +12968,72 @@
               }
             },
             {
+              "id": "BaseResiduals._monitor_table",
+              "class": "BaseResiduals",
+              "name": "_monitor_table",
+              "signature": "_monitor_table()",
+              "returns": "tuple",
+              "kind": "method",
+              "is_private": true,
+              "doc": {
+                "summary": "Table that ``query``, ``'all'`` and DataFrames select from.",
+                "description": "",
+                "params": [],
+                "returns": [
+                  {
+                    "name": "",
+                    "type": "tuple",
+                    "desc": "``(DataFrame or None, name of its folder column)``. Default ``metadata['df_cases']`` and ``'folder'`` (CODA)."
+                  }
+                ],
+                "raises": [],
+                "attributes": [],
+                "methods": [],
+                "text_sections": [],
+                "has_doc": true
+              }
+            },
+            {
+              "id": "BaseResiduals._monitor_subset",
+              "class": "BaseResiduals",
+              "name": "_monitor_subset",
+              "signature": "_monitor_subset(subset: str)",
+              "returns": "list",
+              "kind": "method",
+              "is_private": true,
+              "doc": {
+                "summary": "Folders of a subset, in its order (default: CODA rows of ``df_cases``).",
+                "description": "",
+                "params": [],
+                "returns": [],
+                "raises": [],
+                "attributes": [],
+                "methods": [],
+                "text_sections": [],
+                "has_doc": true
+              }
+            },
+            {
+              "id": "BaseResiduals._monitor_folders",
+              "class": "BaseResiduals",
+              "name": "_monitor_folders",
+              "signature": "_monitor_folders(cases, subset, query)",
+              "returns": "list",
+              "kind": "method",
+              "is_private": true,
+              "doc": {
+                "summary": "Folder names selected by ``monitor_cases``, in the order given.",
+                "description": "Exactly one of ``cases``, ``subset`` or ``query`` must be given.\n``cases`` takes case indices, folder names, a list mixing both, a\nDataFrame with the folder column of :meth:`_monitor_table` (or\n``folder`` or ``case_idx``) or ``'all'``.",
+                "params": [],
+                "returns": [],
+                "raises": [],
+                "attributes": [],
+                "methods": [],
+                "text_sections": [],
+                "has_doc": true
+              }
+            },
+            {
               "id": "BaseResiduals._cycled_colors",
               "class": "BaseResiduals",
               "name": "_cycled_colors",
@@ -13625,26 +13691,6 @@
               }
             },
             {
-              "id": "CODAResiduals._monitor_folders",
-              "class": "CODAResiduals",
-              "name": "_monitor_folders",
-              "signature": "_monitor_folders(cases, subset, query)",
-              "returns": "list",
-              "kind": "method",
-              "is_private": true,
-              "doc": {
-                "summary": "Folder names selected by ``monitor_cases``, in the order given.",
-                "description": "",
-                "params": [],
-                "returns": [],
-                "raises": [],
-                "attributes": [],
-                "methods": [],
-                "text_sections": [],
-                "has_doc": true
-              }
-            },
-            {
               "id": "CODAResiduals._monitor_info",
               "class": "CODAResiduals",
               "name": "_monitor_info",
@@ -14254,6 +14300,163 @@
                     "text": "::\n\n    db.residuals.plot_all_final_residuals(\n        only_finished=True, lim_converged=1e-6,\n    )"
                   }
                 ],
+                "has_doc": true
+              }
+            },
+            {
+              "id": "Horses3DResiduals.monitor_cases",
+              "class": "Horses3DResiduals",
+              "name": "monitor_cases",
+              "signature": "monitor_cases(cases=None, subset: Optional[str] = None, query: Optional[str] = None, p: Union[int, str, list] = 'all', fsp: bool = False, port: int = 8766, interval: float = 5.0, stale_after: float = 900.0, idle_timeout: float = 1800.0, background: bool = True, title: Optional[str] = None)",
+              "returns": "",
+              "kind": "method",
+              "is_private": false,
+              "doc": {
+                "summary": "Open a live web monitor that follows solutions while they run.",
+                "description": "The HORSES3D counterpart of ``CODAResiduals.monitor_cases``. The\npage refreshes itself every ``interval`` seconds and shows one\nsolution (a case and an order ``p``) at a time, with a table of all\nof them a key away (``t``). Per solution: status, iteration, time\nagainst ``final time``, seconds per iteration, time left, the Slurm\njob and node, the autosaves written and when the next one is due,\nand the last check of the mass-flow stationarity test per boundary.\nThe plot shows one group of series at a time: the residuals, the\nsurface monitors, the probes or the mass-flow checks (p-value and\nrelative deviation), against the iteration or the time.\n\nEverything is read from the files the solver appends to while it\nruns (``RESULTS/<stem>.residuals``, ``.surface``, ``.probe``,\n``.massflow``, ``.massflow-control``, the autosaves) and from the\nSlurm logs in ``LOG/``, tied to their control by their ``Job name``\nor ``Control file`` line. Cases on another cluster that shares the\nfile system can be followed too. See\n``FotR.solver_tools.horses3d_live``.\n\nGive the cases with exactly one of ``cases``, ``subset`` or\n``query``.",
+                "params": [
+                  {
+                    "name": "cases",
+                    "type": "int, str, list, pd.DataFrame or 'all'",
+                    "desc": "Case indices (``case_idx``), folder names (keys of ``db.sim_metadata``) or a list mixing both; a DataFrame with a ``case`` (or ``folder``, or ``case_idx``) column, such as a filtered ``db.df_state``; or ``'all'``."
+                  },
+                  {
+                    "name": "subset",
+                    "type": "str or None",
+                    "desc": "Name of a subset defined with ``define_subset``."
+                  },
+                  {
+                    "name": "query",
+                    "type": "str or None",
+                    "desc": "``pandas.DataFrame.query`` expression on ``db.df_state``, e.g. ``\"state == 'started'\"`` or ``'mach > 0.3'``."
+                  },
+                  {
+                    "name": "p",
+                    "type": "int, list, 'max' or 'all'",
+                    "desc": "Orders to follow per case. ``'all'`` (default) follows every control of the case, so that a p ladder shows the order running and the ones waiting. Cases without a given order are skipped with a warning."
+                  },
+                  {
+                    "name": "fsp",
+                    "type": "bool",
+                    "desc": "Follow the free-stream preservation controls (``fsp_p<p>.control``) instead of the production ones. Default False."
+                  },
+                  {
+                    "name": "port",
+                    "type": "int",
+                    "desc": "First port to try on 127.0.0.1; the next free one is used if it is taken. Default 8766 (the CODA monitor uses 8765)."
+                  },
+                  {
+                    "name": "interval",
+                    "type": "float",
+                    "desc": "Seconds between refreshes. Default 5."
+                  },
+                  {
+                    "name": "stale_after",
+                    "type": "float",
+                    "desc": "Seconds without writes after which a running solution is shown as quiet. Default 900."
+                  },
+                  {
+                    "name": "idle_timeout",
+                    "type": "float",
+                    "desc": "Seconds without the page open after which the server stops by itself; 0 never stops. Default 1800."
+                  },
+                  {
+                    "name": "background",
+                    "type": "bool",
+                    "desc": "If True (default), run the server in a separate process and return at once: it does not block the notebook and outlives it. If False, serve from this process until Ctrl-C."
+                  },
+                  {
+                    "name": "title",
+                    "type": "str or None",
+                    "desc": "Page title. Default: the folder name of ``db.root_dir``."
+                  }
+                ],
+                "returns": [
+                  {
+                    "name": "",
+                    "type": "MonitorHandle or None",
+                    "desc": "With ``background=True``: ``url``, ``pid``, ``alive()`` and ``stop()``. None otherwise."
+                  }
+                ],
+                "raises": [
+                  {
+                    "name": "",
+                    "type": "ValueError",
+                    "desc": "If not exactly one of ``cases``, ``subset`` and ``query`` is given, if a folder is not in ``db.sim_metadata``, or if no solution is left."
+                  }
+                ],
+                "attributes": [],
+                "methods": [],
+                "text_sections": [
+                  {
+                    "title": "Notes",
+                    "text": "The server listens on 127.0.0.1 of the machine running Python, so\nthe port has to be forwarded to your computer. With VS Code and\nRemote-SSH, add it by hand in the *Ports* panel (*Add Port*) when\nit does not appear there, and open the forwarded address. Without\nVS Code: ``ssh -L 8766:127.0.0.1:8766 <host>``. Plotly is loaded\nfrom cdnjs, so that browser needs internet.\n\nStatuses: ``pending`` (nothing written yet), ``starting`` (its\nSlurm log exists but no residuals yet), ``running``, ``quiet``\n(no writes for ``stale_after`` s), ``finished`` (the final\n``.hsol`` ends with the end marker 99), ``diverged`` (NaN or\nInfinity in the residuals), ``cancelled`` (Slurm cancelled the\njob, e.g. at its time limit) and ``error`` (``Solver exit code``\nnot 0, or the job ended without the final solution).\n\nA long run passes 800 000 iterations: the server keeps at most\n4000 rows per series (one every so many, doubled when needed), and\nreads at most 32 MB per file in each refresh."
+                  },
+                  {
+                    "title": "Examples",
+                    "text": "::\n\n    mon = db.residuals.monitor_cases('all')\n    mon = db.residuals.monitor_cases(['adp_M_0.20'], p=2)\n    mon = db.residuals.monitor_cases(query=\"state == 'started'\")\n    mon = db.residuals.monitor_cases('all', fsp=True)\n    mon.url      # 'http://127.0.0.1:8766/'\n    mon.stop()"
+                  }
+                ],
+                "has_doc": true
+              }
+            },
+            {
+              "id": "Horses3DResiduals._monitor_table",
+              "class": "Horses3DResiduals",
+              "name": "_monitor_table",
+              "signature": "_monitor_table()",
+              "returns": "tuple",
+              "kind": "method",
+              "is_private": true,
+              "doc": {
+                "summary": "``db.df_state`` and its ``case`` column (see BaseResiduals).",
+                "description": "",
+                "params": [],
+                "returns": [],
+                "raises": [],
+                "attributes": [],
+                "methods": [],
+                "text_sections": [],
+                "has_doc": true
+              }
+            },
+            {
+              "id": "Horses3DResiduals._monitor_subset",
+              "class": "Horses3DResiduals",
+              "name": "_monitor_subset",
+              "signature": "_monitor_subset(subset: str)",
+              "returns": "list",
+              "kind": "method",
+              "is_private": true,
+              "doc": {
+                "summary": "Folders of a subset registered in the HORSES3D reader.",
+                "description": "",
+                "params": [],
+                "returns": [],
+                "raises": [],
+                "attributes": [],
+                "methods": [],
+                "text_sections": [],
+                "has_doc": true
+              }
+            },
+            {
+              "id": "Horses3DResiduals._monitor_entries",
+              "class": "Horses3DResiduals",
+              "name": "_monitor_entries",
+              "signature": "_monitor_entries(folders: list, p, fsp: bool)",
+              "returns": "list",
+              "kind": "method",
+              "is_private": true,
+              "doc": {
+                "summary": "One monitor entry per (case, order) selected.",
+                "description": "",
+                "params": [],
+                "returns": [],
+                "raises": [],
+                "attributes": [],
+                "methods": [],
+                "text_sections": [],
                 "has_doc": true
               }
             },

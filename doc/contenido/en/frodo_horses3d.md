@@ -9,7 +9,7 @@ are organised by group and by order `p`.
 |---|---|
 | [reader](#frodo/horses3d/reader) | Discovers cases, meshes, orders `p` and restart chains from the `.control` files. Accepts `strict=`. |
 | [sets](#frodo/horses3d/sets) | Exports the solutions to Tecplot with `horses2plt`, the solver's own post-processor. |
-| [residuals](#frodo/horses3d/residuals) | Reads the `.residuals` file of each solution: one row per iteration with time, cost and the residual of each equation. |
+| [residuals](#frodo/horses3d/residuals) | Reads the `.residuals` file of each solution: one row per iteration with time, cost and the residual of each equation. `monitor_cases` follows the running solutions on a live web page. |
 
 > [!WARNING]
 > The variables in `data_dict[...]['Vars'][p]` are `HorsesLazyField` objects, and their `load()`
