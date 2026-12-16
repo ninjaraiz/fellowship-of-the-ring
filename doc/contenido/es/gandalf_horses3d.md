@@ -61,7 +61,9 @@ claves del ring. Gana la última.
 **Free-Stream Preservation.** Junto a cada control, el ring escribe `fsp_p<p>.control`: mismo
 flujo, misma malla y mismo orden, pero con `Inflow` en todas las fronteras y sin actuador, IBM,
 monitores ni reinicio. La corriente uniforme es entonces solución exacta, y una malla sana la
-conserva hasta el redondeo. Se lanza con `submit_cases(p, repo, fsp=True)` y se evalúa con
+conserva hasta el redondeo. También salen las claves `wall function...`, porque HORSES3D aplica la
+ley de pared a las zonas que nombra sea cual sea su `type`; además se pone `use trip = .false.`
+(el forzado de transición) y se quitan las `acoustic ...` (FWH). Se lanza con `submit_cases(p, repo, fsp=True)` y se evalúa con
 `fsp_report(p)`, que compara la solución final con la inicial: si cambia más que la tolerancia
 (por defecto `1e-6` relativo), la malla tiene un defecto (jacobianos, caras mal cosidas) y el
 informe indica el elemento. Los residuos no sirven para esto: a Mach bajo no bajan del redondeo

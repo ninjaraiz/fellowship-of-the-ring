@@ -123,7 +123,7 @@ prueba corta antes de producción. Luego: monitor en directo para HORSES3D, hito
 | 5. Turbina | FSP p2 superada (job 4271, 19/11/2026); disco actuador, recursos y escalera p2→p5 lanzados (22/11); queda del usuario: modelo de rotor, IBM y condiciones iniciales |
 | 6. Tecplot con `horses2plt` | hecho (24/11/2026): `db.to_tecplot`, validado con Mariño 2024 A p2; script versionado y huella de opciones (25/11) |
 | 7. Auditoría | 25/11/2026: valorada y corregida en `fix/legolas_horses` (ver «Respuesta») |
-| 8. Caso ADP fan (NASA) | **en curso** (15/12/2026): formato HORSES3D en LEGOLAS y FRODO con un caso nuevo; ver «Incidencias abiertas» (ADP-01 resuelto; ADP-02 y ADP-03 abiertas, FSP) |
+| 8. Caso ADP fan (NASA) | **en curso** (15/12/2026): formato HORSES3D en LEGOLAS y FRODO con un caso nuevo; ver «Incidencias abiertas» (ADP-01 y ADP-02 resueltos; ADP-03 abierta, FSP) |
 
 ## Incidencias abiertas
 
@@ -164,7 +164,7 @@ Fallos que salen al usar el formato HORSES3D con casos nuevos. Cada uno se traba
   - guía «Visor» (paso 3 y nota) y «Problemas frecuentes» de LEGOLAS, en ES y EN, y el docstring
     de `Viewer`.
 
-### ADP-02 — La FSP conserva la ley de pared (16/12/2026, abierta)
+### ADP-02 — La FSP conserva la ley de pared (16/12/2026, resuelto en `fix/horses3d_fsp_wall_function`)
 
 - **Caso:** `~/Documentos/COMAC/ADP_fan_NASA`, plantilla `sources/adp.control`, con tres claves
   de nivel superior:
@@ -193,6 +193,25 @@ Fallos que salen al usar el formato HORSES3D con casos nuevos. Cada uno se traba
     salir también;
   - test: una plantilla con las tres claves da un `fsp_p2.control` sin ninguna y un
     `file_control_p2.control` con las tres.
+
+- **Otras claves de nivel superior revisadas** (HORSES3D @ d6148319):
+  - la familia `wall function` se activa solo con que exista la clave `wall function`
+    (`WallFunctionDefinitions.f90:77`). `wall roughness` y `wall plane displacement` se leen
+    después de esa comprobación, así que sin ella no hacen nada;
+  - `use trip` (`TimeIntegrator.f90:608`) activa un forzado volumétrico sobre `trip zone`
+    (`TripForceClass.f90:104`), que también rompe la corriente uniforme;
+  - `acoustic analogy` activa FWH sobre las zonas de `acoustic solid surface`. Solo produce
+    salida, como `boundaries to save`;
+  - `mass flow balance` y los bloques periódicos van dentro de `#define`: son de ADP-03.
+- **Hecho:**
+  - `_FSP_DROP_PREFIXES` gana `'wall function'` y `'acoustic '`;
+  - `use trip` entra en `_FSP_OFF_KEYS` (se escribe `.false.` si la plantilla lo tiene);
+  - test `test_fsp_control_drops_wall_function_trip_and_acoustics`: el control del caso conserva
+    las claves y la FSP no; falla sin el arreglo;
+  - guía en ES y EN: la sección «Prueba FSP» de `gandalf/rings/horses3d` y una entrada de
+    GANDALF en «Problemas frecuentes»;
+  - el rodeo `coupled_fsp` de `adp_casos.py` ya no hace falta para esto: basta con volver a
+    llamar a `generate_folders`.
 
 ### ADP-03 — FSP que conserve la periodicidad y las BCs acopladas (16/12/2026, abierta)
 

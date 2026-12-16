@@ -1393,7 +1393,7 @@
               "is_private": false,
               "doc": {
                 "summary": "Free-stream preservation test derived from a case control.",
-                "description": "The same flow, the same mesh and order, but ``Inflow`` on every\nboundary of the mesh and nothing else: no restart, actuator line or\ndisk, IBM, monitors, probes or saved surfaces. The uniform initial\nstate is then an exact solution, and a valid mesh (consistent\nmetric terms, no inverted elements) keeps it to round-off (judge\nit with :meth:`fsp_report`). It checks the mesh, not any\nphysics.",
+                "description": "The same flow, the same mesh and order, but ``Inflow`` on every\nboundary of the mesh and nothing else: no restart, actuator line or\ndisk, trip forcing, wall function, IBM, monitors, probes, acoustic\nanalogy or saved surfaces. The uniform initial\nstate is then an exact solution, and a valid mesh (consistent\nmetric terms, no inverted elements) keeps it to round-off (judge\nit with :meth:`fsp_report`). It checks the mesh, not any\nphysics.",
                 "params": [
                   {
                     "name": "control_text",

@@ -60,7 +60,10 @@ The last one wins.
 
 **Free-Stream Preservation.** Next to each control, the ring writes `fsp_p<p>.control`: same
 flow, same mesh and same order, but with `Inflow` on every boundary and no actuator, IBM, monitors
-or restart. Uniform flow is then an exact solution, and a sound mesh preserves it to round-off. It
+or restart. Uniform flow is then an exact solution, and a sound mesh preserves it to round-off.
+The `wall function...` keys go too, because HORSES3D applies the wall model to the zones they name
+whatever their `type`; `use trip` (the transition forcing) is set to `.false.` and the `acoustic
+...` keys (FWH) are removed. It
 is submitted with `submit_cases(p, repo, fsp=True)` and assessed with `fsp_report(p)`, which
 compares the final solution with the initial one: if it changes by more than the tolerance
 (default `1e-6` relative), the mesh has a defect (Jacobians, badly stitched faces) and the report

@@ -50,11 +50,19 @@ _MANDATORY_KEYS = (
 _MANDATORY_NS_KEYS = ('mach number', 'reynolds number')
 
 #: Keys removed from the FSP control (anything that is not plain flow).
+#: ``wall function`` switches the wall model on by its mere presence and
+#: applies it to the zones it names whatever their ``type``, so the
+#: ``Inflow`` faces would carry it too (``WallFunctionDefinitions.f90``,
+#: ``WallFunctionConnectivity.f90``). ``acoustic `` is the FWH output on
+#: named zones, like ``boundaries to save``.
 _FSP_DROP_PREFIXES = (
     'restart polorder', 'stl file name', 'number of stl',
-    'boundaries to save', 'surface save', 'actuator ',
+    'boundaries to save', 'surface save', 'actuator ', 'wall function',
+    'acoustic ',
 )
-_FSP_OFF_KEYS = ('use actuatorline', 'use actuatordisk')
+#: Switches turned off in the FSP: forcing terms that break the uniform
+#: state (``use trip`` forces the flow near ``trip zone``).
+_FSP_OFF_KEYS = ('use actuatorline', 'use actuatordisk', 'use trip')
 
 #: Type written for inner zones the template leaves out. Any type is
 #: accepted and none is ever applied: inner zones have no boundary faces.
@@ -659,7 +667,8 @@ class Horses3DRing(BaseRing):
 
         The same flow, the same mesh and order, but ``Inflow`` on every
         boundary of the mesh and nothing else: no restart, actuator line or
-        disk, IBM, monitors, probes or saved surfaces. The uniform initial
+        disk, trip forcing, wall function, IBM, monitors, probes, acoustic
+        analogy or saved surfaces. The uniform initial
         state is then an exact solution, and a valid mesh (consistent
         metric terms, no inverted elements) keeps it to round-off (judge
         it with :meth:`fsp_report`). It checks the mesh, not any

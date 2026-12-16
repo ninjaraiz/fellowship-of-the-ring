@@ -178,6 +178,33 @@ def test_fsp_control(tmp_path, src):
     assert keys["polynomial order"] == "2"
 
 
+def test_fsp_control_drops_wall_function_trip_and_acoustics(tmp_path, src):
+    # ADP-02 (16/12/2026): HORSES3D applies the wall function to the zones it
+    # names whatever their type, so it must not reach the all-Inflow FSP.
+    extra = ('wall function         = standard\n'
+             'wall function boundaries = "[walls]"\n'
+             'wall function use average = .false.\n'
+             'use trip              = .true.\n'
+             'trip zone             = "[walls]"\n'
+             'acoustic analogy      = "FWH"\n'
+             'acoustic solid surface = "[walls]"\n')
+    text = open(src["template"]).read().replace("! a comment line\n", extra)
+    template = tmp_path / "wall_function.control"
+    template.write_text(text)
+    _generate(_ring(tmp_path / "camp"), src, control_template=str(template))
+    case = tmp_path / "camp" / "outputs" / "tsr_5.0"
+
+    full = _keys(case / "file_control_p2.control")
+    assert full["wall function"] == "standard"
+    assert full["wall function boundaries"] == "[walls]"
+    assert full["wall function use average"] == ".false."
+    assert full["use trip"] == ".true." and "acoustic analogy" in full
+
+    fsp = _keys(case / "fsp_p2.control")
+    assert not any(k.startswith(("wall function", "acoustic ")) for k in fsp)
+    assert fsp["use trip"] == ".false."
+
+
 def test_metadata(tmp_path, src):
     _generate(_ring(tmp_path / "camp"), src)
     meta = json.load(open(tmp_path / "camp" / "metadata" / "cases_metadata.json"))

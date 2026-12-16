@@ -58,6 +58,16 @@ This is expected: `assign_jobs` only **writes** the node and CPUs into each scri
 `assign_jobs` queries `sinfo` and `submit_cases` calls `sbatch`: both need a node with Slurm.
 Off the cluster you can generate the folders and leave allocation and submission for there.
 
+### HORSES3D: the FSP does not preserve the free stream on a mesh with a wall function
+
+Until 16/12/2026, `fsp_p<p>.control` inherited `wall function`, `wall function boundaries` and the
+rest of that family from the template. HORSES3D applies the wall model to the listed zones whatever
+their `type`, so those faces carried `Inflow` plus the wall model: uniform flow was no longer a
+solution and the test failed for something other than the mesh. The ring now removes those keys
+from the FSP, sets `use trip = .false.` and removes the `acoustic ...` keys; calling
+`generate_folders` again is enough (with `overwrite=True` if the folders exist). [FSP
+test](#gandalf/rings/horses3d:fsp-test).
+
 ## LEGOLAS
 
 ### Meshes and boundary conditions

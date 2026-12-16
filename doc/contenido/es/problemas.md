@@ -58,6 +58,16 @@ Es lo esperado: `assign_jobs` solo **escribe** el nodo y las CPUs en cada script
 `assign_jobs` consulta `sinfo` y `submit_cases` llama a `sbatch`: los dos necesitan un nodo con
 Slurm. Fuera del clúster se pueden generar las carpetas y dejar el reparto y el envío para allí.
 
+### HORSES3D: la FSP no conserva la corriente libre en una malla con ley de pared
+
+Hasta el 16/12/2026, `fsp_p<p>.control` heredaba de la plantilla `wall function`, `wall function
+boundaries` y el resto de esa familia. HORSES3D aplica la ley de pared a las zonas de la lista sea
+cual sea su `type`, así que esas caras llevaban `Inflow` y además el modelo de pared: la corriente
+uniforme dejaba de ser solución y la prueba fallaba por algo que no era la malla. El ring ya quita
+esas claves de la FSP, pone `use trip = .false.` y quita las `acoustic ...`; basta con volver a
+llamar a `generate_folders` (con `overwrite=True` si las carpetas existen). [Prueba
+FSP](#gandalf/rings/horses3d:prueba-fsp).
+
 ## LEGOLAS
 
 ### Mallas y condiciones de contorno
