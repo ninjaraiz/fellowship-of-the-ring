@@ -123,7 +123,7 @@ prueba corta antes de producción. Luego: monitor en directo para HORSES3D, hito
 | 5. Turbina | FSP p2 superada (job 4271, 19/11/2026); disco actuador, recursos y escalera p2→p5 lanzados (22/11); queda del usuario: modelo de rotor, IBM y condiciones iniciales |
 | 6. Tecplot con `horses2plt` | hecho (24/11/2026): `db.to_tecplot`, validado con Mariño 2024 A p2; script versionado y huella de opciones (25/11) |
 | 7. Auditoría | 25/11/2026: valorada y corregida en `fix/legolas_horses` (ver «Respuesta») |
-| 8. Caso ADP fan (NASA) | **en curso** (15/12/2026): formato HORSES3D en LEGOLAS y FRODO con un caso nuevo; ver «Incidencias abiertas» (ADP-01 a ADP-04 resueltos). Rama del área: `fix/horses` |
+| 8. Caso ADP fan (NASA) | **en curso** (15/12/2026): formato HORSES3D en LEGOLAS y FRODO con un caso nuevo; ver «Incidencias abiertas» (ADP-01 a ADP-05 resueltos). Rama del área: `fix/horses` |
 
 ## Incidencias abiertas
 
@@ -352,6 +352,36 @@ ADP-01 y ADP-02 se hicieron antes de esa regla, en `fix/legolas_viewer_adp` y
   del controlador) cuando haga falta. El formato de cada registro está en `FlowSave`
   (`MassFlowMonitorManager.f90:930-965`) y en `BalanceSave`
   (`MassFlowBalanceController.f90:740-790`).
+
+### ADP-05 — El visor no puede seguir un caso en marcha (16/12/2026, resuelto en `fix/horses`)
+
+- **Caso:** producción p2 del ADP corriendo en la GPU 1 de nibbler (job 14031). En
+  `sources/legolas.ipynb`, punto 7:
+  - `LEGOLAS.from_control('file_control_p2.control')` y luego `lg.solution.series()` daban
+    `RuntimeError: no solution loaded and no path given`.
+- **Causa:**
+  - la `solution file name` del control (`RESULTS/adp_g2p2.hsol`) solo existe al terminar el
+    caso, así que `from_control` no cargaba nada y no avisaba;
+  - `series()` sacaba el nombre de la serie de la solución cargada, y no había ninguna.
+
+  El autoguardado `adp_g2p2_0000000000.hsol` sí existía.
+- **Hecho:**
+  - si la solución final no existe y no se pasa `solution=`, `from_control` carga el último
+    autoguardado completo de esa serie (`<stem>_<iteración>.hsol` con el 99) y lo avisa con un
+    `UserWarning`. Si no hay ninguno, avisa de que no carga nada;
+  - `Solution.case_path` guarda la ruta del control, para que `series()` funcione aunque no haya
+    nada cargado;
+  - test `test_from_control_of_a_running_case_loads_the_latest_autosave`: sin autoguardados;
+    luego dos completos y uno a medio escribir, y carga el de la iteración 1000. Falla sin el
+    arreglo;
+  - guía: fila de `from_control` en `legolas/soluciones` y entrada en «Problemas frecuentes»
+    (ES/EN);
+  - con el caso real: carga `adp_g2p2_0000000000.hsol` (t = 0), y el visor arranca con sus 9
+    variables.
+- **Nota del caso:** el control guarda por tiempo (`autosave mode = "time"`,
+  `autosave interval = 1.0`). A las 18:37 iba por t ≈ 0,098 en la iteración 8199, así que el
+  primer autoguardado después del inicial llegará hacia la iteración 84 000. Hasta entonces el
+  visor solo puede enseñar t = 0. Para seguirlo más de cerca, el intervalo tiene que ser menor.
 
 ## Diario
 

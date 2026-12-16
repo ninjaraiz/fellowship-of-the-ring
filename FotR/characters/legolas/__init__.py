@@ -12,6 +12,7 @@ scipy (``.hmesh``) are imported by the readers that use them.
 from __future__ import annotations
 
 import os
+import warnings
 
 from .census import Census
 from .convert import Convert
@@ -123,8 +124,12 @@ class LEGOLAS:
         Returns
         -------
         LEGOLAS
-            With the mesh read and, when the file exists, the solution
-            loaded in ``lg.solution``.
+            With the mesh read and the solution loaded in ``lg.solution``.
+            While the case runs, its ``solution file name`` does not exist
+            yet: then the latest complete autosave of that solution
+            (``<stem>_<iteration>.hsol``) is loaded, with a warning, and
+            ``lg.solution.series()`` lists the autosaves. With no autosave
+            either, nothing is loaded, but ``series()`` still knows the name.
 
         Examples
         --------
@@ -144,10 +149,26 @@ class LEGOLAS:
             path = sol if os.path.isabs(sol) else os.path.join(folder, sol)
             if not path.endswith('.hsol'):
                 path += '.hsol'
+            lg.solution.case_path = path
             if os.path.isfile(path):
                 lg.solution.load(path, physical=physical)
             elif solution:
                 raise FileNotFoundError(path)
+            else:
+                frames = lg.solution.series(path)
+                if frames:
+                    lg.solution.load(frames[-1]['path'], physical=physical)
+                    warnings.warn(
+                        f"{os.path.basename(path)} does not exist yet (is the case "
+                        f"running?): loaded the latest autosave, "
+                        f"{os.path.basename(frames[-1]['path'])} (iteration "
+                        f"{frames[-1]['iteration']}, t = {frames[-1]['time']:g}).",
+                        stacklevel=2)
+                else:
+                    warnings.warn(
+                        f"{os.path.basename(path)} does not exist yet and there is "
+                        "no complete autosave of it: no solution loaded.",
+                        stacklevel=2)
         return lg
 
     def _reset(self) -> None:

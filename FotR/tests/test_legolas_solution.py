@@ -124,6 +124,38 @@ def test_from_control(tmp_path):
         LEGOLAS.from_control(control, solution='RESULTS/none.hsol')
 
 
+def test_from_control_of_a_running_case_loads_the_latest_autosave(tmp_path):
+    # ADP-05 (16/12/2026): while HORSES3D runs, 'solution file name' does not
+    # exist; from_control loaded nothing and series() raised RuntimeError.
+    from test_legolas_io import write_hopr, _grid, _structured_faces
+    import test_legolas_io as io_tests
+    pts, conn = _grid(io_tests.NX, io_tests.NY, io_tests.NZ, 2)
+    (tmp_path / 'MESH').mkdir()
+    (tmp_path / 'RESULTS').mkdir()
+    write_hopr(tmp_path / 'MESH' / 'box_g2_mesh.h5', pts, conn, 2,
+               _structured_faces(io_tests.NX, io_tests.NY, io_tests.NZ))
+    control = tmp_path / 'case.control'
+    control.write_text('mesh file name = "MESH/box_g2_mesh.h5"\n'
+                       'solution file name = "RESULTS/box_g2p2.hsol"\n')
+    with pytest.warns(UserWarning, match='no complete autosave'):
+        lg = LEGOLAS.from_control(control)
+    assert lg.solution.path is None and lg.solution.series() == []
+
+    n = len(conn)
+    for it, t in ((0, 0.0), (1000, 1.0)):
+        q = [np.full((3, 3, 3, 3), float(e + it)) for e in range(n)]
+        write_horses_file(tmp_path / 'RESULTS' / f'box_g2p2_{it:010d}.hsol', 2, q,
+                          iteration=it, time=t)
+    q = [np.zeros((3, 3, 3, 3))] * n                  # being written: no 99
+    write_horses_file(tmp_path / 'RESULTS' / 'box_g2p2_0000002000.hsol', 2, q,
+                      iteration=2000, time=2.0, seal=False)
+    with pytest.warns(UserWarning, match=r'box_g2p2_0000001000\.hsol \(iteration 1000'):
+        lg = LEGOLAS.from_control(control)
+    assert lg.solution.header.iteration == 1000
+    assert [f['iteration'] for f in lg.solution.series()] == [0, 1000]
+    np.testing.assert_allclose(lg.solution.node_field('q0')[:, 0], np.arange(n) + 1000)
+
+
 def _unpack(payload: bytes):
     k = int.from_bytes(payload[:4], 'little')
     head = json.loads(payload[4:4 + k])

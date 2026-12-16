@@ -131,7 +131,7 @@
               {
                 "name": "",
                 "type": "LEGOLAS",
-                "desc": "With the mesh read and, when the file exists, the solution loaded in ``lg.solution``."
+                "desc": "With the mesh read and the solution loaded in ``lg.solution``. While the case runs, its ``solution file name`` does not exist yet: then the latest complete autosave of that solution (``<stem>_<iteration>.hsol``) is loaded, with a warning, and ``lg.solution.series()`` lists the autosaves. With no autosave either, nothing is loaded, but ``series()`` still knows the name."
               }
             ],
             "raises": [],
@@ -2605,6 +2605,11 @@
             "desc": "The ``.hsol`` loaded."
           },
           {
+            "name": "case_path",
+            "type": "str or None",
+            "desc": "The case's ``solution file name``, set by :meth:`LEGOLAS.from_control`; :meth:`series` falls back on it when nothing is loaded (a running case with no autosave yet)."
+          },
+          {
             "name": "header",
             "type": "HorsesHeader or None",
             "desc": "Its header: time, iteration, node type, references."
@@ -2865,7 +2870,7 @@
               {
                 "name": "path",
                 "type": "str or path-like, optional",
-                "desc": "A ``.hsol``; default the one loaded. Its series is every ``<stem>.hsol`` and ``<stem>_<iteration>.hsol`` in its folder, with ``<stem>`` its name without the iteration (so one order p)."
+                "desc": "A ``.hsol``, which need not exist yet; default the one loaded, or else :attr:`case_path`. Its series is every ``<stem>.hsol`` and ``<stem>_<iteration>.hsol`` in its folder, with ``<stem>`` its name without the iteration (so one order p)."
               },
               {
                 "name": "complete_only",

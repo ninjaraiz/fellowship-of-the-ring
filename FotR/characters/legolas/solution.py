@@ -116,6 +116,10 @@ class Solution:
     ----------
     path : str or None
         The ``.hsol`` loaded.
+    case_path : str or None
+        The case's ``solution file name``, set by
+        :meth:`LEGOLAS.from_control`; :meth:`series` falls back on it when
+        nothing is loaded (a running case with no autosave yet).
     header : HorsesHeader or None
         Its header: time, iteration, node type, references.
     p : int or None
@@ -125,6 +129,7 @@ class Solution:
     def __init__(self, legolas):
         self._lg = legolas
         self.path = None
+        self.case_path = None
         self.header = None
         self.p = None
         self.physical = False
@@ -326,7 +331,8 @@ class Solution:
         Parameters
         ----------
         path : str or path-like, optional
-            A ``.hsol``; default the one loaded. Its series is every
+            A ``.hsol``, which need not exist yet; default the one loaded,
+            or else :attr:`case_path`. Its series is every
             ``<stem>.hsol`` and ``<stem>_<iteration>.hsol`` in its folder,
             with ``<stem>`` its name without the iteration (so one order p).
         complete_only : bool
@@ -340,7 +346,7 @@ class Solution:
         import re
         from FotR.solver_tools import horses3d as h3d
 
-        path = os.fspath(path or self.path or '')
+        path = os.fspath(path or self.path or self.case_path or '')
         if not path:
             raise RuntimeError('no solution loaded and no path given')
         name = os.path.basename(path)

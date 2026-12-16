@@ -36,7 +36,7 @@ uno) y `MASSFLOW-CONTROL` (221 bytes).
 
 | Entrada | Qué hace |
 |---|---|
-| `LEGOLAS.from_control(control)` | abre el caso como HORSES3D: `mesh file name` y `solution file name` del `.control`, relativos a su carpeta; `solution=` para otro `.hsol` (un autoguardado) o `''` para ninguno |
+| `LEGOLAS.from_control(control)` | abre el caso como HORSES3D: `mesh file name` y `solution file name` del `.control`, relativos a su carpeta; `solution=` para otro `.hsol` (un autoguardado) o `''` para ninguno. Con el caso en marcha, la solución final aún no existe: carga el último autoguardado completo (`<nombre>_<iteración>.hsol`) y lo avisa, así que el visor sirve para seguir la simulación |
 | `lg.solution.load(path, physical=False)` | una solución de volumen de esta malla (final o autoguardado); `physical=True` en SI. Comprueba que el número de elementos cuadra |
 | `node_field` / `cell_field` / `point_field` | por (celda, nodo); media del elemento; un valor por nodo de la malla, promediando entre celdas (para `to_vtu(point_fields=...)`) |
 | `lg.viewer.show()` | con una solución cargada, la página empieza coloreada por Mach, con un grupo «Solución» en el selector; `show(solution=...)` para otra |

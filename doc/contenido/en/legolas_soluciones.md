@@ -35,7 +35,7 @@ and `MASSFLOW-CONTROL` (221 bytes).
 
 | Entry point | What it does |
 |---|---|
-| `LEGOLAS.from_control(control)` | opens the case as HORSES3D does: `mesh file name` and `solution file name` from the `.control`, relative to its folder; `solution=` for another `.hsol` (an autosave) or `''` for none |
+| `LEGOLAS.from_control(control)` | opens the case as HORSES3D does: `mesh file name` and `solution file name` from the `.control`, relative to its folder; `solution=` for another `.hsol` (an autosave) or `''` for none. While the case runs, the final solution does not exist yet: it loads the latest complete autosave (`<name>_<iteration>.hsol`) with a warning, so the viewer can follow the simulation |
 | `lg.solution.load(path, physical=False)` | a volume solution of this mesh (final or autosave); `physical=True` in SI. Checks that the element count matches |
 | `node_field` / `cell_field` / `point_field` | per (cell, node); element mean; one value per mesh node, averaged across cells (for `to_vtu(point_fields=...)`) |
 | `lg.viewer.show()` | with a loaded solution, the page starts coloured by Mach, with a «Solution» group in the selector; `show(solution=...)` for another one |
