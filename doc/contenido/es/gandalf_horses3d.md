@@ -98,7 +98,8 @@ esas zonas y los monitores de superficie cuyo `marker` es una de ellas; el resto
 `Inflow`. `fsp_keep_defines=[...]` conserva además otros bloques por su cabecera, como el
 controlador `mass flow balance`. Si una frontera tiene `mass flow statistics = .true.`, HORSES3D
 exige un monitor `mass-flow` activo sobre ella; por eso los monitores de las zonas conservadas
-también se quedan.
+también se quedan, renumerados 1…n: HORSES3D cuenta los bloques `#define surface monitor` y solo
+lee los de número 1…n.
 
 | Error o aviso | Cuándo |
 |---|---|

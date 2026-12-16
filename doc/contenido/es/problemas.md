@@ -68,6 +68,13 @@ esas claves de la FSP, pone `use trip = .false.` y quita las `acoustic ...`; bas
 llamar a `generate_folders` (con `overwrite=True` si las carpetas existen). [Prueba
 FSP](#gandalf/rings/horses3d:prueba-fsp).
 
+### HORSES3D: ValueError «surface monitors are numbered [...]»
+
+HORSES3D cuenta los bloques `#define surface monitor` y lee los de número 1…n. Con un hueco (1, 2, 4),
+el 3 sale vacío («Marker not specified … disabled») y el 4 no se lee nunca, sin error. El ring lo
+comprueba en cada control antes de escribir nada: hay que numerar los monitores de la plantilla
+seguidos. En la FSP, el ring renumera los que conserva.
+
 ## LEGOLAS
 
 ### Mallas y condiciones de contorno

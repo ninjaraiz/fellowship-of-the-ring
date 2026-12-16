@@ -123,12 +123,16 @@ prueba corta antes de producción. Luego: monitor en directo para HORSES3D, hito
 | 5. Turbina | FSP p2 superada (job 4271, 19/11/2026); disco actuador, recursos y escalera p2→p5 lanzados (22/11); queda del usuario: modelo de rotor, IBM y condiciones iniciales |
 | 6. Tecplot con `horses2plt` | hecho (24/11/2026): `db.to_tecplot`, validado con Mariño 2024 A p2; script versionado y huella de opciones (25/11) |
 | 7. Auditoría | 25/11/2026: valorada y corregida en `fix/legolas_horses` (ver «Respuesta») |
-| 8. Caso ADP fan (NASA) | **en curso** (15/12/2026): formato HORSES3D en LEGOLAS y FRODO con un caso nuevo; ver «Incidencias abiertas» (ADP-01 y ADP-02 resueltos; ADP-03 hecha, pendiente de la FSP del job 14000) |
+| 8. Caso ADP fan (NASA) | **en curso** (15/12/2026): formato HORSES3D en LEGOLAS y FRODO con un caso nuevo; ver «Incidencias abiertas» (ADP-01, ADP-02 y ADP-03 resueltos; ADP-04 abierta). Rama del área: `fix/horses` |
 
 ## Incidencias abiertas
 
-Fallos que salen al usar el formato HORSES3D con casos nuevos. Cada uno se trabaja en su rama
-`fix/` desde `develop` (skill `fotr-desarrollo`) y se cierra aquí con su commit.
+Fallos que salen al usar el formato HORSES3D con casos nuevos. Desde el 16/12/2026 se trabajan
+todos en la rama del área, `fix/horses` (los de LEGOLAS, en la suya), un commit por fallo con su
+identificador en el mensaje: `git log --grep ADP-03` da el arreglo (skill `fotr-desarrollo`).
+ADP-01 y ADP-02 se hicieron antes de esa regla, en `fix/legolas_viewer_adp` y
+`fix/horses3d_fsp_wall_function`, ya fusionadas y borradas. ADP-03 empezó en
+`feat/horses3d_fsp_keep_zones`, renombrada a `fix/horses`.
 
 ### ADP-01 — El visor de LEGOLAS da error en el navegador (15/12/2026, resuelto en `fix/legolas_viewer_adp`)
 
@@ -213,7 +217,7 @@ Fallos que salen al usar el formato HORSES3D con casos nuevos. Cada uno se traba
   - el rodeo `coupled_fsp` de `adp_casos.py` ya no hace falta para esto: basta con volver a
     llamar a `generate_folders`.
 
-### ADP-03 — FSP que conserve la periodicidad y las BCs acopladas (16/12/2026, hecha en `feat/horses3d_fsp_keep_zones`, falta validar)
+### ADP-03 — FSP que conserve la periodicidad y las BCs acopladas (16/12/2026, resuelto en `fix/horses`)
 
 - **Qué falta:** la FSP descarta todos los `#define` (`drop_defines=True`) y escribe un único
   bloque `Inflow` para todas las zonas (`horses3d.py:699`).
@@ -288,9 +292,18 @@ Fallos que salen al usar el formato HORSES3D con casos nuevos. Cada uno se traba
   - **Con el caso real:** con `KEEP_IN_FSP` y `fsp_keep_defines=['mass flow balance']`, el ring
     genera un `fsp_p2.control` y un `fsp_p3.control` idénticos línea a línea (sin contar líneas en
     blanco) a los de `coupled_fsp`. El job 14000 prueba, por tanto, exactamente lo que genera FotR.
-- **Para cerrar:** el `fsp_report(2)` del job 14000 (en cola el 16/12 a las 11:33). Si la corriente
-  libre se conserva, se fusiona la rama y `adp_casos.py` puede dejar `coupled_fsp`. Si no, hay que
-  ver si el fallo es de la malla, del emparejamiento periódico o del planteamiento.
+- **Monitores renumerados (16/12/2026, `fix/horses`):** la FSP numera 1…n los monitores que
+  conserva. Además, todo control (del caso o FSP) con monitores numerados con huecos es un
+  `ValueError` antes de escribir nada (`_check_zones`). En el ADP, la FSP queda con
+  `mflow_core_sink`, `mflow_core_source`, `p_core_sink` y `p_core_source` como 1–4, y el control
+  del caso, con los monitores 1–7, pasa la comprobación. Tests: el monitor conservado era el 2 y
+  sale como 1; una plantilla con 1 y 3 da error. Guía: frase en «Conservar condiciones en la FSP»
+  y entrada en «Problemas frecuentes».
+- **Validación:** el usuario lanzó la FSP con el par periódico y las BCs acopladas (job 60780 de
+  Flexo) y salió una desviación de 2,85·10⁻⁸ (con el rodeo de ADP-04): **FSP superada**. El
+  planteamiento sirve. `adp_casos.py` ya puede llamar a `generate_folders` con
+  `fsp_keep_zones=KEEP_IN_FSP` y `fsp_keep_defines=['mass flow balance']` en lugar de
+  `coupled_fsp`.
 
 ### ADP-04 — `read_solution` rechaza los `.hsol` con estadística de gasto (16/12/2026, abierta)
 

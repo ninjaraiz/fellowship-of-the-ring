@@ -68,6 +68,13 @@ from the FSP, sets `use trip = .false.` and removes the `acoustic ...` keys; cal
 `generate_folders` again is enough (with `overwrite=True` if the folders exist). [FSP
 test](#gandalf/rings/horses3d:fsp-test).
 
+### HORSES3D: ValueError «surface monitors are numbered [...]»
+
+HORSES3D counts the `#define surface monitor` blocks and reads numbers 1…n. With a gap (1, 2, 4),
+number 3 comes out empty («Marker not specified … disabled») and number 4 is never read, with no
+error. The ring checks every control before writing anything: number the template's monitors without
+gaps. In the FSP, the ring renumbers the ones it keeps.
+
 ## LEGOLAS
 
 ### Meshes and boundary conditions

@@ -220,15 +220,15 @@ periodic enabled      = .true.
 rotation axis         = [1.0,0.0,0.0]
 
 #define surface monitor 1
-   Name = mflow_sink
-   Marker = core_sink
-   Variable = mass-flow
-#end
-
-#define surface monitor 2
    Name = drag_hub
    Marker = hub
    Variable = drag
+#end
+
+#define surface monitor 2
+   Name = mflow_sink
+   Marker = core_sink
+   Variable = mass-flow
 #end
 
 #define boundary inlet__hub
@@ -298,6 +298,7 @@ def test_fsp_keeps_periodic_pair_coupled_bcs_and_their_monitors(tmp_path, sector
     assert "type = Inflow" in blocks["#define boundary inlet__hub__fan_face"]
     assert "coupled boundary = periodic_2" in blocks["#define boundary periodic_1"]
     assert "mass flow statistics = .true." in blocks["#define boundary core_sink"]
+    # the kept monitor was number 2: HORSES3D only reads 1..n (job 60627)
     assert "Marker = core_sink" in blocks["#define surface monitor 1"]
     keys = ring_mod._control_keys(text)
     assert keys["periodic enabled"] == ".true."
@@ -324,6 +325,15 @@ def test_fsp_keep_errors_before_writing(tmp_path, sector, kw, match):
     with pytest.raises(ValueError, match=match):
         _generate_sector(tmp_path, sector, **kw)
     assert not (tmp_path / "camp" / "outputs").exists()
+
+
+def test_monitor_numbers_with_a_gap_are_an_error(tmp_path, sector):
+    # ADP-03 (16/12/2026): HORSES3D reads monitors 1..n and loses the rest.
+    template = tmp_path / "gap.control"
+    template.write_text(SECTOR_TEMPLATE.replace("#define surface monitor 2",
+                                                "#define surface monitor 3"))
+    with pytest.raises(ValueError, match=r"numbered \[1, 3\]"):
+        _generate_sector(tmp_path, sector, control_template=str(template))
 
 
 def test_fsp_warns_when_the_mass_flow_controller_may_act(tmp_path, sector):

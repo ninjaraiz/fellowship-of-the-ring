@@ -100,7 +100,8 @@ with the mesh:
 of those zones and the surface monitors whose `marker` is one of them; the other zones get
 `Inflow`. `fsp_keep_defines=[...]` also keeps other blocks by header, such as the
 `mass flow balance` controller. If a boundary has `mass flow statistics = .true.`, HORSES3D
-requires an active `mass-flow` monitor on it; that is why the monitors of the kept zones stay too.
+requires an active `mass-flow` monitor on it; that is why the monitors of the kept zones stay too,
+renumbered 1…n: HORSES3D counts the `#define surface monitor` blocks and only reads numbers 1…n.
 
 | Error or warning | When |
 |---|---|

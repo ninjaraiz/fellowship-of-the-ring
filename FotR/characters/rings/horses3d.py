@@ -728,7 +728,8 @@ class Horses3DRing(BaseRing):
         also checks the face pairing), or a ``TotalInflow``/``Outflow`` set
         to the free-stream state. Their ``#define boundary`` blocks and the
         surface monitors whose ``marker`` is one of them are copied from
-        the case control; the other zones get ``Inflow``.
+        the case control (renumbered 1..n, as HORSES3D requires); the other
+        zones get ``Inflow``.
 
         Parameters
         ----------
@@ -827,7 +828,12 @@ class Horses3DRing(BaseRing):
                 kept.append(block)
             elif header.startswith('#define surface monitor'):
                 if body.get('marker', '').lower() in keep:
-                    kept.append(block)
+                    # HORSES3D counts the blocks and reads numbers 1..n
+                    # (Monitors.f90): renumber, or the kept ones are lost.
+                    n = sum(b.lower().startswith('#define surface monitor')
+                            for b in kept) + 1
+                    _, rest_of_block = block.split('\n', 1)
+                    kept.append(f'#define surface monitor {n}\n{rest_of_block}')
             elif header in headers:
                 settle = body.get('minimum settle steps')
                 if settle is not None and float(settle) <= steps:
@@ -849,7 +855,18 @@ class Horses3DRing(BaseRing):
         A surface monitor whose ``marker`` is not a zone is an error: HORSES3D
         disables it but still updates it with zone -1 and crashes
         (SIGSEGV in ``VectorSurfaceIntegral``). An unknown name in
-        ``boundaries to save`` is skipped by HORSES3D, so it only warns."""
+        ``boundaries to save`` is skipped by HORSES3D, so it only warns.
+
+        Surface monitors must be numbered 1..n: HORSES3D counts the blocks
+        and reads those numbers (``Monitors.f90``), so with a gap the
+        missing numbers come out empty and the last blocks are never read."""
+        numbers = sorted(int(m) for m in re.findall(
+            r'^\s*#define\s+surface\s+monitor\s+(\d+)', text, re.I | re.M))
+        if numbers != list(range(1, len(numbers) + 1)):
+            raise ValueError(
+                f"{name}: surface monitors are numbered {numbers}; HORSES3D "
+                f"only reads 1..{len(numbers)}, so number them without gaps."
+            )
         missing = [z for z in zones if z not in _defined_zones(text)]
         if missing:
             raise ValueError(

@@ -1403,7 +1403,7 @@
               "is_private": false,
               "doc": {
                 "summary": "Free-stream preservation test derived from a case control.",
-                "description": "The same flow, the same mesh and order, but ``Inflow`` on every\nboundary of the mesh and nothing else: no restart, actuator line or\ndisk, trip forcing, wall function, IBM, monitors, probes, acoustic\nanalogy or saved surfaces. The uniform initial\nstate is then an exact solution, and a valid mesh (consistent\nmetric terms, no inverted elements) keeps it to round-off (judge\nit with :meth:`fsp_report`). It checks the mesh, not any\nphysics.\n\n``keep_zones`` keeps the case's own condition on some zones, for\nconditions the uniform state still satisfies: ``Periodic`` faces of\na sector when U∞ is parallel to the rotation axis (the test then\nalso checks the face pairing), or a ``TotalInflow``/``Outflow`` set\nto the free-stream state. Their ``#define boundary`` blocks and the\nsurface monitors whose ``marker`` is one of them are copied from\nthe case control; the other zones get ``Inflow``.",
+                "description": "The same flow, the same mesh and order, but ``Inflow`` on every\nboundary of the mesh and nothing else: no restart, actuator line or\ndisk, trip forcing, wall function, IBM, monitors, probes, acoustic\nanalogy or saved surfaces. The uniform initial\nstate is then an exact solution, and a valid mesh (consistent\nmetric terms, no inverted elements) keeps it to round-off (judge\nit with :meth:`fsp_report`). It checks the mesh, not any\nphysics.\n\n``keep_zones`` keeps the case's own condition on some zones, for\nconditions the uniform state still satisfies: ``Periodic`` faces of\na sector when U∞ is parallel to the rotation axis (the test then\nalso checks the face pairing), or a ``TotalInflow``/``Outflow`` set\nto the free-stream state. Their ``#define boundary`` blocks and the\nsurface monitors whose ``marker`` is one of them are copied from\nthe case control (renumbered 1..n, as HORSES3D requires); the other\nzones get ``Inflow``.",
                 "params": [
                   {
                     "name": "control_text",
@@ -1486,7 +1486,7 @@
               "is_private": true,
               "doc": {
                 "summary": "Every mesh zone needs a ``#define boundary`` block (HORSES3D stops with \"Missing boundary condition type\" otherwise); by now the inner ones were added by the ring, so a missing zone is a real boundary.",
-                "description": "A surface monitor whose ``marker`` is not a zone is an error: HORSES3D\ndisables it but still updates it with zone -1 and crashes\n(SIGSEGV in ``VectorSurfaceIntegral``). An unknown name in\n``boundaries to save`` is skipped by HORSES3D, so it only warns.",
+                "description": "A surface monitor whose ``marker`` is not a zone is an error: HORSES3D\ndisables it but still updates it with zone -1 and crashes\n(SIGSEGV in ``VectorSurfaceIntegral``). An unknown name in\n``boundaries to save`` is skipped by HORSES3D, so it only warns.\n\nSurface monitors must be numbered 1..n: HORSES3D counts the blocks\nand reads those numbers (``Monitors.f90``), so with a gap the\nmissing numbers come out empty and the last blocks are never read.",
                 "params": [],
                 "returns": [],
                 "raises": [],
