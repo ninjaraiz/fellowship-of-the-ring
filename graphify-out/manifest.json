@@ -90,22 +90,22 @@
     "semantic_hash": "450050eefe8b6a4b9d338a8e1a78449a"
   },
   "FotR/characters/residuals/base.py": {
-    "mtime": 1797343577.7302184,
-    "seen": 1797347032.2534435,
-    "ast_hash": "48100212d84474984346a0ba9709a5c7",
-    "semantic_hash": "48100212d84474984346a0ba9709a5c7"
+    "mtime": 1797444800.133635,
+    "seen": 1797445290.2082136,
+    "ast_hash": "3d1153a9a02d7c9d797f27b1e5836e93",
+    "semantic_hash": ""
   },
   "FotR/characters/residuals/coda.py": {
-    "mtime": 1797343577.7392182,
-    "seen": 1797347032.2534454,
-    "ast_hash": "69f33059e5f4107f0806280052a516d3",
+    "mtime": 1797444800.1486351,
+    "seen": 1797445290.2082157,
+    "ast_hash": "d9f5280d77d8c32b7105c796b962201e",
     "semantic_hash": ""
   },
   "FotR/characters/residuals/horses3d.py": {
-    "mtime": 1797343577.7562182,
-    "seen": 1797347032.2534466,
-    "ast_hash": "f466cd6ae0c5455547c9b5be281b5543",
-    "semantic_hash": "f466cd6ae0c5455547c9b5be281b5543"
+    "mtime": 1797444831.1933975,
+    "seen": 1797445290.2082176,
+    "ast_hash": "bbd1435ef2d95d31565d85da61638a76",
+    "semantic_hash": ""
   },
   "FotR/characters/rings/__init__.py": {
     "mtime": 1797343577.7602181,
@@ -222,10 +222,10 @@
     "semantic_hash": ""
   },
   "FotR/solver_tools/coda_monitor.py": {
-    "mtime": 1797343579.4912052,
-    "seen": 1797347032.2534807,
-    "ast_hash": "0b70f2812a323d1ed4b799bc6eeff6d9",
-    "semantic_hash": "0b70f2812a323d1ed4b799bc6eeff6d9"
+    "mtime": 1797444445.3693502,
+    "seen": 1797445290.2082496,
+    "ast_hash": "f18a857fe4f08d712f29c14ec9c02ce0",
+    "semantic_hash": ""
   },
   "FotR/solver_tools/gmsh_tools.py": {
     "mtime": 1780414596.7118719,
@@ -420,9 +420,9 @@
     "semantic_hash": "ea138bec1ba201216d719dc1efae0e32"
   },
   "setup.py": {
-    "mtime": 1797343591.7071145,
-    "seen": 1797347032.2535944,
-    "ast_hash": "3f3905e60943610f1191b78e8cd8e1bd",
+    "mtime": 1797445043.6867712,
+    "seen": 1797445290.20836,
+    "ast_hash": "8cada3724c7e6d0cc9564b9d77c46998",
     "semantic_hash": ""
   },
   ".claude/settings.json": {
@@ -432,9 +432,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1797440749.5798128,
-    "seen": 1797440754.9263277,
-    "ast_hash": "c799074d45601e91a51e23a9eaa5af67",
+    "mtime": 1797444018.8356204,
+    "seen": 1797444027.7064188,
+    "ast_hash": "2fb493a98992cd545cda93f7347d0178",
     "semantic_hash": ""
   },
   "README.md": {
@@ -492,8 +492,8 @@
     "semantic_hash": ""
   },
   "FotR/characters/legolas/__init__.py": {
-    "mtime": 1797442705.4958029,
-    "seen": 1797442747.6123304,
+    "mtime": 1797444021.0506034,
+    "seen": 1797444027.7062519,
     "ast_hash": "bbe4499fc0f06043410f3b71e03e6ca5",
     "semantic_hash": ""
   },
@@ -666,14 +666,14 @@
     "semantic_hash": ""
   },
   "FotR/characters/legolas/solution.py": {
-    "mtime": 1797442705.498803,
-    "seen": 1797442747.6123617,
+    "mtime": 1797444021.0546033,
+    "seen": 1797444027.706276,
     "ast_hash": "079b3e20d6454d42cd19d9b008deb18b",
     "semantic_hash": ""
   },
   "FotR/tests/test_legolas_solution.py": {
-    "mtime": 1797442687.761942,
-    "seen": 1797442747.6124694,
+    "mtime": 1797444021.0576034,
+    "seen": 1797444027.7063603,
     "ast_hash": "7bb133ec2f57c8373c8d96ae104b9438",
     "semantic_hash": ""
   },
@@ -1014,14 +1014,14 @@
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/HORSES3D_residuals/01.png": {
-    "mtime": 1797343583.428176,
-    "seen": 1797347032.2538052,
+    "mtime": 1797445211.0314906,
+    "seen": 1797445290.208542,
     "ast_hash": "c52ac6822db431e860060aa0d337afec",
     "semantic_hash": ""
   },
   "doc/frodo_sam/img/HORSES3D_residuals/02.png": {
-    "mtime": 1797343583.445176,
-    "seen": 1797347032.2538064,
+    "mtime": 1797445237.4732883,
+    "seen": 1797445290.2085438,
     "ast_hash": "a1386820692910793927394d75181a29",
     "semantic_hash": ""
   },
@@ -1332,9 +1332,9 @@
     "semantic_hash": ""
   },
   "doc/contenido/en/frodo_horses3d.md": {
-    "mtime": 1797343581.3051918,
-    "seen": 1797347032.253615,
-    "ast_hash": "8f7ab3bc7de773b1eadb9f24fc84afec",
+    "mtime": 1797445199.2645807,
+    "seen": 1797445290.2083783,
+    "ast_hash": "d51353e3a82fd08169cdfe38f388d624",
     "semantic_hash": ""
   },
   "doc/contenido/en/frodo_numpy.md": {
@@ -1386,8 +1386,8 @@
     "semantic_hash": ""
   },
   "doc/contenido/en/problemas.md": {
-    "mtime": 1797442716.3997173,
-    "seen": 1797442747.6126,
+    "mtime": 1797444021.0666032,
+    "seen": 1797444027.7064614,
     "ast_hash": "4a225438b0c7f1acd7cd5ff4c60ada60",
     "semantic_hash": ""
   },
@@ -1410,9 +1410,9 @@
     "semantic_hash": ""
   },
   "doc/contenido/es/frodo_horses3d.md": {
-    "mtime": 1797343581.8991873,
-    "seen": 1797347032.2536652,
-    "ast_hash": "a1e76515fcc0c6c306c287e8124ad0db",
+    "mtime": 1797445199.2895803,
+    "seen": 1797445290.208423,
+    "ast_hash": "d73bda154841d0c7934c5a72b9eef722",
     "semantic_hash": ""
   },
   "doc/contenido/es/frodo_numpy.md": {
@@ -1464,8 +1464,8 @@
     "semantic_hash": ""
   },
   "doc/contenido/es/problemas.md": {
-    "mtime": 1797442716.3797174,
-    "seen": 1797442747.6126552,
+    "mtime": 1797444021.085603,
+    "seen": 1797444027.7065043,
     "ast_hash": "0f29060730a18bd2c0a92201192bbefd",
     "semantic_hash": ""
   },
@@ -1542,8 +1542,8 @@
     "semantic_hash": ""
   },
   "doc/contenido/en/legolas_soluciones.md": {
-    "mtime": 1797442716.3747175,
-    "seen": 1797442747.6125968,
+    "mtime": 1797444021.0626032,
+    "seen": 1797444027.7064588,
     "ast_hash": "41000a7e4df82c3731dc4f18fd0d3a80",
     "semantic_hash": ""
   },
@@ -1626,8 +1626,8 @@
     "semantic_hash": ""
   },
   "doc/contenido/es/legolas_soluciones.md": {
-    "mtime": 1797442716.3607175,
-    "seen": 1797442747.6126518,
+    "mtime": 1797444021.081603,
+    "seen": 1797444027.706502,
     "ast_hash": "05f78ba00ea00ed6dd533aed6cf049e9",
     "semantic_hash": ""
   },
@@ -1686,9 +1686,9 @@
     "semantic_hash": ""
   },
   "doc/dev/PLAN_HORSES3D.md": {
-    "mtime": 1797442740.4555285,
-    "seen": 1797442747.6126711,
-    "ast_hash": "66f9ab0513e71368197f1d974a426f5a",
+    "mtime": 1797445233.050322,
+    "seen": 1797445290.2084653,
+    "ast_hash": "4299a55db35b9d8e067f2d9c45f766c4",
     "semantic_hash": ""
   },
   "doc/dev/PLAN_LEGOLAS.md": {
@@ -1788,21 +1788,57 @@
     "semantic_hash": ""
   },
   ".claude/skills/fotr-desarrollo/SKILL.md": {
-    "mtime": 1797440749.5768127,
-    "seen": 1797440754.9263265,
-    "ast_hash": "72029ec748d9d8b9a1d74e9d836566b9",
+    "mtime": 1797444018.8126206,
+    "seen": 1797444027.7064168,
+    "ast_hash": "28c949959f618d66a2f8ac348331ce66",
     "semantic_hash": ""
   },
   "doc/contenido/en/contribuir.md": {
-    "mtime": 1797440749.6098125,
-    "seen": 1797440754.9263356,
-    "ast_hash": "bf734af89bb19471b534d8c81f6d7a18",
+    "mtime": 1797444018.90162,
+    "seen": 1797444027.7064266,
+    "ast_hash": "f5b0f044c5bcd13bdacff5b5e46e0212",
     "semantic_hash": ""
   },
   "doc/contenido/es/contribuir.md": {
-    "mtime": 1797440749.6168125,
-    "seen": 1797440754.9263806,
-    "ast_hash": "49108949139a071e90e4518054c16f51",
+    "mtime": 1797444018.9446194,
+    "seen": 1797444027.7064693,
+    "ast_hash": "e4af5e5f26029ac5a15b2365576a4fc6",
+    "semantic_hash": ""
+  },
+  "FotR/solver_tools/horses3d_live.py": {
+    "mtime": 1797444649.9227848,
+    "seen": 1797445290.2082558,
+    "ast_hash": "250b234d86828bd48e2912d7eeda812a",
+    "semantic_hash": ""
+  },
+  "FotR/solver_tools/horses3d_monitor.py": {
+    "mtime": 1797444675.3895898,
+    "seen": 1797445290.2082577,
+    "ast_hash": "f5ea18d8230bfb8d09be651a5afcb645",
+    "semantic_hash": ""
+  },
+  "FotR/solver_tools/live_monitor.py": {
+    "mtime": 1797444675.36959,
+    "seen": 1797445290.208259,
+    "ast_hash": "d53d0f144c07babfeb78497e856a9f6c",
+    "semantic_hash": ""
+  },
+  "FotR/tests/test_horses3d_monitor.py": {
+    "mtime": 1797444914.0587633,
+    "seen": 1797445290.2082875,
+    "ast_hash": "6d1807550f94446d7e7769ce5631c8cd",
+    "semantic_hash": ""
+  },
+  "doc/frodo_sam/img/horses3d_monitor/solucion.png": {
+    "mtime": 1797445177.6257463,
+    "seen": 1797445290.2085767,
+    "ast_hash": "2483140ee91c82e7851629c2492541da",
+    "semantic_hash": ""
+  },
+  "doc/frodo_sam/img/horses3d_monitor/tabla.png": {
+    "mtime": 1797445187.452671,
+    "seen": 1797445290.2085783,
+    "ast_hash": "65c9ce09a19aa9e8dfdccfa687b8b961",
     "semantic_hash": ""
   }
 }
