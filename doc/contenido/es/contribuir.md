@@ -28,7 +28,8 @@ develop ──●───────●───────●─────
 Una rama es un área, no un fallo: los arreglos de HORSES3D van juntos en `fix/horses`, uno por commit.
 Cada fallo tiene un identificador y su entrada en el plan de la línea (`doc/dev/PLAN_*.md`), y el commit
 que lo arregla lo nombra, así que `git log --grep <ID>` lo encuentra. Un fallo de otra área va a la rama
-de esa área. Cuando los fallos abiertos del área están arreglados, la rama se fusiona en `develop`.
+de esa área. Cada arreglo lleva su parte de esta guía en la misma rama que el código, y la rama se
+fusiona en `develop` cuando el arreglo se ha validado y comprobado en el caso real.
 
 ## Qué añade cada cambio a la guía
 

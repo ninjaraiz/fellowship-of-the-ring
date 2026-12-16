@@ -144,11 +144,13 @@ Lista de comprobación antes de proponer la fusión:
 - [ ] `graphify update .` y su commit.
 - [ ] Nada ajeno en los commits de la rama (`git diff develop --stat`).
 
-**Cuándo se cierra:** cuando los fallos abiertos del área están arreglados (o se aparcan los que
-esperan algo externo, como una ejecución del solver). Entonces se fusiona en `develop` sin esperar
-a que el usuario lo pida (regla suya del 16/12/2026), y se le informa de qué hace la rama, qué se
-añadió a la guía y qué queda. Si después salen más fallos de esa área, se vuelve a abrir una rama con
-el mismo nombre desde `develop`.
+**Cuándo se fusiona** (regla del usuario, 16/12/2026): cada arreglo lleva su parte de la guía en la
+misma rama y, si puede, en el mismo commit que el código: las fuentes de `doc/contenido/` en ES y EN,
+`doc/index.html` regenerado y su entrada en el `PLAN_*.md`. Con eso la rama está **lista**, pero no se
+fusiona todavía. Se informa al usuario de qué hace la rama, qué se añadió a la guía y qué queda, y la
+rama sigue abierta mientras **él valida el arreglo en su caso real**. Solo cuando lo ha validado y
+comprobado, se fusiona todo en `develop`. Si después salen más fallos de esa área, se vuelve a abrir
+una rama con el mismo nombre desde `develop`.
 
 ```sh
 git switch develop

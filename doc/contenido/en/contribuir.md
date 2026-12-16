@@ -27,8 +27,9 @@ develop ──●───────●───────●─────
 
 A branch is an area, not a bug: the HORSES3D fixes go together in `fix/horses`, one per commit. Each
 bug has an identifier and its entry in the line's plan (`doc/dev/PLAN_*.md`), and the commit that fixes
-it names it, so `git log --grep <ID>` finds it. A bug in another area goes to that area's branch. When
-the area's open bugs are fixed, the branch is merged into `develop`.
+it names it, so `git log --grep <ID>` finds it. A bug in another area goes to that area's branch. Each
+fix carries its part of this guide in the same branch as the code, and the branch is merged into
+`develop` once the fix has been validated and checked on the real case.
 
 ## What each change adds to the guide
 

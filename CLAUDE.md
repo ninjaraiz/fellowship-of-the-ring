@@ -3,7 +3,7 @@
 Every code change follows the project skill `.claude/skills/fotr-desarrollo/SKILL.md`: load it before touching `FotR/` or `examples/`, creating a branch, committing or merging.
 - One branch per area of work from `develop`, not per bug (`fix/horses`, `fix/legolas_interpretation`, `feat/…`, `refactor/…`, `doc/…`, `chore/…`), together with its part of the guide. Each bug keeps its ID in the line's `PLAN_*.md` and in the message of the commit that fixes it.
 - Each change adds its contribution or explanation to the guide (`doc/index.html`, built from `doc/contenido/`); a change without it is not finished.
-- When the area's open bugs are fixed, the branch is merged into `develop` (fast-forward). Pushing and moving `develop` to `main` are the user's decisions.
+- Each fix carries its part of the guide (sources in `doc/contenido/`, ES and EN, and `doc/index.html` regenerated) in the same branch as the code. The branch is merged into `develop` only after the user has validated the fix on the real case. Pushing and moving `develop` to `main` are the user's decisions.
 
 ## graphify
 

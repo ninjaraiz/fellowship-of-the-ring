@@ -10300,7 +10300,8 @@ develop ──●───────●───────●─────
 <p>Una rama es un área, no un fallo: los arreglos de HORSES3D van juntos en <code>fix/horses</code>, uno por commit.
 Cada fallo tiene un identificador y su entrada en el plan de la línea (<code>doc/dev/PLAN_*.md</code>), y el commit
 que lo arregla lo nombra, así que <code>git log --grep &lt;ID&gt;</code> lo encuentra. Un fallo de otra área va a la rama
-de esa área. Cuando los fallos abiertos del área están arreglados, la rama se fusiona en <code>develop</code>.</p>
+de esa área. Cada arreglo lleva su parte de esta guía en la misma rama que el código, y la rama se
+fusiona en <code>develop</code> cuando el arreglo se ha validado y comprobado en el caso real.</p>
 <h2 id="contribuir:que-anade-cada-cambio-a-la-guia">Qué añade cada cambio a la guía</h2>
 <table>
 <thead>
@@ -10408,8 +10409,9 @@ develop ──●───────●───────●─────
 </table>
 <p>A branch is an area, not a bug: the HORSES3D fixes go together in <code>fix/horses</code>, one per commit. Each
 bug has an identifier and its entry in the line's plan (<code>doc/dev/PLAN_*.md</code>), and the commit that fixes
-it names it, so <code>git log --grep &lt;ID&gt;</code> finds it. A bug in another area goes to that area's branch. When
-the area's open bugs are fixed, the branch is merged into <code>develop</code>.</p>
+it names it, so <code>git log --grep &lt;ID&gt;</code> finds it. A bug in another area goes to that area's branch. Each
+fix carries its part of this guide in the same branch as the code, and the branch is merged into
+<code>develop</code> once the fix has been validated and checked on the real case.</p>
 <h2 id="contribuir:what-each-change-adds-to-the-guide">What each change adds to the guide</h2>
 <table>
 <thead>
